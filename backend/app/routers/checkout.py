@@ -1,10 +1,17 @@
 """FR-03.3 Create a booking. See docs/bookings.md.
 
-  POST /api/v1/bookings   customer   price it, check the slot, insert (201 BookingReceipt)
+  POST /api/v1/bookings            customer   price it, check the slot, insert (201 BookingReceipt)
+  GET  /api/v1/bookings/{id}       customer   one of their own bookings (the receipt page)
+  POST /api/v1/bookings/{id}/pay   customer   SANDBOX payment: always succeeds (see below)
 
-Response shape = frontend/src/api/checkout.ts (`BookingReceipt`). Payment itself is FR-07.
+Response shape = frontend/src/api/checkout.ts (`BookingReceipt`).
+
+The pay endpoint stands in for the real gateway (FR-07.1, SSLCommerz) so a deposit or full
+payment can be tried end to end in the demo. It takes no money and writes a payments row with
+a `SIM-` reference. The real gateway callback replaces it later without changing the receipt.
 """
 
+import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Literal
@@ -15,7 +22,7 @@ from psycopg.errors import ExclusionViolation
 from pydantic import BaseModel, Field
 
 from ..auth import CurrentUser, require_role
-from ..availability import capable_staff, staff_can_start
+from ..availability import active_offers, capable_staff, staff_can_start
 from ..booking_create import amount_due_now, best_offer, initial_state, payment_method_for, price
 from ..db import get_conn
 from ..errors import ApiError
@@ -110,15 +117,7 @@ def create_booking(
     if body.staff_id is not None and not candidates:
         raise ApiError(404, "staff_not_found", "This staff member cannot do these services")
 
-    offers = conn.execute(
-        """
-        select o.id, o.title, o.offer_type, o.discount_percent, o.discount_poisha,
-               o.starts_at, o.ends_at, o.is_active,
-               array(select os.service_id from offer_services os where os.offer_id = o.id) as service_ids
-        from offers o where o.shop_id = %s and o.is_active and o.starts_at <= %s and o.ends_at >= %s
-        """,
-        (shop["id"], now, now),
-    ).fetchall()
+    offers = active_offers(conn, shop["id"], now)
     offer = best_offer(offers, services, now)
     subtotal, discount, total = price(services, offer)
     status, hold_expires_at = initial_state(body.payment_mode, shop["requires_booking_approval"], now)
@@ -146,12 +145,13 @@ def create_booking(
                     """
                     insert into bookings (shop_id, customer_id, staff_id, offer_id, starts_at, ends_at,
                         status, subtotal_poisha, discount_poisha, total_poisha, payment_method,
-                        hold_expires_at)
-                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        payment_mode, hold_expires_at)
+                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     returning id, created_at
                     """,
                     (shop["id"], user.id, staff["id"], offer["id"] if offer else None, starts_at,
-                     ends_at, status, subtotal, discount, total, method, hold_expires_at),
+                     ends_at, status, subtotal, discount, total, method, body.payment_mode,
+                     hold_expires_at),
                 ).fetchone()
             chosen = staff
             break
@@ -167,30 +167,117 @@ def create_booking(
             [(booking["id"], s["id"], s["price_poisha"], s["duration_minutes"]) for s in services],
         )
 
-    phone = conn.execute("select phone from profiles where id = %s", (user.id,)).fetchone()
-    now_due = amount_due_now(body.payment_mode, total, shop["deposit_percent"])
+    receipt = _receipt(conn, booking["id"], user.id)
+    assert receipt is not None
+    return receipt
+
+
+def _receipt(conn: Connection, booking_id: uuid.UUID, customer_id: uuid.UUID) -> BookingReceipt | None:
+    """The booking as the receipt page shows it. None when it is not this customer's booking."""
+    row = conn.execute(
+        """
+        select b.id, b.shop_id, b.starts_at, b.status, b.subtotal_poisha, b.discount_poisha,
+               b.total_poisha, b.paid_poisha, b.payment_method, b.payment_mode, b.payment_status,
+               b.hold_expires_at, b.created_at,
+               s.name as shop_name, s.address as shop_address, s.deposit_percent,
+               st.full_name as staff_name, p.full_name as customer_name, p.phone as customer_phone,
+               o.title as offer_title
+        from bookings b
+        join shops s on s.id = b.shop_id
+        join staff st on st.id = b.staff_id
+        join profiles p on p.id = b.customer_id
+        left join offers o on o.id = b.offer_id
+        where b.id = %s and b.customer_id = %s
+        """,
+        (booking_id, customer_id),
+    ).fetchone()
+    if row is None:
+        return None
+    items = conn.execute(
+        """
+        select sv.id, sv.name, bi.price_poisha, bi.duration_minutes
+        from booking_items bi join services sv on sv.id = bi.service_id
+        where bi.booking_id = %s order by sv.name, sv.id
+        """,
+        (booking_id,),
+    ).fetchall()
+    now_due = amount_due_now(row["payment_mode"], row["total_poisha"], row["deposit_percent"])
+    paid = row["payment_status"] == "paid"
     return BookingReceipt(
-        booking_id=booking["id"],
-        shop_id=shop["id"],
-        shop_name=shop["name"],
-        shop_address=shop["address"],
-        customer_name=user.full_name,
-        customer_phone=(phone["phone"] if phone else None) or "",
-        services=[ReceiptService(id=s["id"], name=s["name"], price_poisha=s["price_poisha"]) for s in services],
-        staff_name=chosen["full_name"],
-        starts_at=_z(starts_at),
-        total_minutes=minutes,
-        subtotal_poisha=subtotal,
-        discount_poisha=discount,
-        offer_title=offer["title"] if offer else None,
-        total_poisha=total,
-        paid_poisha=0,
-        due_at_shop_poisha=total - now_due,
+        booking_id=row["id"],
+        shop_id=row["shop_id"],
+        shop_name=row["shop_name"],
+        shop_address=row["shop_address"],
+        customer_name=row["customer_name"],
+        customer_phone=row["customer_phone"] or "",
+        services=[ReceiptService(id=i["id"], name=i["name"], price_poisha=i["price_poisha"]) for i in items],
+        staff_name=row["staff_name"],
+        starts_at=_z(row["starts_at"]),
+        total_minutes=sum(i["duration_minutes"] for i in items),
+        subtotal_poisha=row["subtotal_poisha"],
+        discount_poisha=row["discount_poisha"],
+        offer_title=row["offer_title"],
+        total_poisha=row["total_poisha"],
+        paid_poisha=row["paid_poisha"],
+        due_at_shop_poisha=row["total_poisha"] - (row["paid_poisha"] if paid else now_due),
         amount_due_now_poisha=now_due,
-        payment_mode=body.payment_mode,
-        payment_method=method,
-        payment_status="pending",
-        status=status,
-        hold_expires_at=_z(hold_expires_at),
-        created_at=_z(booking["created_at"]),
+        payment_mode=row["payment_mode"],
+        payment_method=row["payment_method"],
+        payment_status=row["payment_status"],
+        status=row["status"],
+        hold_expires_at=_z(row["hold_expires_at"]),
+        created_at=_z(row["created_at"]),
     )
+
+
+@router.get("/bookings/{booking_id}", response_model=BookingReceipt)
+def get_booking(
+    booking_id: uuid.UUID,
+    user: CurrentUser = CustomerOnly,
+    conn: Connection = Depends(get_conn),
+) -> BookingReceipt:
+    receipt = _receipt(conn, booking_id, user.id)
+    if receipt is None:
+        raise ApiError(404, "booking_not_found", "Booking not found")
+    return receipt
+
+
+@router.post("/bookings/{booking_id}/pay", response_model=BookingReceipt)
+def pay_booking(
+    booking_id: uuid.UUID,
+    user: CurrentUser = CustomerOnly,
+    conn: Connection = Depends(get_conn),
+) -> BookingReceipt:
+    """Sandbox payment for a deposit or full booking that is still on hold."""
+    now = datetime.now(UTC)
+    row = conn.execute(
+        """
+        select b.id, b.status, b.payment_mode, b.payment_method, b.payment_status,
+               b.total_poisha, b.hold_expires_at, s.deposit_percent, s.requires_booking_approval
+        from bookings b join shops s on s.id = b.shop_id
+        where b.id = %s and b.customer_id = %s for update of b
+        """,
+        (booking_id, user.id),
+    ).fetchone()
+    if row is None:
+        raise ApiError(404, "booking_not_found", "Booking not found")
+    if row["payment_mode"] == "pay_at_shop" or row["payment_status"] != "pending" or row["status"] != "pending":
+        raise ApiError(409, "invalid_status", "This booking has nothing to pay online")
+    if row["hold_expires_at"] is None or row["hold_expires_at"] < now:
+        raise ApiError(409, "hold_expired", "The time was released. Please book again")
+
+    amount = amount_due_now(row["payment_mode"], row["total_poisha"], row["deposit_percent"])
+    status = "pending" if row["requires_booking_approval"] else "confirmed"
+    conn.execute(
+        "update bookings set paid_poisha = %s, payment_status = 'paid', status = %s, "
+        "hold_expires_at = null where id = %s",
+        (amount, status, booking_id),
+    )
+    conn.execute(
+        "insert into payments (booking_id, method, status, amount_poisha, transaction_ref, paid_at) "
+        "values (%s, %s, 'paid', %s, %s, %s)",
+        (booking_id, row["payment_method"], amount, f"SIM-{secrets.token_hex(6).upper()}", now),
+    )
+    receipt = _receipt(conn, booking_id, user.id)
+    assert receipt is not None
+    return receipt

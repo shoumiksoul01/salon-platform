@@ -36,3 +36,17 @@ Rules:
 
 Errors: 404 `shop_not_found`, 404 `staff_not_found`, 400 `unknown_service`, 400 `payment_mode_not_allowed`,
 400 `invalid_payment_method`, 400 `invalid_start` (no time zone), 409 `slot_taken`.
+
+## The receipt and the sandbox payment
+
+`payment_mode` is stored on the booking (migration `20261201100000_add_booking_payment_mode.sql`), so a
+pending deposit and a pending full payment can be told apart.
+
+- `GET /api/v1/bookings/{id}` (customer): one of their own bookings in the same shape as the `POST` answer.
+  Someone else's booking and an unknown id both answer 404 `booking_not_found`.
+- `POST /api/v1/bookings/{id}/pay` (customer): **sandbox payment**. It stands in for the real gateway (FR-07.1,
+  SSLCommerz) so a deposit or full payment can be tried end to end. It takes no money. For a booking that is
+  `pending` with a running hold and `payment_mode` `deposit` or `full` it sets `paid_poisha` to the amount due
+  now, `payment_status` `paid`, clears the hold, writes a `payments` row with a `SIM-` reference, and sets the
+  status to `confirmed` (or leaves it `pending` when the shop approves bookings itself). Errors: 404
+  `booking_not_found`, 409 `invalid_status` (pay at shop, already paid, or not pending), 409 `hold_expired`.

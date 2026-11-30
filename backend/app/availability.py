@@ -111,3 +111,17 @@ def staff_can_start(
         conn, shop_id=shop_id, staff_id=staff_id, days=[day], duration_minutes=duration_minutes, now=now
     )
     return starts_at in free[day]
+
+
+def active_offers(conn: Connection, shop_id: uuid.UUID, now: datetime) -> list[dict]:
+    """The shop's offers that are on and in date at `now`, with their service ids."""
+    return conn.execute(
+        """
+        select o.id, o.title, o.offer_type, o.discount_percent, o.discount_poisha,
+               o.starts_at, o.ends_at, o.is_active,
+               array(select os.service_id from offer_services os where os.offer_id = o.id) as service_ids
+        from offers o where o.shop_id = %s and o.is_active and o.starts_at <= %s and o.ends_at >= %s
+        """,
+        (shop_id, now, now),
+    ).fetchall()
+

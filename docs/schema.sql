@@ -285,6 +285,9 @@ create table bookings (
   paid_poisha               integer not null default 0 check (paid_poisha >= 0),
   payment_method            text not null
                               check (payment_method in ('bkash', 'nagad', 'card', 'pay_at_shop')),
+  -- What the customer chose at checkout (added 1 December, migration 20261201100000).
+  payment_mode              text not null default 'pay_at_shop'
+                              check (payment_mode in ('deposit', 'full', 'pay_at_shop')),
   payment_status            text not null default 'pending'
                               check (payment_status in ('pending', 'paid', 'failed', 'refunded')),
   hold_expires_at           timestamptz,
