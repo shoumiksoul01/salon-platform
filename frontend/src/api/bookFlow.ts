@@ -12,8 +12,8 @@ import {
 } from '../mocks/shops'
 import { staffMembers, staffServices } from '../mocks/bookings'
 
-// Mock data until VITE_API_URL points at the backend. BOOK-01 (options) is real; slots and
-// review (FR-03.2 and later) still need the real API and fail with "not wired yet".
+// Mock data until VITE_API_URL points at the backend. BOOK-01 (options) and BOOK-02 (slots) are
+// real; review (BOOK-03) still needs the real API and fails with "not wired yet".
 const USE_MOCK = !apiConfigured
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -107,7 +107,12 @@ export async function getSlotOptions(
   serviceIds: string[],
   staffId: string | null,
 ): Promise<SlotOptions> {
-  if (!USE_MOCK) throw new Error('The real slots API is not wired yet')
+  if (!USE_MOCK) {
+    const query = new URLSearchParams({ days: String(BOOKING_DAYS) })
+    for (const id of serviceIds) query.append('service_ids', id)
+    if (staffId) query.set('staff_id', staffId)
+    return apiFetch<SlotOptions>(`/shops/${shopId}/slots?${query.toString()}`)
+  }
 
   return mockDelay(() => {
     if (getMockMode() === 'error') throw new Error('mock error')
