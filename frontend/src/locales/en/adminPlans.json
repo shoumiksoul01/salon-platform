@@ -1,0 +1,64 @@
+{
+  "title": "Commission and plans",
+  "intro": "Set what shops pay the platform: a percentage of each online booking, or a fixed monthly fee.",
+  "add": {
+    "commission": "Add commission plan",
+    "subscription": "Add subscription plan"
+  },
+  "columns": {
+    "name": "Plan",
+    "type": "Type",
+    "value": "Price",
+    "status": "Status",
+    "action": "Actions"
+  },
+  "type": {
+    "commission": "Commission",
+    "subscription": "Subscription"
+  },
+  "value": {
+    "percent": "{{value}}% of each online booking",
+    "perMonth": "{{amount}} per month"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "actions": {
+    "edit": "Edit",
+    "editItem": "Edit {{name}}",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activateItem": "Activate {{name}}",
+    "deactivateItem": "Deactivate {{name}}",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "modal": {
+    "newCommission": "New commission plan",
+    "newSubscription": "New subscription plan",
+    "edit": "Edit plan"
+  },
+  "form": {
+    "name": "Plan name",
+    "percent": "Commission (%)",
+    "fee": "Monthly fee (taka)",
+    "percentHint": "Between 0 and 100, for example 10 or 7.5.",
+    "feeHint": "In taka, for example 999.",
+    "nameRequired": "Enter a plan name.",
+    "nameTaken": "A plan with this name already exists.",
+    "percentInvalid": "Enter a number between 0 and 100.",
+    "feeInvalid": "Enter 0 or a higher number."
+  },
+  "saved": "Saved.",
+  "failed": "Could not save. Please try again.",
+  "error": {
+    "title": "Could not load the plans",
+    "hint": "Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "empty": {
+    "title": "No plans yet",
+    "hint": "Add the first plan with one of the buttons above."
+  }
+}
