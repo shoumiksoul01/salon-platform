@@ -33,7 +33,7 @@ def add_staff(shop_id, name="Rina Akter", phone="01712345678", services=()):
 
 def world(modes=("pay_at_shop",), approval=False, status="approved"):
     """An open shop with one service (500 taka, 30 min) and one staff member who does it."""
-    owner_id, _ = create_user("owner", "Owner")
+    owner_id, owner_headers = create_user("owner", "Owner")
     shop_id = run_sql(
         "insert into shops (owner_id, name, address, phone, status, allowed_payment_modes, "
         "requires_booking_approval) values (%s, 'Glow Salon', 'Dhanmondi', '01711111111', %s, %s, %s) "
@@ -51,7 +51,7 @@ def world(modes=("pay_at_shop",), approval=False, status="approved"):
         (shop_id,),
     )[0][0]
     staff_id = add_staff(shop_id, services=[service_id])
-    return {"shop": shop_id, "service": service_id, "staff": staff_id}
+    return {"shop": shop_id, "service": service_id, "staff": staff_id, "owner": owner_headers}
 
 
 def body(w, **overrides):
