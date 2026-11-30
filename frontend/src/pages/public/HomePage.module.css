@@ -64,7 +64,10 @@
 
 .searchField input {
   min-height: 3.5rem;
-  background: rgb(10 10 10 / 0.75);
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-full);
+  background: rgb(10 10 10 / 0.7);
+  backdrop-filter: blur(10px);
   font-size: var(--text-lg);
 }
 

@@ -21,11 +21,18 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Headings use the serif display font. Pages set their own sizes. */
+/* Headings use the display font (Plus Jakarta Sans). Pages set their own sizes. */
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+}
+
+body {
+  font-feature-settings: "cv11", "ss01";
 }
 
 ::selection {
