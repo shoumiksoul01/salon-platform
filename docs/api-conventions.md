@@ -32,7 +32,7 @@ The server stores and returns UTC. The frontend shows times in Asia/Dhaka.
 
 | Field | Allowed values |
 |---|---|
-| `role` | `customer`, `shop_owner`, `staff`, `admin` |
+| `role` | `customer`, `owner`, `staff`, `admin` |
 | booking `status` | `pending`, `confirmed`, `arrived`, `in_service`, `completed`, `cancelled`, `no_show` |
 | payment `status` | `pending`, `paid`, `failed`, `refunded` |
 | payment `method` | `bkash`, `nagad`, `card`, `pay_at_shop` |
@@ -99,3 +99,30 @@ Validation errors (422) keep FastAPI's default shape.
 - CORS: the backend allows only the frontend origin, read from an environment variable.
 - Secrets live in `.env` files that are never committed. `.env.example` lists variable names only.
 - Every new endpoint has a request schema, a response schema, and at least one test.
+
+## Endpoints written so far (backend)
+
+Lists use the `{ items, total, limit, offset }` shape unless the table says otherwise. The staff list and the owner's offers and services lists predate this table; check `/docs` for their exact shapes.
+
+| Feature | Endpoint | Who | Notes |
+|---|---|---|---|
+| FR-01.5 | `GET, POST /shops/me/staff`, `PUT /shops/me/staff/{id}`, `PUT /shops/me/staff/{id}/active`, `GET /shops/me/staff/{id}/availability`, `PUT /shops/me/staff/{id}/schedule` | owner | Adding staff creates a Supabase login (email) with role `staff` |
+| FR-04.1 | `GET /me/bookings` | customer | Filter: `status`. Each booking has `can_cancel`, `can_reschedule`, `can_confirm`, `refund_on_cancel_poisha`, `change_deadline` |
+| FR-04.1 | `GET /shops/me/bookings` | owner | Filters: `status`, `staff_id`, `date_from`, `date_to` (Dhaka days, `YYYY-MM-DD`, both included). Each booking has `actions` (what the shop may do now) |
+| FR-04.1 | `GET /staff/me/bookings` | staff | Not paginated: `{ staff_name, today, upcoming }` (today and the next 7 Dhaka days). `actions` holds only the staff's own (`arrive`, `start`, `complete`, `no_show`) |
+
+Sorting of the booking lists: newest start time first.
+
+## Extra error codes
+
+| Code | Status | Meaning |
+|---|---|---|
+| `phone_taken` | 409 | Another staff member of the shop has this phone |
+| `email_taken` | 409 | This email already has an account |
+| `auth_unavailable` | 502 | Supabase Auth could not be reached |
+| `auth_not_configured` | 500 or 503 | The backend has no Supabase settings |
+| `profile_missing` | 502 | A new login has no profile row |
+| `shop_not_found` | 404 | The owner has no shop yet |
+| `invalid_range` | 400 | `date_from` is after `date_to` |
+| `staff_not_found` | 404 | The staff login is not linked to a staff member |
+| `staff_inactive` | 403 | The staff account was switched off by the owner |
