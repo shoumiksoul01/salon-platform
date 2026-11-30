@@ -22,7 +22,15 @@
   },
   "hours": {
     "title": "Opening hours",
-    "closed": "Closed"
+    "closed": "Closed",
+    "today": "Today"
+  },
+  "status": {
+    "open": "Open now · closes {{time}}",
+    "closed": "Closed now"
+  },
+  "cta": {
+    "from": "From ৳{{amount}}"
   },
   "services": {
     "title": "Services",

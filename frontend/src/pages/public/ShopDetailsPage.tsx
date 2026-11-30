@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Skeleton } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
-import { getShopDetails, type ShopOffer } from '../../api/shops'
+import { getShopDetails, type ShopDetails, type ShopOffer } from '../../api/shops'
 import ShopMedia from './ShopMedia'
 import styles from './ShopDetailsPage.module.css'
 
@@ -26,10 +26,40 @@ function weekdayName(day: number, locale: string): string {
   )
 }
 
+// Today's weekday (0 = Sunday) and the closing time if the shop is open right now, in Dhaka time.
+// Worked out in the loader, not while rendering, so the page stays pure.
+type ShopView = ShopDetails & { today: number; open_closes_at: string | null }
+
+function withStatus(details: ShopDetails | null): ShopView | null {
+  if (!details) return null
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Dhaka',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date())
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? ''
+  const today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))
+  const minutes = Number(get('hour')) * 60 + Number(get('minute'))
+  const row = details.working_hours.find((item) => item.day_of_week === today)
+  let closesAt: string | null = null
+  if (row && !row.is_closed && row.opens_at && row.closes_at) {
+    const toMinutes = (time: string) => {
+      const [h, m] = time.split(':').map(Number)
+      return h * 60 + m
+    }
+    if (minutes >= toMinutes(row.opens_at) && minutes < toMinutes(row.closes_at)) {
+      closesAt = row.closes_at
+    }
+  }
+  return { ...details, today, open_closes_at: closesAt }
+}
+
 function Details({ shopId }: { shopId: string }) {
   const { t, i18n } = useTranslation('shopDetails')
   const locale = localeFor(i18n.language)
-  const load = useCallback(() => getShopDetails(shopId), [shopId])
+  const load = useCallback(() => getShopDetails(shopId).then(withStatus), [shopId])
   const { state, retry } = useAsync(load)
 
   if (state.status === 'loading') {
@@ -80,7 +110,8 @@ function Details({ shopId }: { shopId: string }) {
     )
   }
 
-  const { shop, working_hours, services, offers, reviews } = details
+  const { shop, working_hours, services, offers, reviews, today, open_closes_at } = details
+  const cheapest = services.length > 0 ? Math.min(...services.map((s) => s.price_poisha)) : null
 
   const number = new Intl.NumberFormat(locale)
   const oneDecimal = new Intl.NumberFormat(locale, {
@@ -124,28 +155,35 @@ function Details({ shopId }: { shopId: string }) {
           <h1 className={styles.title}>{shop.name}</h1>
           <Badge>{t(`shops:gender.${shop.gender_category}`)}</Badge>
         </div>
-        <p className={styles.meta}>
-          {shop.area}, {shop.city}
-        </p>
-        <p className={styles.meta}>
+        <div className={styles.chips}>
           {shop.review_count > 0 ? (
-            <>
+            <span className={`${styles.chip} ${styles.chipRating}`}>
               <span
-                className={styles.rating}
                 role="img"
                 aria-label={t('shops:card.ratingLabel', { rating })}
               >
                 {'\u2605 '}
                 {rating}
-              </span>{' '}
-              ({t('shops:card.reviews', { count: shop.review_count })})
-            </>
+              </span>
+              <span className={styles.chipMuted}>
+                ({t('shops:card.reviews', { count: shop.review_count })})
+              </span>
+            </span>
           ) : (
-            t('shops:card.noReviews')
+            <span className={styles.chip}>{t('shops:card.noReviews')}</span>
           )}
-        </p>
+          <span className={styles.chip}>
+            {shop.area}, {shop.city}
+          </span>
+          <span className={open_closes_at ? styles.chipOpen : styles.chipClosed}>
+            <span className={styles.dot} aria-hidden="true" />
+            {open_closes_at
+              ? t('status.open', { time: formatTime(open_closes_at, locale) })
+              : t('status.closed')}
+          </span>
+        </div>
         <p className={styles.description}>{shop.description}</p>
-                <Link className={styles.bookButton} to={`/book/${shop.id}`}>
+        <Link className={styles.bookButton} to={`/book/${shop.id}`}>
           {t('book:startCta')}
         </Link>
       </header>
@@ -164,15 +202,15 @@ function Details({ shopId }: { shopId: string }) {
               <ul className={styles.list}>
                 {services.map((service) => (
                   <li key={service.id}>
-                    <Card padded>
+                    <Card padded interactive className={styles.cardItem}>
                       <div className={styles.serviceRow}>
                         <div>
                           <h3 className={styles.itemTitle}>{service.name}</h3>
-                          <p className={styles.meta}>
+                          <span className={styles.durationChip}>
                             {t('services.duration', {
                               minutes: number.format(service.duration_minutes),
                             })}
-                          </p>
+                          </span>
                         </div>
                         <div className={styles.price}>
                           {t('services.price', { amount: money(service.price_poisha) })}
@@ -196,9 +234,9 @@ function Details({ shopId }: { shopId: string }) {
               <ul className={styles.list}>
                 {offers.map((offer) => (
                   <li key={offer.id}>
-                    <Card padded>
-                      <h3 className={styles.itemTitle}>{offer.title}</h3>
+                    <Card padded className={`${styles.cardItem} ${styles.offerCard}`}>
                       <p className={styles.discount}>{discountText(offer)}</p>
+                      <h3 className={styles.itemTitle}>{offer.title}</h3>
                       <p className={styles.meta}>
                         {t('offers.until', { date: dateFormat.format(new Date(offer.ends_at)) })}
                       </p>
@@ -229,9 +267,14 @@ function Details({ shopId }: { shopId: string }) {
               <ul className={styles.list}>
                 {reviews.map((review) => (
                   <li key={review.id}>
-                    <Card padded>
+                    <Card padded className={styles.cardItem}>
                       <div className={styles.reviewTop}>
-                        <span className={styles.itemTitle}>{review.customer_name}</span>
+                        <span className={styles.reviewer}>
+                          <span className={styles.avatar} aria-hidden="true">
+                            {Array.from(review.customer_name)[0]?.toUpperCase()}
+                          </span>
+                          <span className={styles.itemTitle}>{review.customer_name}</span>
+                        </span>
                         <span
                           className={styles.rating}
                           role="img"
@@ -262,7 +305,7 @@ function Details({ shopId }: { shopId: string }) {
         </div>
 
         <aside className={styles.column} aria-label={shop.name}>
-          <Card padded>
+          <Card padded className={styles.cardItem}>
             <h2 className={styles.sectionTitle}>{t('info.address')}</h2>
             <p>{shop.address}</p>
             <h2 className={styles.sectionTitle}>{t('info.phone')}</h2>
@@ -284,12 +327,24 @@ function Details({ shopId }: { shopId: string }) {
             )}
           </Card>
 
-          <Card padded>
+          <Card padded className={styles.cardItem}>
             <h2 className={styles.sectionTitle}>{t('hours.title')}</h2>
             <ul className={styles.hours}>
               {working_hours.map((row) => (
-                <li key={row.day_of_week} className={styles.hoursRow}>
-                  <span>{weekdayName(row.day_of_week, locale)}</span>
+                <li
+                  key={row.day_of_week}
+                  className={
+                    row.day_of_week === today
+                      ? `${styles.hoursRow} ${styles.hoursToday}`
+                      : styles.hoursRow
+                  }
+                >
+                  <span>
+                    {weekdayName(row.day_of_week, locale)}
+                    {row.day_of_week === today && (
+                      <span className={styles.todayTag}>{t('hours.today')}</span>
+                    )}
+                  </span>
                   <span>
                     {row.is_closed
                       ? t('hours.closed')
@@ -300,6 +355,15 @@ function Details({ shopId }: { shopId: string }) {
             </ul>
           </Card>
         </aside>
+      </div>
+
+      <div className={styles.stickyBar}>
+        <span className={styles.stickyPrice}>
+          {cheapest !== null && t('cta.from', { amount: money(cheapest) })}
+        </span>
+        <Link className={styles.bookButton} to={`/book/${shop.id}`}>
+          {t('book:startCta')}
+        </Link>
       </div>
     </div>
   )

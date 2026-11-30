@@ -22,7 +22,15 @@
   },
   "hours": {
     "title": "খোলার সময়",
-    "closed": "বন্ধ"
+    "closed": "বন্ধ",
+    "today": "আজ"
+  },
+  "status": {
+    "open": "এখন খোলা · {{time}} পর্যন্ত",
+    "closed": "এখন বন্ধ"
+  },
+  "cta": {
+    "from": "শুরু ৳{{amount}}"
   },
   "services": {
     "title": "সার্ভিস",
