@@ -16,6 +16,7 @@ const ACCOUNT_HOME: Partial<Record<ProfileRole, string>> = {
   customer: '/me',
   owner: '/owner',
   staff: '/staff',
+    admin: '/admin',
 }
 
 // Layout for the public pages: header, page content, footer.

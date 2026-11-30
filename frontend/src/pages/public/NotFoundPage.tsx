@@ -10,6 +10,7 @@ const ACCOUNT_HOME: Partial<Record<ProfileRole, string>> = {
   customer: '/me',
   owner: '/owner',
   staff: '/staff',
+    admin: '/admin',
 }
 
 export default function NotFoundPage() {
