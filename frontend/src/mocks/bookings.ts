@@ -90,7 +90,7 @@ export interface Booking {
   shop_id: string
   customer_id: string
   customer_name: string
-  staff_id: string | null
+  staff_id: string
   offer_id: string | null
   starts_at: string
   ends_at: string
@@ -401,7 +401,7 @@ interface BookingInput {
   shop: number
   customerId: string
   customerName: string
-  staff: number | null
+  staff: number
   services: number[]
   startsAt: string
   status: BookingStatus
@@ -443,7 +443,7 @@ const addBooking = (input: BookingInput): void => {
     shop_id: uid(SHOP, input.shop),
     customer_id: input.customerId,
     customer_name: input.customerName,
-    staff_id: input.staff ? uid(STAFF, input.staff) : null,
+    staff_id: uid(STAFF, input.staff),
     offer_id: input.offer && discount > 0 ? uid(OFFER, input.offer) : null,
     starts_at: input.startsAt,
     ends_at: plusMinutes(input.startsAt, duration),
