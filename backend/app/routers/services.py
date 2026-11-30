@@ -47,6 +47,19 @@ class ServiceBody(BaseModel):
     image_urls: list[str] = Field(default_factory=list, max_length=MAX_SERVICE_IMAGES)
 
 
+class ServiceChanges(BaseModel):
+    """PATCH: only the fields that are sent change. null is not accepted."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    name: str = Field(default=None, min_length=2, max_length=80)
+    price_poisha: int = Field(default=None, gt=0, le=MAX_PRICE_POISHA)
+    duration_minutes: int = Field(default=None, ge=5, le=480)
+    gender_category: GenderCategory = None
+    image_urls: list[str] = Field(default=None, max_length=MAX_SERVICE_IMAGES)
+    is_active: bool = None  # false hides it from customers; old bookings keep it
+
+
 class Service(BaseModel):
     id: uuid.UUID
     shop_id: uuid.UUID
@@ -193,4 +206,47 @@ def create_service(
     assert row is not None
     _save_images(conn, row["id"], paths)
     conn.commit()
+    return _responses(conn, [row], storage)[0]
+
+
+@router.patch("/{service_id}", response_model=Service)
+def update_service(
+    service_id: uuid.UUID,
+    body: ServiceChanges,
+    user: CurrentUser = OwnerOnly,
+    conn: Connection = Depends(get_conn),
+    storage: Storage = Depends(get_storage),
+) -> Service:
+    shop = _get_or_create_shop_row(conn, user)
+    changes = body.model_dump(exclude_unset=True)
+    if not changes:
+        raise ApiError(400, "nothing_to_update", "Send at least one field to change")
+    # Locks the row, so two saves cannot mix their pictures.
+    row = conn.execute(
+        "select * from services where id = %s and shop_id = %s for update",
+        (service_id, shop["id"]),
+    ).fetchone()
+    if row is None:
+        raise ApiError(404, "service_not_found", "Service not found")
+
+    urls = changes.pop("image_urls", None)
+    removed: list[str] = []
+    if urls is not None:
+        paths = _image_paths(urls, shop["id"], storage)
+        old = conn.execute(
+            "delete from service_images where service_id = %s returning url", (service_id,)
+        ).fetchall()
+        removed = [image["url"] for image in old if image["url"] not in paths]
+        _save_images(conn, service_id, paths)
+    if changes:
+        # The column names come from ServiceChanges, never from the request text.
+        columns = ", ".join(f"{name} = %s" for name in changes)
+        row = conn.execute(
+            f"update services set {columns} where id = %s returning *",
+            [*changes.values(), service_id],
+        ).fetchone()
+        assert row is not None
+    conn.commit()
+    for path in removed:  # only after the commit, so a failed save loses no file
+        storage.delete(SHOP_IMAGES_BUCKET, path)
     return _responses(conn, [row], storage)[0]
