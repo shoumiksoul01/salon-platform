@@ -1,11 +1,12 @@
 import { DEMO_SHOP_ID } from '../mocks/bookings'
 import { offerServices as offerServiceFixtures, offers as offerFixtures } from '../mocks/shops'
 import type { Offer, OfferType } from '../mocks/shops'
+import { apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-01.3.
+// Mock data until VITE_API_URL points at the backend (FR-01.3 is wired).
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { Offer, OfferType }
 
@@ -46,10 +47,6 @@ function store(): OwnerOffer[] {
 
 const copy = (offer: OwnerOffer): OwnerOffer => ({ ...offer, service_ids: [...offer.service_ids] })
 
-function notWritten(): never {
-  throw new Error('The real offers API is not written yet')
-}
-
 // All offers of the owner's shop: running, scheduled and ended.
 export async function listOffers(): Promise<OwnerOffer[]> {
   if (USE_MOCK) {
@@ -60,7 +57,7 @@ export async function listOffers(): Promise<OwnerOffer[]> {
       return store().map(copy)
     })
   }
-  return notWritten()
+  return apiFetchAll<OwnerOffer>('/shops/me/offers')
 }
 
 export async function createOffer(input: OfferInput): Promise<OwnerOffer> {
@@ -77,7 +74,7 @@ export async function createOffer(input: OfferInput): Promise<OwnerOffer> {
       return copy(offer)
     })
   }
-  return notWritten()
+  return apiFetch<OwnerOffer>('/shops/me/offers', { method: 'POST', body: input })
 }
 
 export async function updateOffer(id: string, input: OfferInput): Promise<OwnerOffer> {
@@ -89,7 +86,7 @@ export async function updateOffer(id: string, input: OfferInput): Promise<OwnerO
       return copy(offer)
     })
   }
-  return notWritten()
+  return apiFetch<OwnerOffer>(`/shops/me/offers/${id}`, { method: 'PATCH', body: input })
 }
 
 // Ends an offer now: its end time becomes the current time. Old bookings keep the discount.
@@ -102,5 +99,5 @@ export async function endOffer(id: string): Promise<OwnerOffer> {
       return copy(offer)
     })
   }
-  return notWritten()
+  return apiFetch<OwnerOffer>(`/shops/me/offers/${id}/end`, { method: 'POST' })
 }
