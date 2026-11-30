@@ -1,6 +1,7 @@
 import { getShopDetails } from './shops'
 import type { ShopOffer } from './shops'
 import { freeSlotsForNewBooking } from './bookings'
+import { ApiError, apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 import {
   services as allServices,
@@ -11,8 +12,9 @@ import {
 } from '../mocks/shops'
 import { staffMembers, staffServices } from '../mocks/bookings'
 
-// Mock or real data. Flip to false in the wire-up commit for the booking flow (FR-03).
-const USE_MOCK = true
+// Mock data until VITE_API_URL points at the backend. BOOK-01 (options) is real; slots and
+// review (FR-03.2 and later) still need the real API and fail with "not wired yet".
+const USE_MOCK = !apiConfigured
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000
@@ -27,7 +29,7 @@ export interface BookableStaff {
 
 // Everything BOOK-01 needs, in one call. null means the shop was not found or is not approved.
 export interface BookingOptions {
-  shop: Shop
+  shop: Pick<Shop, 'id' | 'name'>
   services: Service[]
   offers: ShopOffer[]
   staff: BookableStaff[]
@@ -47,10 +49,9 @@ function staffForShop(shopId: string): BookableStaff[] {
 }
 
 export async function getBookingOptions(shopId: string): Promise<BookingOptions | null> {
-  const details = await getShopDetails(shopId)
-  if (!details) return null
-
   if (USE_MOCK) {
+    const details = await getShopDetails(shopId)
+    if (!details) return null
     return {
       shop: details.shop,
       services: details.services.filter((service) => service.is_active),
@@ -58,7 +59,19 @@ export async function getBookingOptions(shopId: string): Promise<BookingOptions 
       staff: staffForShop(shopId),
     }
   }
-  throw new Error('The real booking options API is not wired yet')
+
+  try {
+    const [shop, services, staff] = await Promise.all([
+      apiFetch<Pick<Shop, 'id' | 'name'>>(`/shops/${shopId}`),
+      apiFetchAll<Service>(`/shops/${shopId}/services`),
+      apiFetchAll<BookableStaff>(`/shops/${shopId}/staff`),
+    ])
+    // Offers come with the public offers endpoint; until then no offer badges show.
+    return { shop, services, offers: [], staff }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
 }
 
 // One free start time, with every staff member who is free then (BOOK-02).
