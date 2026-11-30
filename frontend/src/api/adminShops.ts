@@ -1,5 +1,6 @@
 import { adminShops } from '../mocks/adminShops'
 import type { AdminShop } from '../mocks/adminShops'
+import { apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
 export type { AdminShop, AdminShopDocument } from '../mocks/adminShops'
@@ -7,7 +8,8 @@ export type { ShopStatus } from '../mocks/shops'
 
 export type ShopDecision = 'approve' | 'reject' | 'suspend'
 
-const USE_MOCK = true
+// Mock data until VITE_API_URL points at the backend (FR-10.1 is wired).
+const USE_MOCK = !apiConfigured
 
 // The status a shop must have for a decision, and the status it gets.
 const RULES: Record<ShopDecision, { from: AdminShop['status']; to: AdminShop['status'] }> = {
@@ -20,7 +22,7 @@ const RULES: Record<ShopDecision, { from: AdminShop['status']; to: AdminShop['st
 let store: AdminShop[] = adminShops
 
 export async function listAdminShops(): Promise<AdminShop[]> {
-  if (!USE_MOCK) throw new Error('The admin shops API is not wired yet')
+  if (!USE_MOCK) return apiFetchAll<AdminShop>('/admin/shops')
 
   return mockDelay<AdminShop[]>(() => {
     const mode = getMockMode()
@@ -34,7 +36,12 @@ export async function decideShop(
   decision: ShopDecision,
   reason = '',
 ): Promise<AdminShop> {
-  if (!USE_MOCK) throw new Error('The admin shops API is not wired yet')
+  if (!USE_MOCK) {
+    return apiFetch<AdminShop>(`/admin/shops/${shopId}/${decision}`, {
+      method: 'POST',
+      body: decision === 'approve' ? undefined : { reason },
+    })
+  }
 
   return mockDelay<AdminShop>(() => {
     const shop = store.find((item) => item.id === shopId)

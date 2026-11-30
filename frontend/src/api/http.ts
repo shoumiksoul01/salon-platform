@@ -67,3 +67,17 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   }
   return payload as T
 }
+
+// Reads every page of a list endpoint ({ items, total, limit, offset },
+// docs/api-conventions.md) and returns all the items.
+export async function apiFetchAll<T>(path: string): Promise<T[]> {
+  const limit = 100 // the largest page the backend allows
+  const items: T[] = []
+  for (;;) {
+    const page = await apiFetch<{ items: T[]; total: number }>(
+      `${path}?limit=${limit}&offset=${items.length}`,
+    )
+    items.push(...page.items)
+    if (page.items.length === 0 || items.length >= page.total) return items
+  }
+}
