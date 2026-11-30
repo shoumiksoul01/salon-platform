@@ -102,3 +102,101 @@ def test_empty_shop_has_no_services(client):
     body = client.get(f"/api/v1/shops/{shop_id}/services").json()
     assert body["items"] == []
     assert body["total"] == 0
+
+
+# --- staff for the chosen services ----------------------------------------------
+
+
+def make_staff(shop_id, name, services=(), active=True, phone=None):
+    rows = run_sql(
+        """
+        insert into staff (shop_id, full_name, phone, email, role_title, is_active)
+        values (%s, %s, %s, 'private@example.com', 'Stylist', %s) returning id
+        """,
+        (shop_id, name, phone or f"01{uuid.uuid4().int % 10**9:09d}", active),
+    )
+    staff_id = rows[0][0]
+    for service_id in services:
+        run_sql("insert into staff_services (staff_id, service_id) values (%s, %s)", (staff_id, service_id))
+    return staff_id
+
+
+def staff_url(shop_id, *service_ids):
+    query = "&".join(f"service_ids={service_id}" for service_id in service_ids)
+    return f"/api/v1/shops/{shop_id}/staff" + (f"?{query}" if query else "")
+
+
+def names(response):
+    return [item["full_name"] for item in response.json()["items"]]
+
+
+def test_staff_are_not_visible_for_a_shop_that_is_not_approved(client):
+    for status in NOT_VISIBLE:
+        shop_id = make_shop(status=status)
+        assert client.get(staff_url(shop_id)).status_code == 404, status
+    assert client.get(staff_url(uuid.uuid4())).status_code == 404
+
+
+def test_lists_active_staff_with_their_services_and_no_private_data(client):
+    shop_id = make_shop()
+    cut = make_service(shop_id, name="Hair cut")
+    facial = make_service(shop_id, name="Facial")
+    make_staff(shop_id, "Rima", [cut, facial])
+    make_staff(shop_id, "Sumi", [cut])
+    make_staff(shop_id, "Gone", [cut], active=False)
+    make_staff(make_shop(name="Other"), "Elsewhere")
+
+    response = client.get(staff_url(shop_id))
+    assert response.status_code == 200
+    assert names(response) == ["Rima", "Sumi"]
+    assert response.json()["total"] == 2
+    rima, sumi = response.json()["items"]
+    assert rima["role_title"] == "Stylist"
+    assert rima["service_ids"] == [str(facial), str(cut)]  # by service name
+    assert sumi["service_ids"] == [str(cut)]
+    assert set(rima) == {"id", "full_name", "role_title", "service_ids"}  # no phone or email
+
+
+def test_staff_must_do_all_chosen_services(client):
+    shop_id = make_shop()
+    cut = make_service(shop_id, name="Hair cut")
+    facial = make_service(shop_id, name="Facial")
+    make_staff(shop_id, "Rima", [cut, facial])
+    make_staff(shop_id, "Sumi", [cut])
+    make_staff(shop_id, "Nobody")
+
+    assert names(client.get(staff_url(shop_id, cut))) == ["Rima", "Sumi"]
+    assert names(client.get(staff_url(shop_id, facial))) == ["Rima"]
+    assert names(client.get(staff_url(shop_id, cut, facial))) == ["Rima"]
+    assert names(client.get(staff_url(shop_id, cut, cut))) == ["Rima", "Sumi"]  # a repeat counts once
+
+
+def test_a_service_nobody_can_do_gives_an_empty_list(client):
+    shop_id = make_shop()
+    cut = make_service(shop_id)
+    make_staff(shop_id, "Rima", [cut])
+    for wanted in (uuid.uuid4(), make_service(make_shop(name="Other"))):
+        response = client.get(staff_url(shop_id, wanted))
+        assert response.status_code == 200
+        assert response.json()["items"] == []
+        assert response.json()["total"] == 0
+
+
+def test_inactive_services_do_not_count(client):
+    shop_id = make_shop()
+    cut = make_service(shop_id, name="Hair cut")
+    retired = make_service(shop_id, name="Old", active=False)
+    make_staff(shop_id, "Rima", [cut, retired])
+
+    assert client.get(staff_url(shop_id)).json()["items"][0]["service_ids"] == [str(cut)]
+    assert client.get(staff_url(shop_id, retired)).json()["items"] == []
+
+
+def test_staff_are_paged_and_bad_ids_are_rejected(client):
+    shop_id = make_shop()
+    for name in ("A", "B", "C"):
+        make_staff(shop_id, name)
+    body = client.get(staff_url(shop_id) + "?limit=2&offset=1").json()
+    assert [item["full_name"] for item in body["items"]] == ["B", "C"]
+    assert body["total"] == 3
+    assert client.get(staff_url(shop_id) + "?service_ids=not-a-uuid").status_code == 422
