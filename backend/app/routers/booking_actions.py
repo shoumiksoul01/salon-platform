@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends
 from psycopg import Connection
+from pydantic import BaseModel, field_validator
 
 from ..auth import CurrentUser, require_role
 from ..booking_rules import owner_actions
@@ -20,6 +21,18 @@ from ..db import get_conn
 from ..errors import ApiError
 from .bookings import _SHOP_SELECT, OwnerBooking, _owner_bookings
 from .shop import _load_shop_row
+
+class RejectBooking(BaseModel):
+    reason: str  # the customer sees it
+
+    @field_validator("reason")
+    @classmethod
+    def reason_needed(cls, value: str) -> str:
+        value = value.strip()
+        if not value or len(value) > 500:
+            raise ValueError("reason must be 1 to 500 characters")
+        return value
+
 
 router = APIRouter(tags=["accept or reject a booking (FR-04.2)"])
 OwnerOnly = Depends(require_role("owner"))
@@ -57,6 +70,26 @@ def accept_booking(
         "update bookings set status = 'confirmed' "
         "where id = %s and status = 'pending' and hold_expires_at is null returning id",
         (booking_id,),
+    ).fetchone()
+    if changed is None:
+        raise ApiError(409, "invalid_status", "This booking cannot be changed this way now")
+    return _answer(conn, booking_id, now)
+
+
+@router.post("/shops/me/bookings/{booking_id}/reject", response_model=OwnerBooking)
+def reject_booking(
+    booking_id: uuid.UUID,
+    body: RejectBooking,
+    user: CurrentUser = OwnerOnly,
+    conn: Connection = Depends(get_conn),
+) -> OwnerBooking:
+    now = datetime.now(UTC)
+    row = _own_booking(conn, user, booking_id)
+    _check_allowed(row, "reject", now)
+    changed = conn.execute(
+        "update bookings set status = 'cancelled', cancelled_by = 'shop', cancel_reason = %s "
+        "where id = %s and status = 'pending' and hold_expires_at is null returning id",
+        (body.reason, booking_id),
     ).fetchone()
     if changed is None:
         raise ApiError(409, "invalid_status", "This booking cannot be changed this way now")
