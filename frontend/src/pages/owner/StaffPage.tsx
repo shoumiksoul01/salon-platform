@@ -26,6 +26,7 @@ import styles from './StaffPage.module.css'
 // UI-SM-20: the Availability button opens StaffAvailabilityPage (hours, breaks, blocked time).
 
 const PHONE_PATTERN = /^01[3-9]\d{8}$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const NAME_MIN = 2
 const NAME_MAX = 60
 const ROLE_MIN = 2
@@ -69,9 +70,10 @@ function StaffDialog({ member, services, onClose, onSaved }: DialogProps) {
   const toast = useToast()
   const [fullName, setFullName] = useState(member?.full_name ?? '')
   const [phone, setPhone] = useState(member?.phone ?? '')
+  const [email, setEmail] = useState(member?.email ?? '')
   const [roleTitle, setRoleTitle] = useState(member?.role_title ?? '')
   const [serviceIds, setServiceIds] = useState<string[]>(member?.service_ids ?? [])
-  const [errors, setErrors] = useState<Partial<Record<'name' | 'phone' | 'role' | 'services', string>>>({})
+  const [errors, setErrors] = useState<Partial<Record<'name' | 'email' | 'phone' | 'role' | 'services', string>>>({})
   const [saving, setSaving] = useState(false)
 
   // Active services can be picked. A service the person already does stays in the list.
@@ -88,10 +90,16 @@ function StaffDialog({ member, services, onClose, onSaved }: DialogProps) {
     const cleanName = fullName.trim()
     const cleanRole = roleTitle.trim()
     const cleanPhone = normaliseStaffPhone(toAsciiDigits(phone))
+    const cleanEmail = email.trim().toLowerCase()
     const found: typeof errors = {}
 
     if (cleanName.length < NAME_MIN || cleanName.length > NAME_MAX) {
       found.name = t('form.nameInvalid', { min: NAME_MIN, max: NAME_MAX })
+    }
+    // The email is the login. It is asked when adding and cannot be changed afterwards.
+    if (!member) {
+      if (!cleanEmail) found.email = t('form.emailRequired')
+      else if (!EMAIL_PATTERN.test(cleanEmail)) found.email = t('form.emailInvalid')
     }
     if (!cleanPhone) found.phone = t('form.phoneRequired')
     else if (!PHONE_PATTERN.test(cleanPhone)) found.phone = t('form.phoneInvalid')
@@ -108,6 +116,7 @@ function StaffDialog({ member, services, onClose, onSaved }: DialogProps) {
       phone: cleanPhone,
       role_title: cleanRole,
       service_ids: serviceIds,
+      ...(member ? {} : { email: cleanEmail }),
     }
 
     setSaving(true)
@@ -119,6 +128,8 @@ function StaffDialog({ member, services, onClose, onSaved }: DialogProps) {
       setSaving(false)
       if (error instanceof StaffError && error.code === 'phone_taken') {
         setErrors({ phone: t('form.phoneTaken') })
+      } else if (error instanceof StaffError && error.code === 'email_taken') {
+        setErrors({ email: t('form.emailTaken') })
       } else {
         toast.show({ message: t('toast.saveFailed'), variant: 'danger' })
       }
@@ -151,6 +162,25 @@ function StaffDialog({ member, services, onClose, onSaved }: DialogProps) {
               maxLength={NAME_MAX}
               autoComplete="off"
               onChange={(event) => setFullName(event.target.value)}
+            />
+          )}
+        </FormField>
+
+        <FormField
+          label={t('form.email')}
+          hint={t(member ? 'form.emailHintEdit' : 'form.emailHintNew')}
+          error={errors.email}
+          required={!member}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              type="email"
+              inputMode="email"
+              value={email}
+              readOnly={member !== null}
+              autoComplete="off"
+              onChange={(event) => setEmail(event.target.value)}
             />
           )}
         </FormField>

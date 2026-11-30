@@ -8,17 +8,19 @@ import {
   staffTimeOff,
 } from '../mocks/bookings'
 import type { Staff } from '../mocks/bookings'
+import { ApiError, apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-01.5.
-// Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+// Mock data until VITE_API_URL is set (see http.ts). Pages call the functions below and
+// never import the fixtures.
+const USE_MOCK = !apiConfigured
 
 export type { Staff }
 
 // A staff member of the owner's shop, with the ids of the services they do and the
 // number of bookings still to come. upcoming_count is a display field the real API joins.
 export interface OwnerStaff extends Staff {
+  email: string | null // the login; it cannot be changed after the staff member is added
   service_ids: string[]
   upcoming_count: number
 }
@@ -29,9 +31,10 @@ export interface StaffInput {
   phone: string
   role_title: string
   service_ids: string[]
+  email?: string // needed when adding; the backend creates the login from it
 }
 
-export type StaffErrorCode = 'phone_taken' | 'failed'
+export type StaffErrorCode = 'phone_taken' | 'email_taken' | 'failed'
 
 export class StaffError extends Error {
   code: StaffErrorCode
@@ -50,6 +53,7 @@ export function normaliseStaffPhone(phone: string): string {
 // The mock keeps changes in memory only, so they reset when the page is reloaded.
 let mockStaff: Staff[] | null = null
 let mockLinks: { staff_id: string; service_id: string }[] | null = null
+const mockEmails = new Map<string, string>()
 
 function store() {
   if (!mockStaff || !mockLinks) {
@@ -68,6 +72,7 @@ function view(member: Staff): OwnerStaff {
   const now = Date.now()
   return {
     ...member,
+    email: mockEmails.get(member.id) ?? null,
     service_ids: store()
       .links.filter((link) => link.staff_id === member.id)
       .map((link) => link.service_id),
@@ -91,8 +96,12 @@ function checkPhone(phone: string, exceptId: string | null) {
   if (taken) throw new StaffError('phone_taken')
 }
 
-function notWritten(): never {
-  throw new Error('The real staff API is not written yet')
+// The backend refuses a phone number or email that is already used with these codes.
+function failWith(error: unknown): never {
+  if (error instanceof ApiError && (error.code === 'phone_taken' || error.code === 'email_taken')) {
+    throw new StaffError(error.code)
+  }
+  throw error
 }
 
 // How many staff members can serve customers. The live queue uses it for the waiting time.
@@ -110,10 +119,11 @@ export async function listStaff(): Promise<OwnerStaff[]> {
       return store().staff.map(view)
     })
   }
-  return notWritten()
+  return apiFetch<OwnerStaff[]>('/shops/me/staff')
 }
 
-// The staff member can log in after setting a password with the Reset password page (AUTH-04).
+// The backend creates a login for the email and emails a link to set a password
+// (the Reset password page).
 export async function createStaff(input: StaffInput): Promise<OwnerStaff> {
   if (USE_MOCK) {
     return mockDelay(() => {
@@ -129,11 +139,16 @@ export async function createStaff(input: StaffInput): Promise<OwnerStaff> {
         is_active: true,
       }
       store().staff.push(member)
+      if (input.email) mockEmails.set(member.id, input.email)
       setLinks(member.id, input.service_ids)
       return view(member)
     })
   }
-  return notWritten()
+  try {
+    return await apiFetch<OwnerStaff>('/shops/me/staff', { method: 'POST', body: input })
+  } catch (error) {
+    return failWith(error)
+  }
 }
 
 export async function updateStaff(id: string, input: StaffInput): Promise<OwnerStaff> {
@@ -148,7 +163,19 @@ export async function updateStaff(id: string, input: StaffInput): Promise<OwnerS
       return view(member)
     })
   }
-  return notWritten()
+  try {
+    return await apiFetch<OwnerStaff>(`/shops/me/staff/${id}`, {
+      method: 'PUT',
+      body: {
+        full_name: input.full_name,
+        phone: input.phone,
+        role_title: input.role_title,
+        service_ids: input.service_ids,
+      },
+    })
+  } catch (error) {
+    return failWith(error)
+  }
 }
 
 // A deactivated staff member cannot log in and gets no new bookings.
@@ -162,7 +189,10 @@ export async function setStaffActive(id: string, isActive: boolean): Promise<Own
       return view(member)
     })
   }
-  return notWritten()
+  return apiFetch<OwnerStaff>(`/shops/me/staff/${id}/active`, {
+    method: 'PUT',
+    body: { is_active: isActive },
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -249,7 +279,12 @@ export async function getStaffAvailability(staffId: string): Promise<StaffAvaila
       return { member: view(member), schedule: cloneSchedule(scheduleOf(staffId)) }
     })
   }
-  return notWritten()
+  try {
+    return await apiFetch<StaffAvailability>(`/shops/me/staff/${staffId}/availability`)
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
 }
 
 // Saves the whole schedule. It applies to new bookings. Bookings already made are not moved.
@@ -261,5 +296,5 @@ export async function saveStaffSchedule(staffId: string, schedule: StaffSchedule
       return cloneSchedule(schedule)
     })
   }
-  return notWritten()
+  return apiFetch<StaffSchedule>(`/shops/me/staff/${staffId}/schedule`, { method: 'PUT', body: schedule })
 }
