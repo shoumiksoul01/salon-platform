@@ -32,8 +32,10 @@ os.environ["SUPABASE_URL"] = SUPABASE_URL
 os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "test-service-key"
 
 from app.db import close_pool  # noqa: E402
+from app.errors import ApiError  # noqa: E402
 from app.main import app  # noqa: E402
 from app.storage import get_storage  # noqa: E402
+from app.supabase_admin import get_auth_admin  # noqa: E402
 
 SCHEMA_FILE = Path(__file__).resolve().parents[2] / "docs" / "schema.sql"
 
@@ -55,6 +57,44 @@ class FakeStorage:
 
     def signed_url(self, bucket: str, path: str) -> str:
         return f"https://files.test/{bucket}/{path}?token=x"
+
+
+class FakeAuthAdmin:
+    """Stands in for the Supabase Auth admin API. It also does what the signup trigger does:
+    it adds the profile row (role customer) of a new login."""
+
+    def __init__(self) -> None:
+        self.users: dict[uuid.UUID, str] = {}
+        self.metadata: dict[uuid.UUID, tuple[str, str]] = {}
+        self.sent: list[str] = []
+        self.deleted: list[uuid.UUID] = []
+        self.banned: dict[uuid.UUID, bool] = {}
+        self.link_works = True
+
+    def create_user(self, email: str, full_name: str, phone: str) -> uuid.UUID:
+        if email in self.users.values():
+            raise ApiError(409, "email_taken", "This email already has an account")
+        user_id = uuid.uuid4()
+        run_sql("insert into auth.users (id, email) values (%s, %s)", (user_id, email))
+        run_sql(
+            "insert into public.profiles (id, full_name, phone, role) values (%s, %s, %s, 'customer')",
+            (user_id, full_name, phone),
+        )
+        self.users[user_id] = email
+        self.metadata[user_id] = (full_name, phone)
+        return user_id
+
+    def send_password_link(self, email: str) -> bool:
+        self.sent.append(email)
+        return self.link_works
+
+    def delete_user(self, user_id: uuid.UUID) -> None:
+        self.deleted.append(user_id)
+        run_sql("delete from auth.users where id = %s", (user_id,))
+        self.users.pop(user_id, None)
+
+    def set_banned(self, user_id: uuid.UUID, banned: bool) -> None:
+        self.banned[user_id] = banned
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -90,7 +130,15 @@ def storage():
 
 
 @pytest.fixture
-def client(storage):
+def auth_admin():
+    fake = FakeAuthAdmin()
+    app.dependency_overrides[get_auth_admin] = lambda: fake
+    yield fake
+    app.dependency_overrides.pop(get_auth_admin, None)
+
+
+@pytest.fixture
+def client(storage, auth_admin):
     return TestClient(app)
 
 
