@@ -1,11 +1,12 @@
 import { DEMO_SHOP_ID } from '../mocks/bookings'
 import { services as serviceFixtures } from '../mocks/shops'
 import type { GenderCategory, Service } from '../mocks/shops'
+import { apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-01.2.
+// Mock data until VITE_API_URL points at the backend (FR-01.2 is wired).
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { GenderCategory, Service }
 
@@ -34,10 +35,6 @@ function store(): Service[] {
   return mockServices
 }
 
-function notWritten(): never {
-  throw new Error('The real services API is not written yet')
-}
-
 // The services of the owner's shop (active and inactive).
 export async function listServices(): Promise<Service[]> {
   if (USE_MOCK) {
@@ -48,7 +45,7 @@ export async function listServices(): Promise<Service[]> {
       return store().map((service) => ({ ...service }))
     })
   }
-  return notWritten()
+  return apiFetchAll<Service>('/shops/me/services')
 }
 
 export async function createService(input: ServiceInput): Promise<Service> {
@@ -65,7 +62,7 @@ export async function createService(input: ServiceInput): Promise<Service> {
       return { ...service }
     })
   }
-  return notWritten()
+  return apiFetch<Service>('/shops/me/services', { method: 'POST', body: input })
 }
 
 export async function updateService(id: string, input: ServiceInput): Promise<Service> {
@@ -77,7 +74,7 @@ export async function updateService(id: string, input: ServiceInput): Promise<Se
       return { ...service }
     })
   }
-  return notWritten()
+  return apiFetch<Service>(`/shops/me/services/${id}`, { method: 'PATCH', body: input })
 }
 
 // Deactivating hides the service from customers. Old bookings keep it.
@@ -90,12 +87,24 @@ export async function setServiceActive(id: string, isActive: boolean): Promise<S
       return { ...service }
     })
   }
-  return notWritten()
+  return apiFetch<Service>(`/shops/me/services/${id}`, {
+    method: 'PATCH',
+    body: { is_active: isActive },
+  })
 }
 
-// The mock turns the picture into a data URL. The real API will upload it to storage
-// and return its public URL, so the page only ever deals with a string.
-export function uploadServiceImage(file: File): Promise<string> {
+// The mock turns the picture into a data URL. The real API uploads it to storage
+// and returns its public URL, so the page only ever deals with a string.
+export async function uploadServiceImage(file: File): Promise<string> {
+  if (!USE_MOCK) {
+    const form = new FormData()
+    form.append('file', file)
+    const saved = await apiFetch<{ url: string }>('/shops/me/services/images', {
+      method: 'POST',
+      form,
+    })
+    return saved.url
+  }
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
