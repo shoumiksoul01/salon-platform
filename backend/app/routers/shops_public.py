@@ -6,13 +6,16 @@ Response shapes = frontend/src/api/bookFlow.ts (`Service`, `BookableStaff`).
 """
 
 import uuid
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from psycopg import Connection
 from pydantic import BaseModel
 
+from ..availability import capable_staff, free_starts_by_day
 from ..db import get_conn
 from ..errors import ApiError
+from ..slots import DHAKA
 from ..storage import Storage, get_storage
 from .services import ServiceList, _responses
 
@@ -122,3 +125,96 @@ def list_shop_staff(
 
     items = [BookableStaff(**row, service_ids=links[row["id"]]) for row in rows]
     return BookableStaffList(items=items, total=count["n"], limit=limit, offset=offset)
+
+
+# --- FR-03.2 free times (shape: docs/slots.md) ----------------------------------
+
+
+class SlotService(BaseModel):
+    id: uuid.UUID
+    name: str
+    price_poisha: int
+    duration_minutes: int
+
+
+class SlotStaff(BaseModel):
+    id: uuid.UUID
+    full_name: str
+
+
+class Slot(BaseModel):
+    starts_at: str
+    staff_ids: list[uuid.UUID]
+
+
+class SlotDay(BaseModel):
+    date: str
+    slots: list[Slot]
+
+
+class SlotOptions(BaseModel):
+    shop_name: str
+    services: list[SlotService]
+    total_minutes: int
+    total_poisha: int
+    staff_name: str | None
+    staff: list[SlotStaff]
+    days: list[SlotDay]
+
+
+@router.get("/{shop_id}/slots", response_model=SlotOptions)
+def list_shop_slots(
+    shop_id: uuid.UUID,
+    service_ids: list[uuid.UUID] = Query(min_length=1, max_length=20),
+    staff_id: uuid.UUID | None = None,
+    days: int = Query(default=14, ge=1, le=31),
+    conn: Connection = Depends(get_conn),
+) -> SlotOptions:
+    """Free start times for the next `days` Dhaka days, with who is free at each one."""
+    shop = _approved_shop(conn, shop_id)
+    wanted = list(dict.fromkeys(service_ids))
+    services = conn.execute(
+        "select id, name, price_poisha, duration_minutes from services "
+        "where shop_id = %s and is_active and id = any(%s) order by name, id",
+        (shop_id, wanted),
+    ).fetchall()
+    if len(services) != len(wanted):
+        raise ApiError(400, "unknown_service", "One of the services is not offered by this shop")
+
+    candidates = capable_staff(conn, shop_id, wanted, staff_id)
+    if staff_id is not None and not candidates:
+        raise ApiError(404, "staff_not_found", "This staff member cannot do these services")
+
+    minutes = sum(s["duration_minutes"] for s in services)
+    now = datetime.now(UTC)
+    today = now.astimezone(DHAKA).date()
+    day_list = [today + timedelta(days=i) for i in range(days)]
+
+    # start time -> staff ids, per day
+    by_day: dict = {day: {} for day in day_list}
+    for staff in candidates:
+        free = free_starts_by_day(
+            conn, shop_id=shop_id, staff_id=staff["id"], days=day_list, duration_minutes=minutes, now=now
+        )
+        for day, starts in free.items():
+            for start in starts:
+                by_day[day].setdefault(start, []).append(staff["id"])
+
+    def z(value: datetime) -> str:
+        return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+    return SlotOptions(
+        shop_name=shop["name"],
+        services=[SlotService(**s) for s in services],
+        total_minutes=minutes,
+        total_poisha=sum(s["price_poisha"] for s in services),
+        staff_name=candidates[0]["full_name"] if staff_id is not None else None,
+        staff=[SlotStaff(**c) for c in candidates],
+        days=[
+            SlotDay(
+                date=day.isoformat(),
+                slots=[Slot(starts_at=z(start), staff_ids=ids) for start, ids in sorted(by_day[day].items())],
+            )
+            for day in day_list
+        ],
+    )
