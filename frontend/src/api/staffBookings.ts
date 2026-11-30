@@ -4,8 +4,8 @@ import type { BookingAction, OwnerBooking } from './ownerBookings'
 import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// Mock data until VITE_API_URL is set (see http.ts). FR-04.1 wired: getStaffDay. Changing a booking
-// (applyStaffAction) still needs FR-04.4.
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: getStaffDay (FR-04.1) and
+// applyStaffAction (FR-04.4).
 // Pages call the functions below and never import the fixtures.
 const USE_MOCK = !apiConfigured
 
@@ -64,10 +64,6 @@ const forStaff = (booking: OwnerBooking): OwnerBooking => ({
   actions: booking.actions.filter((action) => STAFF_ACTIONS.includes(action)),
 })
 
-function notWritten(): never {
-  throw new Error('The real staff bookings API is not written yet')
-}
-
 // The signed-in staff member's own bookings for today and the next 7 days.
 export async function getStaffDay(): Promise<StaffDay> {
   if (USE_MOCK) {
@@ -115,5 +111,6 @@ export async function applyStaffAction(id: string, action: BookingAction): Promi
       return forStaff(applyBookingActionNow(id, action))
     })
   }
-  return notWritten()
+  if (!STAFF_ACTIONS.includes(action)) throw new Error('action_not_allowed')
+  return apiFetch<OwnerBooking>(`/staff/me/bookings/${id}/${action}`, { method: 'POST' })
 }

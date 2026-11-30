@@ -3,8 +3,8 @@ import type { Booking, BookingStatus, CancelledBy, PaymentMethod, PaymentStatus 
 import { apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// Mock data until VITE_API_URL is set (see http.ts). FR-04.1 wired: listOwnerBookings. Changing a
-// booking (applyBookingAction) still needs FR-04.2 and FR-04.4.
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: listOwnerBookings (FR-04.1) and
+// applyBookingAction (FR-04.2 accept and reject, FR-04.4 arrive, start, complete, no-show, cancel).
 // Pages call the functions below and never import the fixtures.
 const USE_MOCK = !apiConfigured
 
@@ -106,10 +106,6 @@ function toOwnerBooking(booking: Booking): OwnerBooking {
   }
 }
 
-function notWritten(): never {
-  throw new Error('The real owner bookings API is not written yet')
-}
-
 // Synchronous versions of the two functions below, for other mock modules. The live queue
 // (api/ownerQueue.ts) uses them so that checking a customer in also marks the booking as arrived.
 export function ownerBookingsNow(): OwnerBooking[] {
@@ -182,16 +178,16 @@ export async function applyBookingAction(
   if (USE_MOCK) {
     return mockDelay(() => applyBookingActionNow(id, action, reason))
   }
-  // Accept and reject are real (FR-04.2). The other actions come with FR-04.3 and FR-04.4.
   if (action === 'accept') {
     return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/accept`, { method: 'POST' })
   }
-  if (action === 'reject') {
+  if (action === 'reject' || action === 'cancel') {
     if (!reason.trim()) throw new Error('reason_required')
-    return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/reject`, {
+    return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/${action}`, {
       method: 'POST',
       body: { reason: reason.trim() },
     })
   }
-  return notWritten()
+  // arrive, start, complete and no_show take no body.
+  return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/${action}`, { method: 'POST' })
 }
