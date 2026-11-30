@@ -1,6 +1,6 @@
 import { DEMO_SHOP_ID, bookingItems, bookings, staffMembers } from '../mocks/bookings'
 import type { Booking, BookingStatus, CancelledBy, PaymentMethod, PaymentStatus } from '../mocks/bookings'
-import { apiConfigured, apiFetchAll } from './http'
+import { apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
 // Mock data until VITE_API_URL is set (see http.ts). FR-04.1 wired: listOwnerBookings. Changing a
@@ -181,6 +181,17 @@ export async function applyBookingAction(
 ): Promise<OwnerBooking> {
   if (USE_MOCK) {
     return mockDelay(() => applyBookingActionNow(id, action, reason))
+  }
+  // Accept and reject are real (FR-04.2). The other actions come with FR-04.3 and FR-04.4.
+  if (action === 'accept') {
+    return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/accept`, { method: 'POST' })
+  }
+  if (action === 'reject') {
+    if (!reason.trim()) throw new Error('reason_required')
+    return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/reject`, {
+      method: 'POST',
+      body: { reason: reason.trim() },
+    })
   }
   return notWritten()
 }
