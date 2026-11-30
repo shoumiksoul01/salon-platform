@@ -85,7 +85,7 @@ export default function CustomerLayout() {
         <Outlet />
       </main>
 
-      {/* Phone: "More" panel and bottom bar. Both are hidden from 1024px up. */}
+      {/* Phone: "More" panel and bottom bar. Both are hidden from 1280px up. */}
       {moreOpen && (
         <div id="customer-more" className={styles.morePanel}>
           <ul className={styles.links}>

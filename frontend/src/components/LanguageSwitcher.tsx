@@ -28,6 +28,7 @@ export default function LanguageSwitcher() {
         <Button
           key={code}
           lang={code}
+          className={styles.option}
           variant={current === code ? 'primary' : 'secondary'}
           aria-pressed={current === code}
           onClick={() => choose(code)}
