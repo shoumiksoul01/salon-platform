@@ -15,7 +15,7 @@ from psycopg.errors import ExclusionViolation
 from pydantic import BaseModel, Field
 
 from ..auth import CurrentUser, require_role
-from ..availability import staff_can_start
+from ..availability import capable_staff, staff_can_start
 from ..booking_create import amount_due_now, best_offer, initial_state, payment_method_for, price
 from ..db import get_conn
 from ..errors import ApiError
@@ -106,17 +106,7 @@ def create_booking(
     if method is None:
         raise ApiError(400, "invalid_payment_method", "Choose bKash, Nagad or card for an online payment")
 
-    candidates = conn.execute(
-        """
-        select s.id, s.full_name from staff s
-        where s.shop_id = %(shop)s and s.is_active
-          and (select count(*) from staff_services ss
-               where ss.staff_id = s.id and ss.service_id = any(%(wanted)s)) = %(n)s
-          and (%(staff)s::uuid is null or s.id = %(staff)s)
-        order by s.full_name, s.id
-        """,
-        {"shop": shop["id"], "wanted": wanted, "n": len(wanted), "staff": body.staff_id},
-    ).fetchall()
+    candidates = capable_staff(conn, shop["id"], wanted, body.staff_id)
     if body.staff_id is not None and not candidates:
         raise ApiError(404, "staff_not_found", "This staff member cannot do these services")
 
