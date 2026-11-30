@@ -64,3 +64,45 @@ def test_accept_needs_an_owner_with_a_shop(client):
     _, customer = create_user("customer")
     assert post(client, booking, "accept", customer).status_code == 403
     assert client.post(f"/api/v1/shops/me/bookings/{booking}/accept").status_code == 401
+
+
+# --- reject ------------------------------------------------------------------------
+
+
+def test_reject_cancels_with_the_reason(client):
+    w = world(approval=True)
+    booking = add_booking(w)
+    response = post(client, booking, "reject", w["owner"], reason="  Closed that day  ")
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["status"] == "cancelled" and data["cancelled_by"] == "shop"
+    assert data["cancel_reason"] == "Closed that day" and data["actions"] == []
+    assert status_of(booking) == ("cancelled", "shop", "Closed that day")
+
+
+def test_rejected_time_can_be_booked_again(client):
+    w = world(approval=True)
+    booking = add_booking(w)
+    post(client, booking, "reject", w["owner"], reason="Sorry")
+    add_booking(w)  # the exclusion constraint only sees active bookings
+
+
+def test_reject_needs_a_reason(client):
+    w = world()
+    booking = add_booking(w)
+    for body in ({}, {"reason": ""}, {"reason": "   "}, {"reason": "x" * 501}):
+        assert post(client, booking, "reject", w["owner"], **body).status_code == 422
+    assert status_of(booking)[0] == "pending"
+
+
+def test_reject_rules_match_accept(client):
+    w, other = world(), world()
+    held = add_booking(w, hold="now() + interval '10 minutes'")
+    assert post(client, held, "reject", w["owner"], reason="No").json()["code"] == "invalid_status"
+    done = add_booking(w, status="confirmed", hour=12)
+    assert post(client, done, "reject", w["owner"], reason="No").status_code == 409
+    mine = add_booking(w, hour=14)
+    assert post(client, mine, "reject", other["owner"], reason="No").json()["code"] == "booking_not_found"
+    _, customer = create_user("customer")
+    assert post(client, mine, "reject", customer, reason="No").status_code == 403
+    assert status_of(mine)[0] == "pending"
