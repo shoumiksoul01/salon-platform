@@ -61,3 +61,20 @@ No login, approved shops only (others answer 404 `shop_not_found`).
   the server (services minus the best offer), for the review page. Nothing is saved. `staff_id` is optional.
   Errors: 400 `unknown_service`, 400 `invalid_start` (no time zone), 404 `staff_not_found`. The total here is the
   same one `POST /bookings` then charges.
+
+## Moving a booking through the visit (FR-04.4) and cancelling (shop side)
+
+All answer with the updated booking in the `OwnerBooking` shape. What is allowed right now is the `actions`
+list of the booking (`app/booking_rules.py`, `owner_actions`); anything else answers 409 `invalid_status`.
+
+- Owner: `POST /shops/me/bookings/{id}/arrive | start | complete | no_show` (no body) and
+  `POST /shops/me/bookings/{id}/cancel` with `{ "reason": "..." }` (1 to 500 characters, shown to the customer).
+- Staff: `POST /staff/me/bookings/{id}/arrive | start | complete | no_show`, only for their own bookings
+  (404 `booking_not_found` otherwise). Staff never get `cancel`.
+- Steps: `arrive` needs `confirmed` and the booking day; `start` needs `arrived`; `complete` needs `in_service`;
+  `no_show` needs `confirmed` and a start time that has passed.
+- Money: **reject and cancel give back everything paid** (each paid payment becomes `refunded`, a processed
+  `refunds` row is written, the booking becomes `payment_status` `refunded`; no gateway is called yet).
+  **complete collects what is still unpaid at the shop** (the whole total for pay at shop, the rest after a
+  deposit) as a `pay_at_shop` payment and sets `paid_poisha` to the total.
+
