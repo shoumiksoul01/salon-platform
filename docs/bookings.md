@@ -50,3 +50,14 @@ pending deposit and a pending full payment can be told apart.
   now, `payment_status` `paid`, clears the hold, writes a `payments` row with a `SIM-` reference, and sets the
   status to `confirmed` (or leaves it `pending` when the shop approves bookings itself). Errors: 404
   `booking_not_found`, 409 `invalid_status` (pay at shop, already paid, or not pending), 409 `hold_expired`.
+
+## Public offers and the priced review (BOOK-01, BOOK-03)
+
+No login, approved shops only (others answer 404 `shop_not_found`).
+
+- `GET /api/v1/shops/{id}/offers`: offers that are switched on and have not ended yet, soonest end first
+  (`{ items, total, limit, offset }`, same shape as the owner's offers).
+- `GET /api/v1/shops/{id}/review?service_ids=...&starts_at=...&staff_id=...`: the booking in progress, priced by
+  the server (services minus the best offer), for the review page. Nothing is saved. `staff_id` is optional.
+  Errors: 400 `unknown_service`, 400 `invalid_start` (no time zone), 404 `staff_not_found`. The total here is the
+  same one `POST /bookings` then charges.
