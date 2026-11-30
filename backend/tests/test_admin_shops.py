@@ -107,3 +107,95 @@ def test_detail_of_a_draft_or_unknown_shop_is_not_found(client):
         response = client.get(f"{URL}/{shop_id}", headers=headers)
         assert response.status_code == 404
         assert response.json()["code"] == "shop_not_found"
+
+
+# --- decisions -----------------------------------------------------------------
+
+
+def decide(client, headers, shop_id, decision, reason=None):
+    body = None if reason is None else {"reason": reason}
+    return client.post(f"{URL}/{shop_id}/{decision}", headers=headers, json=body)
+
+
+def status_of(shop_id):
+    return run_sql("select status, approval_reason from shops where id = %s", (shop_id,))[0]
+
+
+def test_approve_a_pending_shop_and_log_it(client):
+    shop_id = make_shop()
+    admin_id, headers = create_user("admin")
+    response = decide(client, headers, shop_id, "approve")
+    assert response.status_code == 200
+    assert response.json()["status"] == "approved"
+    assert status_of(shop_id) == ("approved", None)
+    logs = run_sql("select actor_id, action, entity_type, entity_id, details from audit_logs")
+    assert logs == [
+        (
+            admin_id,
+            "shop.approve",
+            "shop",
+            shop_id,
+            {"from": "pending", "to": "approved", "reason": None},
+        )
+    ]
+
+
+def test_reject_keeps_the_trimmed_reason(client):
+    shop_id = make_shop()
+    response = decide(client, admin_headers(), shop_id, "reject", "  Licence is unreadable  ")
+    assert response.status_code == 200
+    assert response.json()["approval_reason"] == "Licence is unreadable"
+    assert status_of(shop_id) == ("rejected", "Licence is unreadable")
+
+
+def test_suspend_an_approved_shop(client):
+    shop_id = make_shop("approved")
+    response = decide(client, admin_headers(), shop_id, "suspend", "Repeated complaints")
+    assert response.status_code == 200
+    assert status_of(shop_id) == ("suspended", "Repeated complaints")
+
+
+def test_reject_and_suspend_need_a_reason(client):
+    headers = admin_headers()
+    for status, decision in (("pending", "reject"), ("approved", "suspend")):
+        shop_id = make_shop(status)
+        response = decide(client, headers, shop_id, decision, "   ")
+        assert response.status_code == 400
+        assert response.json()["code"] == "reason_required"
+        assert status_of(shop_id) == (status, None)
+
+
+def test_a_long_reason_is_refused(client):
+    shop_id = make_shop()
+    assert decide(client, admin_headers(), shop_id, "reject", "x" * 301).status_code == 422
+
+
+def test_wrong_status_changes_nothing(client):
+    headers = admin_headers()
+    for status, decision in (
+        ("approved", "approve"),
+        ("rejected", "approve"),
+        ("approved", "reject"),
+        ("pending", "suspend"),
+        ("suspended", "suspend"),
+    ):
+        shop_id = make_shop(status)
+        response = decide(client, headers, shop_id, decision, "A reason")
+        assert response.status_code == 409
+        assert response.json()["code"] == "invalid_status"
+        assert status_of(shop_id) == (status, None)
+    assert run_sql("select count(*) from audit_logs")[0][0] == 0
+
+
+def test_deciding_on_a_draft_or_unknown_shop_is_not_found(client):
+    headers = admin_headers()
+    for shop_id in (make_shop("draft"), uuid.uuid4()):
+        assert decide(client, headers, shop_id, "approve").status_code == 404
+
+
+def test_other_roles_cannot_decide(client):
+    shop_id = make_shop()
+    for role in ("customer", "owner", "staff"):
+        _, headers = create_user(role)
+        assert decide(client, headers, shop_id, "approve").status_code == 403
+    assert status_of(shop_id) == ("pending", None)
