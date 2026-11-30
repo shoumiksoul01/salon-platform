@@ -1,12 +1,15 @@
 import type { BookingStatus, PaymentMethod, PaymentStatus } from '../mocks/bookings'
 import type { PaymentMode } from '../mocks/shops'
 import { getReviewOptions } from './bookFlow'
+import { ApiError, apiConfigured, apiFetch } from './http'
 import { mockDelay } from './mock'
 
 export type { BookingStatus, PaymentMethod, PaymentMode, PaymentStatus }
 
-// Mock or real data. Flip to false in the wire-up commit for the booking flow (FR-03.3 and FR-07.1).
-const USE_MOCK = true
+// Mock data until VITE_API_URL points at the backend. In real mode the booking is made by
+// POST /bookings and a deposit or full payment goes through the sandbox pay endpoint
+// (POST /bookings/{id}/pay) until the real gateway (FR-07.1) replaces it.
+const USE_MOCK = !apiConfigured
 
 // The share of the total that a customer pays now when they choose a deposit.
 export const DEPOSIT_PERCENT = 30
@@ -81,10 +84,39 @@ export class CheckoutError extends Error {
 // Bookings made in this tab while the mock is on. Memory only: nothing personal is stored in the browser.
 const receipts = new Map<string, BookingReceipt>()
 
+// Real mode. The server prices the booking itself and uses the customer's profile for the name
+// and phone, so only the ids, the time and the payment choice are sent.
+async function confirmWithApi(input: ConfirmBookingInput): Promise<BookingReceipt> {
+  let receipt: BookingReceipt
+  try {
+    receipt = await apiFetch<BookingReceipt>('/bookings', {
+      method: 'POST',
+      body: {
+        shop_id: input.shop_id,
+        service_ids: input.service_ids,
+        staff_id: input.staff_id,
+        starts_at: input.starts_at,
+        payment_mode: input.payment_mode,
+        payment_method: input.payment_method,
+      },
+    })
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'slot_taken') throw new CheckoutError('slot_taken')
+    throw new CheckoutError('failed')
+  }
+  if (input.payment_mode === 'pay_at_shop') return receipt
+
+  try {
+    return await apiFetch<BookingReceipt>(`/bookings/${receipt.booking_id}/pay`, { method: 'POST' })
+  } catch {
+    throw new CheckoutError('payment_failed')
+  }
+}
+
 // Creates the booking and takes the payment (FR-03.3 and FR-07.1).
 // Throws CheckoutError: slot_taken (409 in the real API), payment_failed, or failed.
 export async function confirmBooking(input: ConfirmBookingInput): Promise<BookingReceipt> {
-  if (!USE_MOCK) throw new Error('The real booking API is not wired yet')
+  if (!USE_MOCK) return confirmWithApi(input)
 
   // The real server prices the booking itself from the ids, so the mock does the same.
   const review = await getReviewOptions(
@@ -131,8 +163,16 @@ export async function confirmBooking(input: ConfirmBookingInput): Promise<Bookin
   })
 }
 
-// One booking made in this tab, for the receipt page (BOOK-04). null = not found.
+// One booking, for the receipt page (BOOK-04). In mock mode only bookings made in this tab.
+// null = not found.
 export async function getBookingReceipt(bookingId: string): Promise<BookingReceipt | null> {
-  if (!USE_MOCK) throw new Error('The real receipt API is not wired yet')
+  if (!USE_MOCK) {
+    try {
+      return await apiFetch<BookingReceipt>(`/bookings/${bookingId}`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    }
+  }
   return mockDelay(() => receipts.get(bookingId) ?? null)
 }

@@ -12,8 +12,8 @@ import {
 } from '../mocks/shops'
 import { staffMembers, staffServices } from '../mocks/bookings'
 
-// Mock data until VITE_API_URL points at the backend. BOOK-01 (options) and BOOK-02 (slots) are
-// real; review (BOOK-03) still needs the real API and fails with "not wired yet".
+// Mock data until VITE_API_URL points at the backend. BOOK-01 (options and offers), BOOK-02 (slots)
+// and BOOK-03 (the priced review) all use the real API when it is set.
 const USE_MOCK = !apiConfigured
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -61,13 +61,13 @@ export async function getBookingOptions(shopId: string): Promise<BookingOptions 
   }
 
   try {
-    const [shop, services, staff] = await Promise.all([
+    const [shop, services, staff, offers] = await Promise.all([
       apiFetch<Pick<Shop, 'id' | 'name'>>(`/shops/${shopId}`),
       apiFetchAll<Service>(`/shops/${shopId}/services`),
       apiFetchAll<BookableStaff>(`/shops/${shopId}/staff`),
+      apiFetchAll<ShopOffer>(`/shops/${shopId}/offers`),
     ])
-    // Offers come with the public offers endpoint; until then no offer badges show.
-    return { shop, services, offers: [], staff }
+    return { shop, services, offers, staff }
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null
     throw error
@@ -228,9 +228,24 @@ export async function getReviewOptions(
   startsAt: string,
   assignedStaffId: string | null,
 ): Promise<ReviewOptions | null> {
+  if (!USE_MOCK) {
+    // The server prices the booking (services minus the best offer), so the total here is the
+    // same one the booking will be charged.
+    const query = new URLSearchParams({ starts_at: startsAt })
+    for (const id of serviceIds) query.append('service_ids', id)
+    if (assignedStaffId) query.set('staff_id', assignedStaffId)
+    try {
+      return await apiFetch<ReviewOptions>(`/shops/${shopId}/review?${query.toString()}`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404 && error.code === 'shop_not_found') {
+        return null
+      }
+      throw error
+    }
+  }
+
   const details = await getShopDetails(shopId)
   if (!details) return null
-  if (!USE_MOCK) throw new Error('The real review API is not wired yet')
 
   const chosen = details.services.filter(
     (service) => service.is_active && serviceIds.includes(service.id),
