@@ -65,7 +65,7 @@
 }
 .secondary:hover:not(:disabled) {
   background: rgb(255 255 255 / 0.1);
-  border-color: rgb(201 168 76 / 0.7);
+  border-color: rgb(217 164 65 / 0.7);
   color: var(--color-primary-hover);
 }
 
@@ -75,7 +75,7 @@
   color: var(--color-primary);
 }
 .ghost:hover:not(:disabled) {
-  background: rgb(201 168 76 / 0.12);
+  background: rgb(217 164 65 / 0.12);
   transform: none;
 }
 

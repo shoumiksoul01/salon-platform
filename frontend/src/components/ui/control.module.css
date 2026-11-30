@@ -26,7 +26,7 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgb(201 168 76 / 0.18);
+  box-shadow: 0 0 0 4px rgb(217 164 65 / 0.18);
 }
 
 .control:disabled {

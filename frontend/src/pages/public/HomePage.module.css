@@ -168,11 +168,11 @@
 
 .item:hover .cardBox,
 .item:focus-within .cardBox {
-  border-color: rgb(201 168 76 / 0.7);
+  border-color: rgb(217 164 65 / 0.7);
   box-shadow:
     0 12px 32px rgb(0 0 0 / 0.55),
-    0 0 0 1px rgb(201 168 76 / 0.25),
-    0 0 28px rgb(201 168 76 / 0.14);
+    0 0 0 1px rgb(217 164 65 / 0.25),
+    0 0 28px rgb(217 164 65 / 0.14);
 }
 
 .cardTop {
@@ -244,8 +244,8 @@
 }
 
 .chipRating {
-  border-color: rgb(201 168 76 / 0.4);
-  background: rgb(201 168 76 / 0.1);
+  border-color: rgb(217 164 65 / 0.4);
+  background: rgb(217 164 65 / 0.1);
   color: var(--color-primary-hover);
   font-weight: var(--weight-semibold);
 }

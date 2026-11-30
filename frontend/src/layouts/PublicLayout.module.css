@@ -139,9 +139,9 @@
   justify-content: center;
   min-height: var(--tap-min);
   padding: 0 var(--space-4);
-  border: 1px solid rgb(201 168 76 / 0.55);
+  border: 1px solid rgb(217 164 65 / 0.55);
   border-radius: var(--radius-full);
-  background: rgb(201 168 76 / 0.08);
+  background: rgb(217 164 65 / 0.08);
   color: var(--color-primary-hover);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
