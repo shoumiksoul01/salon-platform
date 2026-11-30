@@ -23,10 +23,15 @@ const DEFAULT_POINT = { latitude: 23.8103, longitude: 90.4125 }
 
 export interface NearbyShop extends Shop {
   distance_km: number
+  // Shown on the home page card. Optional until the real endpoint returns them.
+  from_price_poisha?: number | null
+  is_open_now?: boolean
+  closes_at?: string | null // "HH:MM" today, only when the shop is open now
 }
 
 export interface FeaturedOffer extends Offer {
   shop_name: string
+  service_ids?: string[] // services the offer covers, used to start a booking from the card
 }
 
 export type ShopSort = 'distance' | 'rating' | 'price'
@@ -102,12 +107,18 @@ function toMinutes(time: string): number {
   return hours * 60 + minutes
 }
 
-function isOpenNow(shopId: string, now: { day: number; minutes: number }): boolean {
+// Today's closing time ("HH:MM") when the shop is open right now, otherwise null.
+function closesAtIfOpen(shopId: string, now: { day: number; minutes: number }): string | null {
   const row = shopWorkingHours.find(
     (item) => item.shop_id === shopId && item.day_of_week === now.day,
   )
-  if (!row || row.is_closed || !row.opens_at || !row.closes_at) return false
-  return now.minutes >= toMinutes(row.opens_at) && now.minutes < toMinutes(row.closes_at)
+  if (!row || row.is_closed || !row.opens_at || !row.closes_at) return null
+  const open = now.minutes >= toMinutes(row.opens_at) && now.minutes < toMinutes(row.closes_at)
+  return open ? row.closes_at : null
+}
+
+function isOpenNow(shopId: string, now: { day: number; minutes: number }): boolean {
+  return closesAtIfOpen(shopId, now) !== null
 }
 
 function sortResults(list: ShopResult[], sort: ShopSort): ShopResult[] {
@@ -132,20 +143,31 @@ export async function listNearbyShops(limit = 6): Promise<NearbyShop[]> {
     const mode = getMockMode()
     if (mode === 'error') throw new Error('Mock error')
     if (mode === 'empty') return []
+    const now = dhakaNow()
+    const activeServices = services.filter((service) => service.is_active)
     return shops
       .filter((shop) => shop.status === 'approved')
-      .map((shop) => ({
-        ...shop,
-        distance_km:
-          Math.round(
-            distanceKm(
-              DEFAULT_POINT.latitude,
-              DEFAULT_POINT.longitude,
-              shop.latitude,
-              shop.longitude,
-            ) * 10,
-          ) / 10,
-      }))
+      .map((shop) => {
+        const prices = activeServices
+          .filter((service) => service.shop_id === shop.id)
+          .map((service) => service.price_poisha)
+        const closesAt = closesAtIfOpen(shop.id, now)
+        return {
+          ...shop,
+          from_price_poisha: prices.length > 0 ? Math.min(...prices) : null,
+          is_open_now: closesAt !== null,
+          closes_at: closesAt,
+          distance_km:
+            Math.round(
+              distanceKm(
+                DEFAULT_POINT.latitude,
+                DEFAULT_POINT.longitude,
+                shop.latitude,
+                shop.longitude,
+              ) * 10,
+            ) / 10,
+        }
+      })
       .sort((a, b) => a.distance_km - b.distance_km)
       .slice(0, limit)
   })
@@ -161,9 +183,20 @@ export async function listFeaturedOffers(limit = 4): Promise<FeaturedOffer[]> {
     const approved = new Map(
       shops.filter((shop) => shop.status === 'approved').map((shop) => [shop.id, shop.name]),
     )
+    const nowMs = Date.now()
+    // Offers that have already ended are not featured.
     return offers
-      .filter((offer) => offer.is_active && approved.has(offer.shop_id))
-      .map((offer) => ({ ...offer, shop_name: approved.get(offer.shop_id) ?? '' }))
+      .filter(
+        (offer) =>
+          offer.is_active && approved.has(offer.shop_id) && Date.parse(offer.ends_at) > nowMs,
+      )
+      .map((offer) => ({
+        ...offer,
+        shop_name: approved.get(offer.shop_id) ?? '',
+        service_ids: offerServices
+          .filter((link) => link.offer_id === offer.id)
+          .map((link) => link.service_id),
+      }))
       .slice(0, limit)
   })
 }

@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Input, Skeleton } from '../../components/ui'
+import { saveDraft } from '../../booking/bookingDraft'
 import { useAsync } from '../../hooks/useAsync'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import {
@@ -18,7 +19,15 @@ const HERO_POSTER = '/hero/hero-poster.jpg'
 
 // Stable functions, so useAsync does not reload on every render.
 const loadNearby = () => listNearbyShops(6)
-const loadOffers = () => listFeaturedOffers(4)
+// Days left are worked out here (not while rendering), so the cards stay pure.
+type OfferView = FeaturedOffer & { days_left: number }
+const loadOffers = (): Promise<OfferView[]> =>
+  listFeaturedOffers(4).then((list) =>
+    list.map((offer) => ({
+      ...offer,
+      days_left: Math.ceil((Date.parse(offer.ends_at) - Date.now()) / 86_400_000),
+    })),
+  )
 
 const localeFor = (language: string) => (language.startsWith('bn') ? 'bn-BD' : 'en-GB')
 
@@ -29,7 +38,7 @@ function LoadingGrid({ label }: { label: string }) {
         {label}
       </span>
       {[0, 1, 2].map((index) => (
-        <Skeleton key={index} height="7rem" />
+        <Skeleton key={index} height="12rem" />
       ))}
     </div>
   )
@@ -44,9 +53,26 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
   })
   const rating = oneDecimal.format(shop.rating_average)
 
+  // "8 PM" or "8:30 PM": the minutes only show when they are not zero.
+  let closesText = ''
+  if (shop.closes_at) {
+    const [hours, minutes] = shop.closes_at.split(':').map(Number)
+    closesText = new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(locale, {
+      hour: 'numeric',
+      minute: minutes === 0 ? undefined : '2-digit',
+      hour12: true,
+    })
+  }
+
+  const money = new Intl.NumberFormat(i18n.language.startsWith('bn') ? 'bn-BD' : 'en-BD', {
+    style: 'currency',
+    currency: 'BDT',
+    maximumFractionDigits: 0,
+  })
+
   return (
     <li className={styles.item}>
-      <Card interactive>
+      <Card interactive className={styles.cardBox}>
         <div className={styles.cardTop}>
           <h3 className={styles.cardTitle}>
             <Link className={styles.stretch} to={`/shops/${shop.id}`}>
@@ -58,26 +84,45 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
         <p className={styles.meta}>
           {shop.area}, {shop.city}
         </p>
-        <p className={styles.meta}>
+        <div className={styles.chips}>
           {shop.review_count > 0 ? (
-            <>
-              <span className={styles.rating} role="img" aria-label={t('ratingLabel', { rating })}>
+            <span className={`${styles.chip} ${styles.chipRating}`}>
+              <span role="img" aria-label={t('ratingLabel', { rating })}>
                 ★ {rating}
-              </span>{' '}
-              ({t('reviews', { count: shop.review_count })})
-            </>
+              </span>
+              <span className={styles.chipMuted}>({t('reviews', { count: shop.review_count })})</span>
+            </span>
           ) : (
-            t('noReviews')
+            <span className={styles.chip}>{t('noReviews')}</span>
           )}
-          {' · '}
-          {t('nearby.distance', { km: oneDecimal.format(shop.distance_km) })}
-        </p>
+          <span className={styles.chip}>
+            {t('nearby.distance', { km: oneDecimal.format(shop.distance_km) })}
+          </span>
+        </div>
+        <div className={styles.statusRow}>
+          {shop.is_open_now !== undefined && (
+            <span className={shop.is_open_now ? styles.open : styles.closed}>
+              <span className={styles.dot} aria-hidden="true" />
+              {shop.is_open_now
+                ? t('card.openNow', { time: closesText })
+                : t('card.closed')}
+            </span>
+          )}
+          {typeof shop.from_price_poisha === 'number' && (
+            <span className={styles.price}>
+              {t('card.fromPrice', { price: money.format(shop.from_price_poisha / 100) })}
+            </span>
+          )}
+        </div>
+        <Link className={styles.bookPill} to={`/book/${shop.id}`}>
+          {t('card.book')}
+        </Link>
       </Card>
     </li>
   )
 }
 
-function OfferCard({ offer }: { offer: FeaturedOffer }) {
+function OfferCard({ offer }: { offer: OfferView }) {
   const { t, i18n } = useTranslation('home')
   const locale = localeFor(i18n.language)
 
@@ -97,17 +142,43 @@ function OfferCard({ offer }: { offer: FeaturedOffer }) {
     year: 'numeric',
   })
 
+  // Within a week the date turns into a countdown in the warning colour.
+  const urgent = offer.days_left <= 7
+  let timeLeft = t('featured.validUntil', { date: until })
+  if (urgent) {
+    if (offer.days_left <= 1) timeLeft = t('featured.endsToday')
+    else if (offer.days_left === 2) timeLeft = t('featured.endsTomorrow')
+    else timeLeft = t('featured.endsInDays', { days: offer.days_left })
+  }
+
+  // Start a booking with the offer's services already ticked; the booking page applies the discount.
+  function startBooking() {
+    saveDraft({ shop_id: offer.shop_id, service_ids: offer.service_ids ?? [], staff_id: null })
+  }
+
   return (
     <li className={styles.item}>
-      <Card interactive>
-        <Badge variant="primary">{discount}</Badge>
-        <h3 className={styles.offerTitle}>
-          <Link className={styles.stretch} to={`/shops/${offer.shop_id}`}>
-            {offer.title}
-          </Link>
-        </h3>
-        <p className={styles.meta}>{offer.shop_name}</p>
-        <p className={styles.meta}>{t('featured.validUntil', { date: until })}</p>
+      <Card interactive padded={false} className={`${styles.cardBox} ${styles.ticket}`}>
+        <div className={styles.ticketTop}>
+          <p className={styles.discount}>{discount}</p>
+          <h3 className={styles.offerTitle}>
+            <Link
+              className={styles.stretch}
+              to={`/book/${offer.shop_id}`}
+              onClick={startBooking}
+            >
+              {offer.title}
+            </Link>
+          </h3>
+          <p className={styles.meta}>{offer.shop_name}</p>
+        </div>
+        <div className={styles.tear} aria-hidden="true" />
+        <div className={styles.ticketBottom}>
+          <span className={urgent ? styles.urgent : styles.timeLeft}>{timeLeft}</span>
+          <span className={styles.bookNow} aria-hidden="true">
+            {t('featured.bookNow')} →
+          </span>
+        </div>
       </Card>
     </li>
   )

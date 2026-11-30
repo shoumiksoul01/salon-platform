@@ -22,10 +22,20 @@
     "percentOff": "{{percent}}% off",
     "saveAmount": "Save {{amount}}",
     "validUntil": "Valid until {{date}}",
+    "endsToday": "Ends today",
+    "endsTomorrow": "Ends tomorrow",
+    "endsInDays": "Ends in {{days}} days",
+    "bookNow": "Book now",
     "emptyTitle": "No offers right now",
     "emptyDescription": "Shops add new offers often. Please check back soon.",
     "errorTitle": "Could not load offers",
     "errorDescription": "Check your connection and try again."
+  },
+  "card": {
+    "openNow": "Open now · closes {{time}}",
+    "closed": "Closed",
+    "book": "Book",
+    "fromPrice": "From {{price}}"
   },
   "gender": {
     "men": "Men",

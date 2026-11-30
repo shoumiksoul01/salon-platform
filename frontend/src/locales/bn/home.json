@@ -22,10 +22,20 @@
     "percentOff": "{{percent}}% ছাড়",
     "saveAmount": "{{amount}} সাশ্রয় করুন",
     "validUntil": "{{date}} পর্যন্ত",
+    "endsToday": "আজ শেষ",
+    "endsTomorrow": "কাল শেষ",
+    "endsInDays": "আর {{days}} দিন বাকি",
+    "bookNow": "এখনই বুক করুন",
     "emptyTitle": "এখন কোনো অফার নেই",
     "emptyDescription": "সেলুনগুলো প্রায়ই নতুন অফার যোগ করে। একটু পরে আবার দেখুন।",
     "errorTitle": "অফার লোড করা যায়নি",
     "errorDescription": "আপনার সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "card": {
+    "openNow": "এখন খোলা · {{time}} পর্যন্ত",
+    "closed": "বন্ধ",
+    "book": "বুক করুন",
+    "fromPrice": "শুরু {{price}}"
   },
   "gender": {
     "men": "পুরুষ",
