@@ -1,10 +1,12 @@
 import { DEMO_SHOP_ID, bookingItems, bookings, staffMembers } from '../mocks/bookings'
 import type { Booking, BookingStatus, CancelledBy, PaymentMethod, PaymentStatus } from '../mocks/bookings'
+import { apiConfigured, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-04.
+// Mock data until VITE_API_URL is set (see http.ts). FR-04.1 wired: listOwnerBookings. Changing a
+// booking (applyBookingAction) still needs FR-04.2 and FR-04.4.
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { BookingStatus, CancelledBy, PaymentMethod, PaymentStatus }
 
@@ -167,7 +169,7 @@ export async function listOwnerBookings(): Promise<OwnerBooking[]> {
       return ownerBookingsNow()
     })
   }
-  return notWritten()
+  return apiFetchAll<OwnerBooking>('/shops/me/bookings')
 }
 
 // Moves a booking one step. A reason is required to reject or cancel (the customer sees it).

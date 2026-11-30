@@ -1,11 +1,13 @@
 import { DEMO_SHOP_ID, staffMembers } from '../mocks/bookings'
 import { applyBookingActionNow, ownerBookingsNow } from './ownerBookings'
 import type { BookingAction, OwnerBooking } from './ownerBookings'
+import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-04.1 and FR-04.4.
+// Mock data until VITE_API_URL is set (see http.ts). FR-04.1 wired: getStaffDay. Changing a booking
+// (applyStaffAction) still needs FR-04.4.
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { BookingAction, OwnerBooking }
 
@@ -99,7 +101,7 @@ export async function getStaffDay(): Promise<StaffDay> {
       }
     })
   }
-  return notWritten()
+  return apiFetch<StaffDay>('/staff/me/bookings')
 }
 
 // Moves one of the staff member's own bookings one step (arrive, start, complete or no-show).

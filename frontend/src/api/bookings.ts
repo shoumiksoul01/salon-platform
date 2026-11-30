@@ -10,11 +10,13 @@ import {
 } from '../mocks/bookings'
 import type { Booking, BookingStatus, CancelledBy, PaymentMethod, PaymentStatus } from '../mocks/bookings'
 import { reviews, shopWorkingHours, shops } from '../mocks/shops'
+import { apiConfigured, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-04.1.
+// Mock data until VITE_API_URL is set (see http.ts). FR-04.1 wired: listMyBookings. The other
+// functions (reschedule, cancel, confirm, review) still need FR-04.3, FR-05.2 and FR-08.1.
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { BookingStatus, CancelledBy, PaymentMethod, PaymentStatus }
 
@@ -185,7 +187,7 @@ export async function listMyBookings(): Promise<MyBooking[]> {
         .map(toMyBooking)
     })
   }
-  throw new Error('The real bookings API is not wired yet')
+  return apiFetchAll<MyBooking>('/me/bookings')
 }
 
 // The days in the next two weeks that have free times for moving this booking.
