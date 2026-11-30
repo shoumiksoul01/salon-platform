@@ -25,6 +25,20 @@ class PublicShop(BaseModel):
     address: str
 
 
+class BookableStaff(BaseModel):
+    id: uuid.UUID
+    full_name: str
+    role_title: str
+    service_ids: list[uuid.UUID]  # the active services this person does
+
+
+class BookableStaffList(BaseModel):
+    items: list[BookableStaff]
+    total: int
+    limit: int
+    offset: int
+
+
 def _approved_shop(conn: Connection, shop_id: uuid.UUID) -> dict:
     shop = conn.execute(
         "select id, name, address from shops where id = %s and status = 'approved'", (shop_id,)
@@ -62,3 +76,49 @@ def list_shop_services(
     return ServiceList(
         items=_responses(conn, rows, storage), total=count["n"], limit=limit, offset=offset
     )
+
+
+@router.get("/{shop_id}/staff", response_model=BookableStaffList)
+def list_shop_staff(
+    shop_id: uuid.UUID,
+    service_ids: list[uuid.UUID] = Query(default=[]),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    conn: Connection = Depends(get_conn),
+) -> BookableStaffList:
+    """Active staff. With `service_ids`, only people who do ALL of those services."""
+    _approved_shop(conn, shop_id)
+    wanted = list(set(service_ids))
+    # Staff who do every wanted (active) service of this shop. With none wanted, everyone.
+    matching = """
+        from staff s
+        where s.shop_id = %(shop)s and s.is_active
+          and (
+            select count(*) from staff_services ss
+            join services sv on sv.id = ss.service_id
+            where ss.staff_id = s.id and sv.shop_id = s.shop_id and sv.is_active
+              and ss.service_id = any(%(wanted)s::uuid[])
+          ) = %(n)s
+    """
+    params = {"shop": shop_id, "wanted": wanted, "n": len(wanted)}
+    count = conn.execute(f"select count(*) as n {matching}", params).fetchone()
+    assert count is not None
+    rows = conn.execute(
+        f"select s.id, s.full_name, s.role_title {matching} order by s.full_name, s.id "
+        "limit %(limit)s offset %(offset)s",
+        {**params, "limit": limit, "offset": offset},
+    ).fetchall()
+
+    links: dict[uuid.UUID, list[uuid.UUID]] = {row["id"]: [] for row in rows}
+    for link in conn.execute(
+        """
+        select ss.staff_id, ss.service_id from staff_services ss
+        join services sv on sv.id = ss.service_id
+        where ss.staff_id = any(%s) and sv.is_active order by sv.name, sv.id
+        """,
+        (list(links),),
+    ).fetchall():
+        links[link["staff_id"]].append(link["service_id"])
+
+    items = [BookableStaff(**row, service_ids=links[row["id"]]) for row in rows]
+    return BookableStaffList(items=items, total=count["n"], limit=limit, offset=offset)
