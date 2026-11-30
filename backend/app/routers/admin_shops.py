@@ -9,9 +9,10 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
 from psycopg import Connection
-from pydantic import BaseModel
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, Field
 
-from ..auth import require_role
+from ..auth import CurrentUser, require_role
 from ..db import get_conn
 from ..errors import ApiError
 from ..storage import SHOP_DOCUMENTS_BUCKET, Storage, get_storage
@@ -19,6 +20,15 @@ from ..storage import SHOP_DOCUMENTS_BUCKET, Storage, get_storage
 router = APIRouter(prefix="/admin/shops", tags=["admin shop approvals (FR-10.1)"])
 
 ShopStatus = Literal["pending", "approved", "rejected", "suspended"]
+Decision = Literal["approve", "reject", "suspend"]
+REASON_MAX = 300  # same as frontend/src/pages/admin/AdminShopsPage.tsx
+
+# The status a shop must have for a decision, and the status it gets.
+RULES: dict[str, tuple[str, str]] = {
+    "approve": ("pending", "approved"),
+    "reject": ("pending", "rejected"),
+    "suspend": ("approved", "suspended"),
+}
 
 
 class AdminShopDocument(BaseModel):
@@ -56,6 +66,10 @@ class AdminShopList(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class ReasonBody(BaseModel):
+    reason: str = Field(default="", max_length=REASON_MAX)
 
 
 # ---------------------------------------------------------------------------
@@ -110,6 +124,49 @@ def _load_one(conn: Connection, shop_id: uuid.UUID, storage: Storage) -> AdminSh
     return _responses(conn, [row], storage)[0]
 
 
+def _decide(
+    conn: Connection,
+    admin: CurrentUser,
+    shop_id: uuid.UUID,
+    decision: Decision,
+    reason: str | None,
+    storage: Storage,
+) -> AdminShop:
+    required, result = RULES[decision]
+    # The status check is part of the update, so two admins cannot both decide.
+    updated = conn.execute(
+        """
+        update shops set status = %s, approval_reason = %s, updated_at = now()
+        where id = %s and status = %s returning id
+        """,
+        (result, reason, shop_id, required),
+    ).fetchone()
+    if updated is None:
+        _load_one(conn, shop_id, storage)  # 404 for a draft or unknown shop
+        raise ApiError(409, "invalid_status", f"Only a {required} shop can be {result}")
+    conn.execute(
+        """
+        insert into audit_logs (actor_id, action, entity_type, entity_id, details)
+        values (%s, %s, 'shop', %s, %s)
+        """,
+        (
+            admin.id,
+            f"shop.{decision}",
+            shop_id,
+            Jsonb({"from": required, "to": result, "reason": reason}),
+        ),
+    )
+    conn.commit()
+    return _load_one(conn, shop_id, storage)
+
+
+def _required_reason(body: ReasonBody) -> str:
+    reason = body.reason.strip()
+    if not reason:
+        raise ApiError(400, "reason_required", "Write the reason first")
+    return reason
+
+
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
@@ -149,3 +206,35 @@ def get_shop(
     storage: Storage = Depends(get_storage),
 ) -> AdminShop:
     return _load_one(conn, shop_id, storage)
+
+
+@router.post("/{shop_id}/approve", response_model=AdminShop)
+def approve_shop(
+    shop_id: uuid.UUID,
+    admin: CurrentUser = AdminOnly,
+    conn: Connection = Depends(get_conn),
+    storage: Storage = Depends(get_storage),
+) -> AdminShop:
+    return _decide(conn, admin, shop_id, "approve", None, storage)
+
+
+@router.post("/{shop_id}/reject", response_model=AdminShop)
+def reject_shop(
+    shop_id: uuid.UUID,
+    body: ReasonBody,
+    admin: CurrentUser = AdminOnly,
+    conn: Connection = Depends(get_conn),
+    storage: Storage = Depends(get_storage),
+) -> AdminShop:
+    return _decide(conn, admin, shop_id, "reject", _required_reason(body), storage)
+
+
+@router.post("/{shop_id}/suspend", response_model=AdminShop)
+def suspend_shop(
+    shop_id: uuid.UUID,
+    body: ReasonBody,
+    admin: CurrentUser = AdminOnly,
+    conn: Connection = Depends(get_conn),
+    storage: Storage = Depends(get_storage),
+) -> AdminShop:
+    return _decide(conn, admin, shop_id, "suspend", _required_reason(body), storage)
