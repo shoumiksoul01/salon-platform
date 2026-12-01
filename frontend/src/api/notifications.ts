@@ -1,10 +1,11 @@
 import { DEMO_CUSTOMER_ID, notifications } from '../mocks/bookings'
 import type { Notification as NotificationRow, NotificationType } from '../mocks/bookings'
+import { apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for C-08.
+// Mock data until VITE_API_URL is set (see http.ts). C-08 is wired: all three functions.
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { NotificationType }
 export type MyNotification = NotificationRow
@@ -25,7 +26,7 @@ export async function listMyNotifications(): Promise<MyNotification[]> {
         .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
     })
   }
-  throw new Error('The real notifications API is not wired yet')
+  return apiFetchAll<MyNotification>('/me/notifications')
 }
 
 export async function markNotificationRead(id: string): Promise<void> {
@@ -34,7 +35,7 @@ export async function markNotificationRead(id: string): Promise<void> {
       readInMock.add(id)
     })
   }
-  throw new Error('The real notifications API is not wired yet')
+  await apiFetch(`/me/notifications/${id}/read`, { method: 'PUT' })
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
@@ -45,5 +46,5 @@ export async function markAllNotificationsRead(): Promise<void> {
         .forEach((item) => readInMock.add(item.id))
     })
   }
-  throw new Error('The real notifications API is not wired yet')
+  await apiFetch('/me/notifications/read-all', { method: 'PUT' })
 }
