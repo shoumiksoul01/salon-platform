@@ -114,3 +114,26 @@ def can_request_confirmation(
         and customer_confirmed_at is None
         and now < starts_at <= now + timedelta(hours=CONFIRMATION_WINDOW_HOURS)
     )
+
+
+# FR-05.3: a booking the customer was asked about and never confirmed is released this long
+# before it starts, so the shop can give the time to someone else.
+RELEASE_BEFORE_START = timedelta(minutes=30)
+
+
+def can_release(
+    *,
+    status: str,
+    starts_at: datetime,
+    confirmation_requested_at: datetime | None,
+    customer_confirmed_at: datetime | None,
+    now: datetime,
+) -> bool:
+    """True for a confirmed booking the customer was asked about, did not answer, and that starts
+    within the next 30 minutes. After the start time the booking is a no-show, not a release."""
+    return (
+        status == "confirmed"
+        and confirmation_requested_at is not None
+        and customer_confirmed_at is None
+        and now < starts_at <= now + RELEASE_BEFORE_START
+    )

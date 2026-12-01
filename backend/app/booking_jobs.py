@@ -1,0 +1,66 @@
+"""Jobs that run on a schedule, not because a person pressed a button (FR-05.3, FR-05.4).
+
+Each job takes a connection and the current time, so a test can call it at any moment, and it is safe
+to run twice: every change is one guarded `update ... where status = ...`, so a booking that moved on
+in between (the customer confirmed, the shop cancelled) is left alone.
+
+`release_unconfirmed` (FR-05.3): the shop asked "are you coming?" and the customer never said yes.
+Within 30 minutes of the start (`RELEASE_BEFORE_START` in booking_rules.py) the booking is cancelled
+by `system`, everything paid is given back, and the customer and the shop are told. The time is free
+again for the next customer, because only active bookings block a staff member.
+"""
+
+from datetime import datetime
+
+from psycopg import Connection
+
+from .booking_rules import RELEASE_BEFORE_START
+from .notifications import notify
+from .routers.booking_actions import refund_everything
+from .routers.booking_changes import _taka
+from .routers.bookings import _service_names
+
+RELEASE_REASON = "Released: the customer did not confirm"
+
+
+def release_unconfirmed(conn: Connection, now: datetime) -> int:
+    """Cancels every booking that can be released now. Returns how many were released."""
+    rows = conn.execute(
+        "select b.id, b.customer_id, s.owner_id, s.name as shop_name "
+        "from bookings b join shops s on s.id = b.shop_id "
+        "where b.status = 'confirmed' and b.confirmation_requested_at is not null "
+        "and b.customer_confirmed_at is null and b.starts_at > %s::timestamptz "
+        "and b.starts_at <= %s::timestamptz + %s "
+        "order by b.starts_at, b.id for update of b skip locked",
+        (now, now, RELEASE_BEFORE_START),
+    ).fetchall()
+
+    released = []
+    for row in rows:
+        changed = conn.execute(
+            "update bookings set status = 'cancelled', cancelled_by = 'system', cancel_reason = %s, "
+            "hold_expires_at = null where id = %s and status = 'confirmed' "
+            "and customer_confirmed_at is null returning id",
+            (RELEASE_REASON, row["id"]),
+        ).fetchone()
+        if changed is None:
+            continue
+        refund_everything(conn, row["id"], RELEASE_REASON, None, now)
+        refunded = conn.execute(
+            "select coalesce(sum(refunded_poisha), 0)::int as total from payments where booking_id = %s",
+            (row["id"],),
+        ).fetchone()["total"]
+        released.append((row, refunded))
+
+    # Tell people last: the emails go out at once, the commit comes when the job ends.
+    for row, refunded in released:
+        names = _service_names(conn, [row["id"]])[row["id"]]
+        params = {"shop_name": row["shop_name"], "service_name": ", ".join(names)}
+        notify(conn, row["customer_id"], "slot_released", params, booking_id=row["id"])
+        notify(conn, row["owner_id"], "booking_cancelled", params, booking_id=row["id"])
+        if refunded > 0:
+            notify(
+                conn, row["customer_id"], "refund_issued",
+                {**params, "amount": _taka(refunded)}, booking_id=row["id"],
+            )
+    return len(released)
