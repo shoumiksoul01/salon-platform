@@ -132,6 +132,10 @@ def create_booking(
             duration_minutes=minutes, now=now,
         ):
             continue
+        # One booking at a time per staff member. Without this, two inserts at the same moment can
+        # each wait for the other inside the exclusion check, and PostgreSQL raises DeadlockDetected
+        # instead of ExclusionViolation. Everyone locks in the same order, so locks cannot cycle.
+        conn.execute("select pg_advisory_xact_lock(hashtextextended(%s, 0))", (str(staff["id"]),))
         try:
             # A savepoint: if the database refuses this person's time, try the next one.
             with conn.transaction():
