@@ -137,3 +137,13 @@ def can_release(
         and customer_confirmed_at is None
         and now < starts_at <= now + RELEASE_BEFORE_START
     )
+
+
+# FR-05.4: a confirmed customer who has still not arrived this long after the start is a no-show.
+# Before that only the shop or the staff member may press "no-show" (FR-04.4).
+NO_SHOW_AFTER = timedelta(minutes=30)
+
+
+def is_no_show(*, status: str, starts_at: datetime, now: datetime) -> bool:
+    """True for a booking that is still `confirmed` (nobody pressed arrive) 30 minutes after its start."""
+    return status == "confirmed" and now >= starts_at + NO_SHOW_AFTER

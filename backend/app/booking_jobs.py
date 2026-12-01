@@ -8,13 +8,18 @@ in between (the customer confirmed, the shop cancelled) is left alone.
 Within 30 minutes of the start (`RELEASE_BEFORE_START` in booking_rules.py) the booking is cancelled
 by `system`, everything paid is given back, and the customer and the shop are told. The time is free
 again for the next customer, because only active bookings block a staff member.
+
+`mark_no_shows` (FR-05.4): a confirmed booking nobody marked as arrived becomes `no_show` 30 minutes
+after its start (`NO_SHOW_AFTER`). What the customer paid stays with the shop, there is no refund,
+and the staff member's time is free again. The shop or staff member can still press "no-show"
+earlier by hand (FR-04.4); this only catches the ones they forgot.
 """
 
 from datetime import datetime
 
 from psycopg import Connection
 
-from .booking_rules import RELEASE_BEFORE_START
+from .booking_rules import NO_SHOW_AFTER, RELEASE_BEFORE_START
 from .notifications import notify
 from .routers.booking_actions import refund_everything
 from .routers.booking_changes import _taka
@@ -64,3 +69,14 @@ def release_unconfirmed(conn: Connection, now: datetime) -> int:
                 {**params, "amount": _taka(refunded)}, booking_id=row["id"],
             )
     return len(released)
+
+
+def mark_no_shows(conn: Connection, now: datetime) -> int:
+    """Marks every confirmed booking that started more than 30 minutes ago as a no-show.
+    Returns how many were marked."""
+    rows = conn.execute(
+        "update bookings set status = 'no_show' where status = 'confirmed' "
+        "and starts_at + %s <= %s::timestamptz returning id",
+        (NO_SHOW_AFTER, now),
+    ).fetchall()
+    return len(rows)
