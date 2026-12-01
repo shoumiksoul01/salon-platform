@@ -10,11 +10,12 @@ import {
 } from '../mocks/bookings'
 import type { Booking, BookingStatus, CancelledBy, PaymentMethod, PaymentStatus } from '../mocks/bookings'
 import { reviews, shopWorkingHours, shops } from '../mocks/shops'
-import { apiConfigured, apiFetchAll } from './http'
+import { ApiError, apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// Mock data until VITE_API_URL is set (see http.ts). FR-04.1 wired: listMyBookings. The other
-// functions (reschedule, cancel, confirm, review) still need FR-04.3, FR-05.2 and FR-08.1.
+// Mock data until VITE_API_URL is set (see http.ts). Wired: listMyBookings (FR-04.1),
+// listRescheduleOptions, rescheduleBooking and cancelBooking (FR-04.3). The other functions
+// (confirm, review) still need FR-05.2 and FR-08.1.
 // Pages call the functions below and never import the fixtures.
 const USE_MOCK = !apiConfigured
 
@@ -190,6 +191,16 @@ export async function listMyBookings(): Promise<MyBooking[]> {
   return apiFetchAll<MyBooking>('/me/bookings')
 }
 
+// The dialogs only know two failures, as in the mock: 'slot_taken' (the time is gone) and
+// 'not_allowed' (the booking can no longer be changed: window closed, other status, or on hold).
+function changeError(error: unknown): Error {
+  if (error instanceof ApiError) {
+    if (error.code === 'slot_taken') return new Error('slot_taken')
+    if (error.status === 409) return new Error('not_allowed')
+  }
+  return error instanceof Error ? error : new Error('failed')
+}
+
 // The days in the next two weeks that have free times for moving this booking.
 // BOOK-02 (the slot grid for a new booking) can use the same calculation: only the length
 // of the booking and the staff member change.
@@ -206,7 +217,7 @@ export async function listRescheduleOptions(id: string): Promise<RescheduleOptio
       return options
     })
   }
-  throw new Error('The real bookings API is not wired yet')
+  return apiFetch<RescheduleOption[]>(`/me/bookings/${id}/reschedule-options`)
 }
 
 // Moves a booking to a new start time (same services, same staff member).
@@ -229,7 +240,14 @@ export async function rescheduleBooking(id: string, startsAt: string): Promise<M
       })
     })
   }
-  throw new Error('The real bookings API is not wired yet')
+  try {
+    return await apiFetch<MyBooking>(`/me/bookings/${id}/reschedule`, {
+      method: 'POST',
+      body: { starts_at: startsAt },
+    })
+  } catch (error) {
+    throw changeError(error)
+  }
 }
 
 // Cancels a booking. Money paid online is refunded in full while changes are still free.
@@ -253,7 +271,11 @@ export async function cancelBooking(id: string, reason: string): Promise<MyBooki
       })
     })
   }
-  throw new Error('The real bookings API is not wired yet')
+  try {
+    return await apiFetch<MyBooking>(`/me/bookings/${id}/cancel`, { method: 'POST', body: { reason } })
+  } catch (error) {
+    throw changeError(error)
+  }
 }
 
 // The customer answers the "are you coming?" request (FR-05.2).
