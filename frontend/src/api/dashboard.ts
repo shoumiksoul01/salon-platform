@@ -1,11 +1,11 @@
 import { DEMO_SHOP_ID, bookingItems, bookings, queueEntries, staffMembers } from '../mocks/bookings'
 import type { Booking, BookingStatus } from '../mocks/bookings'
 import { shops } from '../mocks/shops'
+import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-09.1.
-// Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: GET /shops/me/dashboard (FR-09.1).
+const USE_MOCK = !apiConfigured
 
 export type { BookingStatus }
 
@@ -144,5 +144,5 @@ export async function getOwnerDashboard(): Promise<OwnerDashboard> {
       }
     })
   }
-  throw new Error('The real dashboard API is not wired yet')
+  return apiFetch<OwnerDashboard>('/shops/me/dashboard')
 }
