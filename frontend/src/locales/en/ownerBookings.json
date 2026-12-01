@@ -37,6 +37,8 @@
   "paid": "Paid {{amount}}",
   "earlierNoShows": "Earlier no-shows: {{number}}",
   "notes": {
+    "asked": "You asked the customer at {{time}}. Waiting for their answer.",
+    "confirmedComing": "The customer confirmed at {{time}} that they are coming.",
     "hold": "Waiting for the customer to pay. The slot is held until {{time}}.",
     "needsAnswer": "This booking needs your answer. Accept it or reject it.",
     "cancelledByShop": "Cancelled by the shop.",
@@ -45,6 +47,7 @@
     "noShow": "The customer did not come."
   },
   "actions": {
+    "askConfirmation": "Ask: are you coming?",
     "accept": "Accept",
     "reject": "Reject",
     "arrive": "Mark arrived",
@@ -82,6 +85,7 @@
     }
   },
   "toast": {
+    "askConfirmation": "Ask: are you coming?",
     "accept": "Booking accepted.",
     "reject": "Booking rejected.",
     "arrive": "Marked as arrived.",

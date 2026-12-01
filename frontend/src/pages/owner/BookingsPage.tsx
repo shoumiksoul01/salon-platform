@@ -16,7 +16,7 @@ import {
 import StatusBadge from '../../components/StatusBadge'
 import { useAsync } from '../../hooks/useAsync'
 import { useBookingFormat } from '../../hooks/useBookingFormat'
-import { applyBookingAction, listOwnerBookings } from '../../api/ownerBookings'
+import { applyBookingAction, listOwnerBookings, requestConfirmation } from '../../api/ownerBookings'
 import type { BookingAction, BookingStatus, OwnerBooking } from '../../api/ownerBookings'
 import styles from './BookingsPage.module.css'
 
@@ -182,9 +182,10 @@ interface CardProps {
   booking: OwnerBooking
   busy: boolean
   onAction: (booking: OwnerBooking, action: BookingAction) => void
+  onAsk: (booking: OwnerBooking) => void 
 }
 
-function BookingItem({ booking, busy, onAction }: CardProps) {
+function BookingItem({ booking, busy, onAction, onAsk }: CardProps) {
   const { t } = useTranslation('ownerBookings')
   const format = useBookingFormat()
   const formatNumber = useNumber()
@@ -201,6 +202,10 @@ function BookingItem({ booking, busy, onAction }: CardProps) {
     note = booking.cancel_reason ? `${who} ${t('notes.reason', { reason: booking.cancel_reason })}` : who
   } else if (booking.status === 'no_show') {
     note = t('notes.noShow')
+  } else if (booking.status === 'confirmed' && booking.customer_confirmed_at) {
+    note = t('notes.confirmedComing', { time: format.time(booking.customer_confirmed_at) })
+  } else if (booking.status === 'confirmed' && booking.confirmation_requested_at) {
+    note = t('notes.asked', { time: format.time(booking.confirmation_requested_at) })
   }
 
   const buttons: Record<BookingAction, { label: string; variant: 'primary' | 'secondary' | 'ghost' | 'danger' }> = {
@@ -243,8 +248,18 @@ function BookingItem({ booking, busy, onAction }: CardProps) {
 
       {note && <p className={styles.note}>{note}</p>}
 
-      {booking.actions.length > 0 && (
+      {(booking.actions.length > 0 || booking.can_request_confirmation) && (
         <div className={styles.actions}>
+          {booking.can_request_confirmation && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => onAsk(booking)}
+              aria-label={`${t('actions.askConfirmation')}: ${booking.customer_name}`}
+            >
+              {t('actions.askConfirmation')}
+            </Button>
+          )}
           {booking.actions.map((action) => (
             <Button
               key={action}
@@ -304,6 +319,19 @@ function Content({ initial }: { initial: OwnerBooking[] }) {
       setBusyId(null)
     }
   }
+  
+  async function askToConfirm(booking: OwnerBooking) {
+    setBusyId(booking.id)
+    try {
+      const updated = await requestConfirmation(booking.id)
+      replace(updated)
+      toast.show({ message: t('toast.asked'), variant: 'success' })
+    } catch {
+      toast.show({ message: t('toast.failed'), variant: 'danger' })
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   function handleDialogDone(updated: OwnerBooking, action: BookingAction) {
     replace(updated)
@@ -324,7 +352,7 @@ function Content({ initial }: { initial: OwnerBooking[] }) {
         <ul className={styles.list}>
           {shown.map((booking) => (
             <li key={booking.id}>
-              <BookingItem booking={booking} busy={busyId === booking.id} onAction={runAction} />
+              <BookingItem booking={booking} busy={busyId === booking.id} onAction={runAction} onAsk={askToConfirm}/>
             </li>
           ))}
         </ul>
