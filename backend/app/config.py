@@ -19,6 +19,15 @@ class Settings(BaseSettings):
     # Frontend origins allowed by CORS, separated by commas.
     frontend_origin: str = "http://localhost:5173"
 
+    # C-08 email. "log" only writes the email into the server log (the default, so nothing is
+    # sent by accident). "smtp" sends it through the SMTP server below.
+    email_backend: str = "log"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    email_from: str = ""  # for example: Salon Platform <no-reply@example.com>
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
