@@ -110,6 +110,7 @@ Lists use the `{ items, total, limit, offset }` shape unless the table says othe
 | FR-04.1 | `GET /me/bookings` | customer | Filter: `status`. Each booking has `can_cancel`, `can_reschedule`, `can_confirm`, `refund_on_cancel_poisha`, `change_deadline` |
 | FR-04.1 | `GET /shops/me/bookings` | owner | Filters: `status`, `staff_id`, `date_from`, `date_to` (Dhaka days, `YYYY-MM-DD`, both included). Each booking has `actions` (what the shop may do now) |
 | FR-04.1 | `GET /staff/me/bookings` | staff | Not paginated: `{ staff_name, today, upcoming }` (today and the next 7 Dhaka days). `actions` holds only the staff's own (`arrive`, `start`, `complete`, `no_show`) |
+| FR-04.3 | `GET /me/bookings/{id}/reschedule-options`, `POST /me/bookings/{id}/reschedule`, `POST /me/bookings/{id}/cancel` | customer | Own bookings only (404 `booking_not_found`). Options: `[{ date, slots }]` for the next 14 Dhaka days. Reschedule body `{ starts_at }`, cancel body `{ reason }` (optional, up to 500). Both POSTs answer with the `MyBooking` shape. See `docs/bookings.md` |
 | C-08 | `GET /me/notifications` | any role | Filter: `unread_only`. Answer also has `unread` (all unread of the user). Newest first |
 | C-08 | `GET /me/notifications/unread-count` | any role | `{ unread }`, for the bell icon |
 | C-08 | `PUT /me/notifications/{id}/read` | any role | Own notifications only; someone else's id answers 404 `notification_not_found` |
@@ -131,6 +132,8 @@ Sorting of the booking lists: newest start time first.
 | `staff_not_found` | 404 | The staff login is not linked to a staff member |
 | `staff_inactive` | 403 | The staff account was switched off by the owner |
 | `notification_not_found` | 404 | The notification does not exist or is not the user's |
+| `change_window_closed` | 409 | The customer cancels or reschedules too late (inside the shop's `cancellation_window_hours`) |
+| `same_time` | 400 | The new time of a reschedule is the booking's current time |
 
 ## Sending a notification (C-08, for backend features)
 

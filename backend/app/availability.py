@@ -36,9 +36,11 @@ def free_starts_by_day(
     days: list[date],
     duration_minutes: int,
     now: datetime,
+    ignore_booking_id: uuid.UUID | None = None,
 ) -> dict[date, list[datetime]]:
     """Free start times (UTC) of one staff member on each Dhaka day. Five queries in all,
-    however many days are asked for."""
+    however many days are asked for. `ignore_booking_id`: a booking that is being moved does
+    not block its own new time (FR-04.3)."""
     shop_hours = {
         row["day_of_week"]: (row["opens_at"], row["closes_at"])
         for row in conn.execute(
@@ -69,10 +71,12 @@ def free_starts_by_day(
             union all
             select starts_at, ends_at from bookings
             where staff_id = %(staff)s and status = any(%(active)s)
+              and (%(ignore)s::uuid is null or id <> %(ignore)s)
               and not (status = 'pending' and hold_expires_at is not null and hold_expires_at < %(now)s)
               and ends_at > %(from)s and starts_at < %(to)s
             """,
-            {"staff": staff_id, "from": first, "to": last, "active": list(ACTIVE_STATUSES), "now": now},
+            {"staff": staff_id, "from": first, "to": last, "active": list(ACTIVE_STATUSES), "now": now,
+             "ignore": ignore_booking_id},
         ).fetchall()
     ]
 
@@ -105,10 +109,12 @@ def staff_can_start(
     starts_at: datetime,
     duration_minutes: int,
     now: datetime,
+    ignore_booking_id: uuid.UUID | None = None,
 ) -> bool:
     day = starts_at.astimezone(DHAKA).date()
     free = free_starts_by_day(
-        conn, shop_id=shop_id, staff_id=staff_id, days=[day], duration_minutes=duration_minutes, now=now
+        conn, shop_id=shop_id, staff_id=staff_id, days=[day], duration_minutes=duration_minutes, now=now,
+        ignore_booking_id=ignore_booking_id,
     )
     return starts_at in free[day]
 

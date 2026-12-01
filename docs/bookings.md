@@ -78,3 +78,25 @@ list of the booking (`app/booking_rules.py`, `owner_actions`); anything else ans
   **complete collects what is still unpaid at the shop** (the whole total for pay at shop, the rest after a
   deposit) as a `pay_at_shop` payment and sets `paid_poisha` to the total.
 
+## The customer cancels or reschedules (FR-04.3)
+
+Both POSTs answer with the updated booking in the `MyBooking` shape (the one `GET /me/bookings` returns). What is
+allowed is `can_cancel` and `can_reschedule` of the booking (`customer_flags` in `app/booking_rules.py`).
+
+- `POST /me/bookings/{id}/cancel` with an optional `{ "reason": "..." }` (up to 500 characters; a code such as
+  `plans` or free text). Needs `pending` or `confirmed`.
+- `POST /me/bookings/{id}/reschedule` with `{ "starts_at": "2026-12-10T04:00:00Z" }`. Needs `pending` or
+  `confirmed` and no payment hold. Same services, price and staff member; the length stays the same. The time
+  is checked with the same rules as `/slots`, except that the booking's own time does not block it
+  (`ignore_booking_id` in `app/availability.py`). Both "I am coming" columns are cleared. A pending booking
+  stays pending.
+- `GET /me/bookings/{id}/reschedule-options` lists the days of the next 14 Dhaka days that have free times
+  for this booking: `[{ "date": "2026-12-10", "slots": ["...Z", ...] }]`. The time the booking has now is left out.
+- Errors: 404 `booking_not_found`; 409 `change_window_closed` (inside the shop's `cancellation_window_hours`);
+  409 `invalid_status` (any other state, or a reschedule while waiting for payment); 409 `slot_taken`; 400
+  `same_time`; 400 `invalid_start` (no time zone).
+- Money: cancelling gives back everything paid, exactly like the shop's cancel (a processed `refunds` row, the
+  booking becomes `payment_status` `refunded`; no gateway is called yet, that is FR-07.1). Changes are only
+  allowed inside the free window, so the refund is always the full amount.
+- Notifications: the shop owner gets `booking_cancelled` or `booking_rescheduled`; a customer who got money
+  back gets `refund_issued`.

@@ -187,7 +187,12 @@ def list_my_bookings(
         [*params, limit, offset],
     ).fetchall()
 
-    now = datetime.now(UTC)
+    items = _my_bookings(conn, rows, datetime.now(UTC))
+    return MyBookingPage(items=items, total=total, limit=limit, offset=offset)
+
+
+def _my_bookings(conn: Connection, rows: list[dict], now: datetime) -> list[MyBooking]:
+    """Rows of `_MY_SELECT` as the customer's bookings (also used by FR-04.3)."""
     names = _service_names(conn, [row["id"] for row in rows])
     items: list[MyBooking] = []
     for row in rows:
@@ -225,7 +230,7 @@ def list_my_bookings(
                 **flags,
             )
         )
-    return MyBookingPage(items=items, total=total, limit=limit, offset=offset)
+    return items
 
 
 # --- owner and staff -----------------------------------------------------------

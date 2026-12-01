@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .db import close_pool
 from .errors import add_error_handlers
-from .routers import admin_shops, me, offers, services, shop, shop_media, shops_public, staff, bookings, booking_actions, checkout, notifications
+from .routers import admin_shops, me, offers, services, shop, shop_media, shops_public, staff, bookings, booking_actions, booking_changes, checkout, notifications
 
 API_PREFIX = "/api/v1"
 
@@ -44,5 +44,6 @@ app.include_router(staff.router, prefix=API_PREFIX)
 app.include_router(bookings.router, prefix=API_PREFIX)
 app.include_router(notifications.router, prefix=API_PREFIX)
 app.include_router(booking_actions.router, prefix=API_PREFIX)
+app.include_router(booking_changes.router, prefix=API_PREFIX)
 app.include_router(checkout.router, prefix=API_PREFIX)
 app.include_router(shops_public.router, prefix=API_PREFIX)  # last: /shops/{id} must not shadow /shops/me
