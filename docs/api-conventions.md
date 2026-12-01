@@ -110,6 +110,10 @@ Lists use the `{ items, total, limit, offset }` shape unless the table says othe
 | FR-04.1 | `GET /me/bookings` | customer | Filter: `status`. Each booking has `can_cancel`, `can_reschedule`, `can_confirm`, `refund_on_cancel_poisha`, `change_deadline` |
 | FR-04.1 | `GET /shops/me/bookings` | owner | Filters: `status`, `staff_id`, `date_from`, `date_to` (Dhaka days, `YYYY-MM-DD`, both included). Each booking has `actions` (what the shop may do now) |
 | FR-04.1 | `GET /staff/me/bookings` | staff | Not paginated: `{ staff_name, today, upcoming }` (today and the next 7 Dhaka days). `actions` holds only the staff's own (`arrive`, `start`, `complete`, `no_show`) |
+| C-08 | `GET /me/notifications` | any role | Filter: `unread_only`. Answer also has `unread` (all unread of the user). Newest first |
+| C-08 | `GET /me/notifications/unread-count` | any role | `{ unread }`, for the bell icon |
+| C-08 | `PUT /me/notifications/{id}/read` | any role | Own notifications only; someone else's id answers 404 `notification_not_found` |
+| C-08 | `PUT /me/notifications/read-all` | any role | `{ updated }` |
 
 Sorting of the booking lists: newest start time first.
 
@@ -126,3 +130,17 @@ Sorting of the booking lists: newest start time first.
 | `invalid_range` | 400 | `date_from` is after `date_to` |
 | `staff_not_found` | 404 | The staff login is not linked to a staff member |
 | `staff_inactive` | 403 | The staff account was switched off by the owner |
+| `notification_not_found` | 404 | The notification does not exist or is not the user's |
+
+## Sending a notification (C-08, for backend features)
+
+There is no endpoint to create a notification. A feature calls `notify()` as the last step of its request:
+
+```python
+from ..notifications import notify
+
+notify(conn, customer_id, "booking_confirmed",
+       {"shop_name": shop["name"], "service_name": service_name}, booking_id=booking_id)
+```
+
+It stores the in-app row, emails the user (Bangla or English, by `preferred_language`) and sends an SMS for `confirm_request` and `queue_turn_near` through a fake adapter that only writes to the log. Email and SMS failures are logged and never break the request. Params used by the texts: `shop_name`, `service_name`, `amount` (taka), `position`, `minutes`. Emails are only written to the log until `EMAIL_BACKEND=smtp` and the `SMTP_*` and `EMAIL_FROM` values are set in `backend/.env`.
