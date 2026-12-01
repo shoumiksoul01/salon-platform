@@ -43,7 +43,7 @@ BookingStatus = Literal[
 ]
 PaymentMethod = Literal["bkash", "nagad", "card", "pay_at_shop"]
 PaymentStatus = Literal["pending", "paid", "failed", "refunded"]
-CancelledBy = Literal["customer", "shop"]
+CancelledBy = Literal["customer", "shop", "system"]
 
 UPCOMING_DAYS = 7  # the staff page shows today and the next 7 days
 

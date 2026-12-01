@@ -293,7 +293,7 @@ create table bookings (
   hold_expires_at           timestamptz,
   confirmation_requested_at timestamptz,
   customer_confirmed_at     timestamptz,
-  cancelled_by              text check (cancelled_by in ('customer', 'shop')),
+  cancelled_by              text check (cancelled_by in ('customer', 'shop', 'system')),
   cancel_reason             text,
   created_at                timestamptz not null default now(),
   check (ends_at > starts_at),
