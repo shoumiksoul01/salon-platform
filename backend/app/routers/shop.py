@@ -7,6 +7,7 @@ Response shape = frontend/src/api/shop.ts (`Shop`), so wiring is only a swap.
 
 import re
 import uuid
+from datetime import UTC
 from decimal import Decimal
 from typing import Literal
 
@@ -199,7 +200,7 @@ def _shop_response(conn: Connection, row: dict, storage: Storage) -> Shop:
                 doc_type=d["doc_type"],
                 file_name=d["file_name"],
                 file_url=storage.signed_url(SHOP_DOCUMENTS_BUCKET, d["file_url"]),
-                uploaded_at=d["uploaded_at"].isoformat().replace("+00:00", "Z"),
+                uploaded_at=d["uploaded_at"].astimezone(UTC).isoformat().replace("+00:00", "Z"),
             )
             for d in documents
         ],
@@ -327,7 +328,7 @@ def upload_document(
         doc_type=inserted["doc_type"],
         file_name=inserted["file_name"],
         file_url=storage.signed_url(SHOP_DOCUMENTS_BUCKET, path),
-        uploaded_at=inserted["uploaded_at"].isoformat().replace("+00:00", "Z"),
+        uploaded_at=inserted["uploaded_at"].astimezone(UTC).isoformat().replace("+00:00", "Z"),
     )
 
 

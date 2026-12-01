@@ -5,6 +5,7 @@ Item shape = frontend/src/mocks/adminShops.ts (`AdminShop`), so wiring is only a
 """
 
 import uuid
+from datetime import UTC
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
@@ -110,7 +111,7 @@ def _responses(conn: Connection, rows: list[dict], storage: Storage) -> list[Adm
             phone=row["phone"] or "",
             latitude=None if row["latitude"] is None else float(row["latitude"]),
             longitude=None if row["longitude"] is None else float(row["longitude"]),
-            created_at=row["created_at"].isoformat().replace("+00:00", "Z"),
+            created_at=row["created_at"].astimezone(UTC).isoformat().replace("+00:00", "Z"),
             documents=documents[row["id"]],
         )
         for row in rows
