@@ -91,3 +91,26 @@ def customer_flags(
         "refund_on_cancel_poisha": paid_poisha if can_change else 0,
         "change_deadline": deadline if can_change else None,
     }
+
+
+
+
+# FR-05.1: the shop may ask "are you coming?" this long before the start.
+CONFIRMATION_WINDOW_HOURS = 24
+
+
+def can_request_confirmation(
+    *,
+    status: str,
+    starts_at: datetime,
+    confirmation_requested_at: datetime | None,
+    customer_confirmed_at: datetime | None,
+    now: datetime,
+) -> bool:
+    """The shop may ask a confirmed customer once, in the last 24 hours before the start."""
+    return (
+        status == "confirmed"
+        and confirmation_requested_at is None
+        and customer_confirmed_at is None
+        and now < starts_at <= now + timedelta(hours=CONFIRMATION_WINDOW_HOURS)
+    )

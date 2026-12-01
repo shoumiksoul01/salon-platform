@@ -23,6 +23,7 @@ from pydantic import BaseModel
 from ..auth import CurrentUser, require_role
 from ..booking_rules import (
     DHAKA,
+    can_request_confirmation,
     customer_flags,
     dhaka_day_bounds,
     owner_actions,
@@ -93,6 +94,9 @@ class OwnerBooking(BaseModel):
     hold_expires_at: str | None
     cancelled_by: CancelledBy | None
     cancel_reason: str | None
+    confirmation_requested_at: str | None
+    customer_confirmed_at: str | None
+    can_request_confirmation: bool
     actions: list[str]
 
 
@@ -241,7 +245,8 @@ select b.id, b.staff_id, st.full_name as staff_name, p.full_name as customer_nam
          where nb.customer_id = b.customer_id and nb.status = 'no_show' and nb.id <> b.id)::int
          as customer_no_shows,
        b.starts_at, b.ends_at, b.status, b.total_poisha, b.paid_poisha,
-       b.payment_method, b.payment_status, b.hold_expires_at, b.cancelled_by, b.cancel_reason
+              b.payment_method, b.payment_status, b.hold_expires_at, b.cancelled_by, b.cancel_reason,
+       b.confirmation_requested_at, b.customer_confirmed_at
 from bookings b
 join profiles p on p.id = b.customer_id
 left join staff st on st.id = b.staff_id
@@ -273,6 +278,16 @@ def _owner_bookings(
                 hold_expires_at=_z(row["hold_expires_at"]),
                 cancelled_by=row["cancelled_by"],
                 cancel_reason=row["cancel_reason"],
+                confirmation_requested_at=_z(row["confirmation_requested_at"]),
+                customer_confirmed_at=_z(row["customer_confirmed_at"]),
+                can_request_confirmation=not for_staff
+                and can_request_confirmation(
+                    status=row["status"],
+                    starts_at=row["starts_at"],
+                    confirmation_requested_at=row["confirmation_requested_at"],
+                    customer_confirmed_at=row["customer_confirmed_at"],
+                    now=now,
+                ),
                 actions=staff_actions(actions) if for_staff else actions,
             )
         )
