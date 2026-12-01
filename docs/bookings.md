@@ -100,3 +100,11 @@ allowed is `can_cancel` and `can_reschedule` of the booking (`customer_flags` in
   allowed inside the free window, so the refund is always the full amount.
 - Notifications: the shop owner gets `booking_cancelled` or `booking_rescheduled`; a customer who got money
   back gets `refund_issued`.
+
+## The customer says "I am coming" (FR-05.2)
+
+`POST /me/bookings/{id}/confirm` (customer, no body) answers with the `MyBooking` shape. It works when the shop has
+asked (`confirmation_requested_at` is set, FR-05.1), the booking is `confirmed` and the customer has not answered yet
+(`can_confirm`). It sets `customer_confirmed_at`. Errors: 404 `booking_not_found` (not the customer's booking);
+409 `invalid_status` (not asked, already answered, or not `confirmed`). The owner is not sent a notification (there is
+no notification type for it); the owner's booking list shows `customer_confirmed_at`. A reschedule clears the answer.
