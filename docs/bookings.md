@@ -108,3 +108,31 @@ asked (`confirmation_requested_at` is set, FR-05.1), the booking is `confirmed` 
 (`can_confirm`). It sets `customer_confirmed_at`. Errors: 404 `booking_not_found` (not the customer's booking);
 409 `invalid_status` (not asked, already answered, or not `confirmed`). The owner is not sent a notification (there is
 no notification type for it); the owner's booking list shows `customer_confirmed_at`. A reschedule clears the answer.
+
+## Releasing unconfirmed bookings and recording no-shows (FR-05.3, FR-05.4)
+
+Two jobs run on a schedule (`app/booking_jobs.py`), started by `POST /api/v1/internal/jobs/run`. GitHub Actions calls
+it every 10 minutes (`.github/workflows/jobs.yml`). The call needs the header `X-Cron-Secret` with the value of the
+`CRON_SECRET` setting; the same value is the GitHub secret `CRON_SECRET`, and the API address is the GitHub secret
+`API_URL`. Without `CRON_SECRET` the endpoint answers 503 `cron_not_configured`; a missing or wrong secret is 401
+`invalid_cron_secret`. It answers `{ "asked", "released", "no_shows" }`, how many it did of each. Running it more
+often than needed is harmless, because every change is one guarded `update`.
+
+Order of the three steps and their rules (the constants are in `booking_rules.py`):
+
+1. **asked** (FR-05.1): `request_due_confirmations`, customers of `confirmed` bookings inside the shop's
+   `confirmation_lead_hours` get the `confirm_request` notification.
+2. **released** (FR-05.3, `release_unconfirmed`): a `confirmed` booking that the customer was asked about, did not
+   confirm, and that starts within the next 30 minutes (`RELEASE_BEFORE_START`) becomes `cancelled` with
+   `cancelled_by = 'system'` and the reason "Released: the customer did not confirm". Everything paid is given back
+   (`refund_everything`, a record only). The customer gets `slot_released` (and `refund_issued` when money went
+   back), the owner gets `booking_cancelled`. The staff member's time is bookable again at once.
+3. **no_shows** (FR-05.4, `mark_no_shows`): a booking that is still `confirmed` 30 minutes after its start
+   (`NO_SHOW_AFTER`) becomes `no_show`. Nothing is refunded, so a deposit stays with the shop. There is no
+   notification type for it. The shop or staff member can still press "no-show" by hand earlier (FR-04.4).
+
+A booking is never both: the release only looks at bookings that have not started yet, the no-show only at bookings
+that started more than 30 minutes ago. Between the start and 30 minutes after it the booking stays `confirmed` for
+the shop to press "arrive" or "no-show". The API returns `cancelled_by: "system"` for a released booking; the
+customer and owner pages show their own translated text for it, not the English reason.
+

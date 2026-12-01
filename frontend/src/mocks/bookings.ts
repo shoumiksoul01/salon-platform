@@ -22,7 +22,7 @@ export type BookingStatus =
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded'
 export type PaymentMethod = 'bkash' | 'nagad' | 'card' | 'pay_at_shop'
 export type QueueStatus = 'waiting' | 'in_service' | 'completed' | 'cancelled'
-export type CancelledBy = 'customer' | 'shop'
+export type CancelledBy = 'customer' | 'shop' | 'system'
 
 export type NotificationType =
   | 'booking_requested'

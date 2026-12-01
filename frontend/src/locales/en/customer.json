@@ -57,6 +57,7 @@
       "arrived": "You are checked in. Open the live queue to see your turn.",
       "cancelledByYou": "You cancelled this booking.",
       "cancelledByShop": "The shop cancelled this booking.",
+      "releasedBySystem": "This booking was released because you did not confirm that you were coming.",
       "noShow": "You did not arrive for this booking.",
       "refunded": "{{amount}} was refunded."
     },

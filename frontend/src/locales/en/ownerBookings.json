@@ -43,6 +43,7 @@
     "needsAnswer": "This booking needs your answer. Accept it or reject it.",
     "cancelledByShop": "Cancelled by the shop.",
     "cancelledByCustomer": "Cancelled by the customer.",
+    "releasedBySystem": "Released automatically because the customer did not confirm.",
     "reason": "Reason: {{reason}}.",
     "noShow": "The customer did not come."
   },

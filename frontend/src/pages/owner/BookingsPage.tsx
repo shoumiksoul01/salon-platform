@@ -198,8 +198,13 @@ function BookingItem({ booking, busy, onAction, onAsk }: CardProps) {
   } else if (needsAnswer(booking)) {
     note = t('notes.needsAnswer')
   } else if (booking.status === 'cancelled') {
-    const who = booking.cancelled_by === 'shop' ? t('notes.cancelledByShop') : t('notes.cancelledByCustomer')
-    note = booking.cancel_reason ? `${who} ${t('notes.reason', { reason: booking.cancel_reason })}` : who
+    if (booking.cancelled_by === 'system') {
+      // The reason the server stores is English only, so the page shows its own translated text.
+      note = t('notes.releasedBySystem')
+    } else {
+      const who = booking.cancelled_by === 'shop' ? t('notes.cancelledByShop') : t('notes.cancelledByCustomer')
+      note = booking.cancel_reason ? `${who} ${t('notes.reason', { reason: booking.cancel_reason })}` : who
+    }
   } else if (booking.status === 'no_show') {
     note = t('notes.noShow')
   } else if (booking.status === 'confirmed' && booking.customer_confirmed_at) {

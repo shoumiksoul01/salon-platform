@@ -33,7 +33,12 @@ export default function BookingCard({ booking, actions }: BookingCardProps) {
   } else if (booking.status === 'arrived') {
     note = t('bookings.notes.arrived')
   } else if (booking.status === 'cancelled') {
-    note = booking.cancelled_by === 'shop' ? t('bookings.notes.cancelledByShop') : t('bookings.notes.cancelledByYou')
+    note =
+      booking.cancelled_by === 'system'
+        ? t('bookings.notes.releasedBySystem')
+        : booking.cancelled_by === 'shop'
+          ? t('bookings.notes.cancelledByShop')
+          : t('bookings.notes.cancelledByYou')
   } else if (booking.status === 'no_show') {
     note = t('bookings.notes.noShow')
   }
