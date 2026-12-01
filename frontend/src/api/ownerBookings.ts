@@ -38,6 +38,10 @@ export interface OwnerBooking {
   hold_expires_at: string | null
   cancelled_by: CancelledBy | null
   cancel_reason: string | null
+  confirmation_requested_at: string | null
+  customer_confirmed_at: string | null
+  /** The shop may ask "are you coming?" now (FR-05.1). The server decides. */
+  can_request_confirmation: boolean
   actions: BookingAction[]
 }
 
@@ -79,6 +83,18 @@ function allowedActions(booking: Booking, now: number): BookingAction[] {
   }
 }
 
+// FR-05.1: the shop may ask once, in the last 24 hours before the start.
+function canRequestConfirmation(booking: Booking, now: number): boolean {
+  const start = Date.parse(booking.starts_at)
+  return (
+    booking.status === 'confirmed' &&
+    booking.confirmation_requested_at === null &&
+    booking.customer_confirmed_at === null &&
+    start > now &&
+    start <= now + DAY_MS
+  )
+}
+
 function toOwnerBooking(booking: Booking): OwnerBooking {
   return {
     id: booking.id,
@@ -102,6 +118,9 @@ function toOwnerBooking(booking: Booking): OwnerBooking {
     hold_expires_at: booking.hold_expires_at,
     cancelled_by: booking.cancelled_by,
     cancel_reason: booking.cancel_reason,
+    confirmation_requested_at: booking.confirmation_requested_at,
+    customer_confirmed_at: booking.customer_confirmed_at,
+    can_request_confirmation: canRequestConfirmation(booking, Date.now()),
     actions: allowedActions(booking, Date.now()),
   }
 }
@@ -190,4 +209,22 @@ export async function applyBookingAction(
   }
   // arrive, start, complete and no_show take no body.
   return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/${action}`, { method: 'POST' })
+}
+
+
+
+// FR-05.1: the shop asks the customer "are you coming?". Allowed once, for a confirmed booking
+// that starts within 24 hours (`can_request_confirmation`).
+export async function requestConfirmation(id: string): Promise<OwnerBooking> {
+  if (USE_MOCK) {
+    return mockDelay(() => {
+      const booking = bookings.map(current).find((item) => item.id === id && item.shop_id === DEMO_SHOP_ID)
+      if (!booking) throw new Error('booking_not_found')
+      if (!canRequestConfirmation(booking, Date.now())) throw new Error('action_not_allowed')
+      const next: Booking = { ...booking, confirmation_requested_at: new Date().toISOString() }
+      changed.set(next.id, next)
+      return toOwnerBooking(next)
+    })
+  }
+  return apiFetch<OwnerBooking>(`/shops/me/bookings/${id}/request_confirmation`, { method: 'POST' })
 }
