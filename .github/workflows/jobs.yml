@@ -1,0 +1,33 @@
+name: Scheduled jobs
+
+# FR-05.3 and FR-05.4: every 10 minutes ask the API to release unconfirmed bookings and record
+# no-shows. GitHub may run it a few minutes late; the jobs do not mind. It does nothing until the
+# two repository secrets exist (Settings, Secrets and variables, Actions):
+#   API_URL      the address of the deployed API, no slash at the end, for example https://salon-api.onrender.com
+#   CRON_SECRET  the same value as CRON_SECRET on the server
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    name: Run the booking jobs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the jobs endpoint
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "API_URL or CRON_SECRET is not set yet, so there is nothing to do."
+            exit 0
+          fi
+          # The free server may be asleep: allow a slow first answer and try again a few times.
+          curl --silent --show-error --fail-with-body \
+            --max-time 90 --retry 3 --retry-delay 15 --retry-all-errors \
+            -X POST -H "X-Cron-Secret: $CRON_SECRET" \
+            "$API_URL/api/v1/internal/jobs/run"
+          echo
