@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     email_from: str = ""  # for example: Salon Platform <no-reply@example.com>
 
+    # FR-05.3 and FR-05.4: the scheduled job (GitHub Actions) calls POST /api/v1/internal/jobs/run
+    # with this secret in the X-Cron-Secret header. Empty means the endpoint is switched off.
+    cron_secret: str = ""
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
