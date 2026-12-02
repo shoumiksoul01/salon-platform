@@ -11,6 +11,7 @@ import {
   type Shop,
   type ShopWorkingHours,
 } from '../mocks/shops'
+import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
 // true = use the fixtures in src/mocks/. The owner of this feature sets it to
@@ -18,10 +19,14 @@ import { getMockMode, mockDelay } from './mock'
 // import the fixtures.
 const USE_MOCK = true
 
+// FR-02.1: the nearby list uses the real API as soon as VITE_API_URL is set (see http.ts).
+const USE_MOCK_NEARBY = !apiConfigured
+
 // Until the browser location is used, "nearby" is measured from central Dhaka.
 const DEFAULT_POINT = { latitude: 23.8103, longitude: 90.4125 }
 
-export interface NearbyShop extends Shop {
+// The public API never sends owner_id.
+export interface NearbyShop extends Omit<Shop, 'owner_id'> {
   distance_km: number
   // Shown on the home page card. Optional until the real endpoint returns them.
   from_price_poisha?: number | null
@@ -137,7 +142,7 @@ function sortResults(list: ShopResult[], sort: ShopSort): ShopResult[] {
 }
 
 export async function listNearbyShops(limit = 6): Promise<NearbyShop[]> {
-  if (!USE_MOCK) return getJson<NearbyShop[]>(`/api/v1/shops/nearby?limit=${limit}`)
+  if (!USE_MOCK_NEARBY) return apiFetch<NearbyShop[]>(`/shops/nearby?limit=${limit}`)
 
   return mockDelay<NearbyShop[]>(() => {
     const mode = getMockMode()
