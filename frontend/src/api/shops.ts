@@ -11,16 +11,12 @@ import {
   type Shop,
   type ShopWorkingHours,
 } from '../mocks/shops'
-import { apiConfigured, apiFetch } from './http'
+import { ApiError, apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. The owner of this feature sets it to
-// false in the wire-up commit. Pages call the functions below and never
-// import the fixtures.
-const USE_MOCK = true
-
-// FR-02.1: the nearby list uses the real API as soon as VITE_API_URL is set (see http.ts).
-const USE_MOCK_NEARBY = !apiConfigured
+// true = use the fixtures in src/mocks/ (no VITE_API_URL). Pages call the
+// functions below and never import the fixtures.
+const USE_MOCK = !apiConfigured
 
 // Until the browser location is used, "nearby" is measured from central Dhaka.
 const DEFAULT_POINT = { latitude: 23.8103, longitude: 90.4125 }
@@ -66,17 +62,11 @@ export interface ShopOffer extends Offer {
 
 // Everything the shop details page (PUB-04) needs, in one call.
 export interface ShopDetails {
-  shop: Shop
+  shop: Omit<Shop, 'owner_id'>
   working_hours: ShopWorkingHours[]
   services: Service[]
   offers: ShopOffer[]
   reviews: Review[]
-}
-
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path)
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`)
-  return (await response.json()) as T
 }
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -142,7 +132,7 @@ function sortResults(list: ShopResult[], sort: ShopSort): ShopResult[] {
 }
 
 export async function listNearbyShops(limit = 6): Promise<NearbyShop[]> {
-  if (!USE_MOCK_NEARBY) return apiFetch<NearbyShop[]>(`/shops/nearby?limit=${limit}`)
+  if (!USE_MOCK) return apiFetch<NearbyShop[]>(`/shops/nearby?limit=${limit}`)
 
   return mockDelay<NearbyShop[]>(() => {
     const mode = getMockMode()
@@ -179,7 +169,7 @@ export async function listNearbyShops(limit = 6): Promise<NearbyShop[]> {
 }
 
 export async function listFeaturedOffers(limit = 4): Promise<FeaturedOffer[]> {
-  if (!USE_MOCK) return getJson<FeaturedOffer[]>(`/api/v1/offers/featured?limit=${limit}`)
+  if (!USE_MOCK) return apiFetch<FeaturedOffer[]>(`/offers/featured?limit=${limit}`)
 
   return mockDelay<FeaturedOffer[]>(() => {
     const mode = getMockMode()
@@ -219,7 +209,7 @@ export async function searchShops(filters: ShopFilters): Promise<ShopResult[]> {
     if (filters.hasOffer) params.set('has_offer', 'true')
     if (filters.openNow) params.set('open_now', 'true')
     params.set('sort', filters.sort)
-    return getJson<ShopResult[]>(`/api/v1/shops?${params.toString()}`)
+    return apiFetch<ShopResult[]>(`/shops?${params.toString()}`)
   }
 
   return mockDelay<ShopResult[]>(() => {
@@ -289,10 +279,12 @@ export async function searchShops(filters: ShopFilters): Promise<ShopResult[]> {
 // Returns null when the shop does not exist or is not approved (the page shows "not found").
 export async function getShopDetails(shopId: string): Promise<ShopDetails | null> {
   if (!USE_MOCK) {
-    const response = await fetch(`/api/v1/shops/${shopId}`)
-    if (response.status === 404) return null
-    if (!response.ok) throw new Error(`Request failed: ${response.status}`)
-    return (await response.json()) as ShopDetails
+    try {
+      return await apiFetch<ShopDetails>(`/shops/${shopId}/details`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    }
   }
 
   return mockDelay<ShopDetails | null>(() => {
