@@ -209,7 +209,8 @@ def test_reschedule_to_a_taken_time_is_refused(client):
 
 def test_reschedule_outside_the_free_times_is_refused(client):
     _, _, headers, booking = setup()
-    for moment in (slot(20), slot(10, 15), slot(hour=10, days=0)):  # after closing, off the 30 minute grid, too soon
+    too_soon = datetime.now(UTC) + timedelta(hours=1)  # inside the 4 hour lead time, whatever the time of day
+    for moment in (slot(20), slot(10, 15), too_soon):  # after closing, off the 30 minute grid, too soon
         response = reschedule(client, headers, booking, iso(moment))
         assert response.status_code == 409 and response.json()["code"] == "slot_taken"
 
