@@ -68,6 +68,37 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   return payload as T
 }
 
+// Downloads a file the backend sends (a CSV report, for example). Same token and the same errors
+// as apiFetch. Returns the file as a Blob.
+export async function apiFetchFile(path: string): Promise<Blob> {
+  const { data } = await getSupabase().auth.getSession()
+  const token = data.session?.access_token
+
+  let response: Response
+  try {
+    response = await fetch(`${API_URL}/api/v1${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+  } catch {
+    throw new ApiError(0, 'network_error', 'Could not reach the server')
+  }
+
+  if (!response.ok) {
+    let failure: { detail?: unknown; code?: unknown } = {}
+    try {
+      failure = (await response.json()) as typeof failure
+    } catch {
+      // The body was not JSON; the status code still tells what happened.
+    }
+    throw new ApiError(
+      response.status,
+      typeof failure.code === 'string' ? failure.code : 'failed',
+      typeof failure.detail === 'string' ? failure.detail : 'The request failed',
+    )
+  }
+  return response.blob()
+}
+
 // Reads every page of a list endpoint ({ items, total, limit, offset },
 // docs/api-conventions.md) and returns all the items.
 export async function apiFetchAll<T>(path: string): Promise<T[]> {

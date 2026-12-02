@@ -1,11 +1,12 @@
 import { DEMO_SHOP_ID, bookingItems, bookings } from '../mocks/bookings'
 import type { BookingStatus } from '../mocks/bookings'
 import { services, shops } from '../mocks/shops'
+import { ApiError, apiConfigured, apiFetch, apiFetchFile } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-09.2.
-// Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: GET /shops/me/reports and
+// GET /shops/me/reports/file (FR-09.2). Pages call the functions below and never import the fixtures.
+const USE_MOCK = !apiConfigured
 
 export type { BookingStatus }
 
@@ -231,10 +232,6 @@ function build(from: string, to: string): BookingReport {
   return base
 }
 
-function notWritten(): never {
-  throw new Error('The real reports API is not written yet')
-}
-
 // Works out the report for a period. from and to are Dhaka days, 'YYYY-MM-DD', both included.
 // Throws ReportError: invalid_range (missing, badly written or from after to), too_long
 // (more than MAX_RANGE_DAYS days) or future (to is after today).
@@ -248,7 +245,24 @@ export async function generateReport(from: string, to: string): Promise<BookingR
       return build(from, to)
     })
   }
-  return notWritten()
+  return fetchReport(from, to)
+}
+
+const periodQuery = (from: string, to: string) =>
+  `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+
+// The report endpoints refuse a bad period with 400 and one of these codes.
+const REFUSED_PERIOD: ReportErrorCode[] = ['invalid_range', 'too_long', 'future']
+
+async function fetchReport(from: string, to: string): Promise<BookingReport> {
+  try {
+    return await apiFetch<BookingReport>(`/shops/me/reports?${periodQuery(from, to)}`)
+  } catch (caught) {
+    if (caught instanceof ApiError && REFUSED_PERIOD.includes(caught.code as ReportErrorCode)) {
+      throw new ReportError(caught.code as ReportErrorCode)
+    }
+    throw caught
+  }
 }
 
 // Cells that start with these characters can run as a formula when the file is opened in Excel,
@@ -298,7 +312,7 @@ export function reportToCsv(report: BookingReport): string {
   return lines.map((line) => line.map(cell).join(',')).join('\r\n')
 }
 
-// The report as a file the owner can download. The real API will send the file itself.
+// The report as a file the owner can download. In real mode the server sends the CSV itself.
 // The byte order mark at the start makes Excel read the file as UTF-8.
 export async function getReportFile(report: BookingReport): Promise<ReportFile> {
   if (USE_MOCK) {
@@ -307,5 +321,8 @@ export async function getReportFile(report: BookingReport): Promise<ReportFile> 
       blob: new Blob([`\uFEFF${reportToCsv(report)}`], { type: 'text/csv;charset=utf-8' }),
     }
   }
-  return notWritten()
+  return {
+    filename: `report-${report.from}-to-${report.to}.csv`,
+    blob: await apiFetchFile(`/shops/me/reports/file?${periodQuery(report.from, report.to)}`),
+  }
 }
