@@ -1,11 +1,12 @@
 import { DEMO_SHOP_ID } from '../mocks/bookings'
 import { reviews as reviewFixtures } from '../mocks/shops'
 import type { Review } from '../mocks/shops'
+import { ApiError, apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-08.2.
-// Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: GET /shops/me/reviews and
+// PUT /shops/me/reviews/{id}/reply (FR-08.2). Pages call the functions below and never import the fixtures.
+const USE_MOCK = !apiConfigured
 
 // A review of the owner's shop. owner_reply and owner_replied_at are null until the owner answers.
 export type OwnerReview = Review
@@ -65,8 +66,11 @@ function store(): Review[] {
 
 const copy = (review: Review): Review => ({ ...review })
 
-function notWritten(): never {
-  throw new Error('The real reviews API is not written yet')
+// The error codes of the backend, as the page knows them.
+const REPLY_ERRORS: Record<string, ReviewReplyErrorCode> = {
+  reply_empty: 'empty',
+  reply_too_long: 'too_long',
+  review_not_found: 'not_found',
 }
 
 // All reviews of the owner's shop, newest first.
@@ -81,7 +85,7 @@ export async function listOwnerReviews(): Promise<OwnerReview[]> {
         .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
     })
   }
-  return notWritten()
+  return apiFetchAll<OwnerReview>('/shops/me/reviews')
 }
 
 // Adds the owner's reply to a review, or changes the reply that is already there (FR-08.2).
@@ -99,5 +103,11 @@ export async function saveReviewReply(id: string, reply: string): Promise<OwnerR
       return copy(review)
     })
   }
-  return notWritten()
+  try {
+    return await apiFetch<OwnerReview>(`/shops/me/reviews/${id}/reply`, { method: 'PUT', body: { reply } })
+  } catch (caught) {
+    const code = caught instanceof ApiError ? REPLY_ERRORS[caught.code] : undefined
+    if (code) throw new ReviewReplyError(code)
+    throw caught
+  }
 }
