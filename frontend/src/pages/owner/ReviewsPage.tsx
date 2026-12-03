@@ -17,13 +17,22 @@ import {
 } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
 import { useBookingFormat } from '../../hooks/useBookingFormat'
-import { REPLY_MAX, ReviewReplyError, listOwnerReviews, saveReviewReply } from '../../api/ownerReviews'
+import {
+  REPLY_MAX,
+  REPORT_MAX,
+  ReviewReplyError,
+  ReviewReportError,
+  listOwnerReviews,
+  reportReview,
+  saveReviewReply,
+} from '../../api/ownerReviews'
 import type { OwnerReview } from '../../api/ownerReviews'
 import styles from './ReviewsPage.module.css'
 
 // OWN-08: owner reviews (FR-08.2, reply to a review).
 // Tabs: All, Needs reply, Replied. A star filter narrows the list. The owner writes one reply
-// per review and can change it later. Reviews themselves cannot be edited or deleted here.
+// per review and can change it later. Reviews themselves cannot be edited or deleted here; the owner
+// can report one to the admin (FR-10.2), who decides whether it stays.
 
 type TabId = 'all' | 'needsReply' | 'replied'
 
@@ -173,7 +182,108 @@ function ReplyDialog({ review, onClose, onDone }: ReplyDialogProps) {
   )
 }
 
-function ReviewItem({ review, onReply }: { review: OwnerReview; onReply: (review: OwnerReview) => void }) {
+interface ReportDialogProps {
+  review: OwnerReview
+  onClose: () => void
+  onDone: (id: string) => void
+}
+
+// Tell the admin why a review should be looked at (FR-10.2). Mounted only while needed, one key per review.
+function ReportDialog({ review, onClose, onDone }: ReportDialogProps) {
+  const { t } = useTranslation('ownerReviews')
+  const toast = useToast()
+  const { whole } = useNumber()
+  const [text, setText] = useState('')
+  const [error, setError] = useState<string | undefined>()
+  const [busy, setBusy] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const trimmed = text.trim()
+    if (trimmed.length === 0) {
+      setError(t('reportDialog.empty'))
+      return
+    }
+    if (trimmed.length > REPORT_MAX) {
+      setError(t('reportDialog.tooLong', { max: whole(REPORT_MAX) }))
+      return
+    }
+    setBusy(true)
+    try {
+      await reportReview(review.id, trimmed)
+      toast.show({ message: t('toast.reported'), variant: 'success' })
+      onDone(review.id)
+    } catch (caught) {
+      if (caught instanceof ReviewReportError && caught.code === 'already_reported') {
+        toast.show({ message: t('toast.alreadyReported'), variant: 'info' })
+        onDone(review.id)
+      } else {
+        toast.show({ message: t('toast.reportFailed'), variant: 'danger' })
+        setBusy(false)
+      }
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={t('reportDialog.title')}
+      closeLabel={t('common:actions.close')}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            {t('common:actions.cancel')}
+          </Button>
+          <Button type="submit" form="review-report-form" variant="danger" loading={busy}>
+            {t('reportDialog.send')}
+          </Button>
+        </>
+      }
+    >
+      <div className={styles.quote}>
+        <p className={styles.quoteHead}>
+          {review.customer_name} · <Stars rating={review.rating} />
+        </p>
+        <p className={styles.quoteText}>{review.comment || t('noComment')}</p>
+      </div>
+
+      <form id="review-report-form" onSubmit={handleSubmit} noValidate>
+        <FormField label={t('reportDialog.label')} hint={t('reportDialog.hint')} error={error} required>
+          {(control) => (
+            <>
+              <textarea
+                id={control.id}
+                aria-describedby={control['aria-describedby']}
+                aria-invalid={control.invalid || undefined}
+                required={control.required}
+                className={styles.textarea}
+                rows={5}
+                value={text}
+                onChange={(event) => {
+                  setText(event.target.value)
+                  setError(undefined)
+                }}
+              />
+              <p className={styles.counter}>
+                {t('reportDialog.counter', { used: whole(text.trim().length), max: whole(REPORT_MAX) })}
+              </p>
+            </>
+          )}
+        </FormField>
+      </form>
+    </Modal>
+  )
+}
+
+interface ReviewItemProps {
+  review: OwnerReview
+  reported: boolean
+  onReply: (review: OwnerReview) => void
+  onReport: (review: OwnerReview) => void
+}
+
+function ReviewItem({ review, reported, onReply, onReport }: ReviewItemProps) {
   const { t } = useTranslation('ownerReviews')
   const format = useBookingFormat()
 
@@ -208,6 +318,13 @@ function ReviewItem({ review, onReply }: { review: OwnerReview; onReply: (review
         >
           {review.owner_reply ? t('editReply') : t('reply')}
         </Button>
+        {reported ? (
+          <Badge variant="neutral">{t('reportedBadge')}</Badge>
+        ) : (
+          <Button variant="ghost" onClick={() => onReport(review)} aria-label={`${t('report')}: ${review.customer_name}`}>
+            {t('report')}
+          </Button>
+        )}
       </div>
     </Card>
   )
@@ -222,6 +339,8 @@ function Content({ initial }: { initial: OwnerReview[] }) {
   const [stars, setStars] = useState('')
   const [page, setPage] = useState(1)
   const [dialog, setDialog] = useState<OwnerReview | null>(null)
+  const [reporting, setReporting] = useState<OwnerReview | null>(null)
+  const [reported, setReported] = useState<Set<string>>(() => new Set())
 
   const total = list.length
   const waiting = list.filter(needsReply).length
@@ -234,6 +353,11 @@ function Content({ initial }: { initial: OwnerReview[] }) {
     setList((previous) => previous.map((item) => (item.id === updated.id ? updated : item)))
     setDialog(null)
     toast.show({ message: wasEdit ? t('toast.updated') : t('toast.sent'), variant: 'success' })
+  }
+
+  function handleReported(id: string) {
+    setReported((previous) => new Set(previous).add(id))
+    setReporting(null)
   }
 
   function panel(id: TabId) {
@@ -250,7 +374,7 @@ function Content({ initial }: { initial: OwnerReview[] }) {
         <ul className={styles.list}>
           {shown.map((review) => (
             <li key={review.id}>
-              <ReviewItem review={review} onReply={setDialog} />
+              <ReviewItem review={review} reported={reported.has(review.id)} onReply={setDialog} onReport={setReporting} />
             </li>
           ))}
         </ul>
@@ -329,6 +453,9 @@ function Content({ initial }: { initial: OwnerReview[] }) {
 
       {dialog && (
         <ReplyDialog key={dialog.id} review={dialog} onClose={() => setDialog(null)} onDone={handleDone} />
+      )}
+      {reporting && (
+        <ReportDialog key={reporting.id} review={reporting} onClose={() => setReporting(null)} onDone={handleReported} />
       )}
     </>
   )

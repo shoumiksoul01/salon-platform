@@ -5,7 +5,7 @@ import { ApiError, apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
 // Mock data until VITE_API_URL is set (see http.ts). Real mode: GET /shops/me/reviews and
-// PUT /shops/me/reviews/{id}/reply (FR-08.2). Pages call the functions below and never import the fixtures.
+// PUT /shops/me/reviews/{id}/reply (FR-08.2) and POST /shops/me/reviews/{id}/report (FR-10.2). Pages call the functions below and never import the fixtures.
 const USE_MOCK = !apiConfigured
 
 // A review of the owner's shop. owner_reply and owner_replied_at are null until the owner answers.
@@ -108,6 +108,51 @@ export async function saveReviewReply(id: string, reply: string): Promise<OwnerR
   } catch (caught) {
     const code = caught instanceof ApiError ? REPLY_ERRORS[caught.code] : undefined
     if (code) throw new ReviewReplyError(code)
+    throw caught
+  }
+}
+
+// Longest reason in a report on a review (characters, after trimming).
+export const REPORT_MAX = 500
+
+export type ReviewReportErrorCode = 'empty' | 'too_long' | 'not_found' | 'already_reported'
+
+export class ReviewReportError extends Error {
+  code: ReviewReportErrorCode
+
+  constructor(code: ReviewReportErrorCode) {
+    super(`Review report failed: ${code}`)
+    this.name = 'ReviewReportError'
+    this.code = code
+  }
+}
+
+const REPORT_ERRORS: Record<string, ReviewReportErrorCode> = {
+  review_not_found: 'not_found',
+  already_reported: 'already_reported',
+}
+
+// The mock remembers the reports of this page load, like the backend's one report per owner and review.
+const mockReported = new Set<string>()
+
+// The owner asks the admin to look at a review of their shop (FR-10.2). The review stays visible until
+// the admin decides. The reason is trimmed and must be 1 to REPORT_MAX characters.
+export async function reportReview(id: string, reason: string): Promise<void> {
+  const text = reason.trim()
+  if (text.length === 0) throw new ReviewReportError('empty')
+  if (text.length > REPORT_MAX) throw new ReviewReportError('too_long')
+  if (USE_MOCK) {
+    return mockDelay(() => {
+      if (!store().some((item) => item.id === id)) throw new ReviewReportError('not_found')
+      if (mockReported.has(id)) throw new ReviewReportError('already_reported')
+      mockReported.add(id)
+    })
+  }
+  try {
+    await apiFetch<unknown>(`/shops/me/reviews/${id}/report`, { method: 'POST', body: { reason: text } })
+  } catch (caught) {
+    const code = caught instanceof ApiError ? REPORT_ERRORS[caught.code] : undefined
+    if (code) throw new ReviewReportError(code)
     throw caught
   }
 }

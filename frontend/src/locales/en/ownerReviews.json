@@ -60,12 +60,26 @@
   "toast": {
     "sent": "Your reply was posted.",
     "updated": "Your reply was updated.",
-    "failed": "Could not save the reply. Please try again."
+    "failed": "Could not save the reply. Please try again.",
+    "reported": "Your report was sent to the admin.",
+    "alreadyReported": "You have already reported this review.",
+    "reportFailed": "Could not send the report. Please try again."
   },
   "pagination": {
     "nav": "Reviews pages",
     "previous": "Previous",
     "next": "Next",
     "status": "Page {{page}} of {{total}}"
+  },
+  "report": "Report",
+  "reportedBadge": "Reported to admin",
+  "reportDialog": {
+    "title": "Report this review",
+    "label": "Why are you reporting it?",
+    "hint": "Tell the admin what is wrong, for example abuse, a false claim or a review of another shop. The review stays visible until the admin decides.",
+    "counter": "{{used}} / {{max}}",
+    "empty": "Write a reason before you send the report.",
+    "tooLong": "The reason can have at most {{max}} characters.",
+    "send": "Send report"
   }
 }
