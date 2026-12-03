@@ -1,4 +1,5 @@
-"""FR-06.1 The live queue (shop side) and FR-06.2 how long each person waits.
+"""FR-06.1 The live queue (shop side), FR-06.2 how long each person waits and FR-06.4 telling people
+their turn is close.
 
 Response shape = frontend/src/api/ownerQueue.ts (`OwnerQueue`) and api/staffQueue.ts (`StaffQueue`).
 
@@ -34,7 +35,8 @@ from ..auth import CurrentUser, require_role
 from ..booking_rules import dhaka_day_bounds, owner_actions
 from ..db import get_conn
 from ..errors import ApiError
-from ..queue_rules import DEFAULT_SERVICE_MINUTES, Serving, Waiting, estimate_waits
+from ..notifications import notify
+from ..queue_rules import DEFAULT_SERVICE_MINUTES, TURN_NEAR_POSITION, Serving, Waiting, estimate_waits
 from .booking_actions import _collect_the_rest, _progress
 from .bookings import _SHOP_SELECT, OwnerBooking, _owner_bookings, _z
 from .shop import _load_shop_row
@@ -233,6 +235,37 @@ def get_queue(user: CurrentUser = OwnerOnly, conn: Connection = Depends(get_conn
     return _owner_queue(conn, _my_shop_id(conn, user), datetime.now(UTC))
 
 
+# ---- FR-06.4 telling people their turn is close -------------------------------------------
+
+
+def _notify_turn_near(conn: Connection, shop_id: uuid.UUID) -> None:
+    """Tells every waiting customer with an account who is now number 1 or 2 (`TURN_NEAR_POSITION`)
+    that their turn is close. Each queue entry is told once: the entry id is kept in the notification's
+    params, so a later change in the line never repeats it. Walk-ins have no account and are skipped.
+    Call it as the last step of a request that changed the queue (the email and SMS go out at once)."""
+    waiting = [row for row in _live_rows(conn, shop_id) if row["status"] == "waiting"]
+    shop_name = None
+    for position, row in enumerate(waiting[:TURN_NEAR_POSITION], start=1):
+        if row["customer_id"] is None:
+            continue
+        told = conn.execute(
+            "select 1 from notifications where user_id = %s and type = 'queue_turn_near' "
+            "and params->>'entry_id' = %s",
+            (row["customer_id"], str(row["id"])),
+        ).fetchone()
+        if told:
+            continue
+        if shop_name is None:
+            shop_name = conn.execute("select name from shops where id = %s", (shop_id,)).fetchone()["name"]
+        notify(
+            conn,
+            row["customer_id"],
+            "queue_turn_near",
+            {"shop_name": shop_name, "position": position, "entry_id": str(row["id"])},
+            booking_id=row["booking_id"],
+        )
+
+
 # ---- joining ----------------------------------------------------------------------------
 
 
@@ -311,7 +344,9 @@ def check_in(body: CheckIn, user: CurrentUser = OwnerOnly, conn: Connection = De
         booking_id=body.booking_id,
         customer_id=owner["customer_id"],
     )
-    return _owner_queue(conn, shop_id, now)
+    queue = _owner_queue(conn, shop_id, now)
+    _notify_turn_near(conn, shop_id)
+    return queue
 
 
 # ---- moving one person ------------------------------------------------------------------
@@ -370,7 +405,9 @@ def move_entry(
     shop_id = _my_shop_id(conn, user)
     now = datetime.now(UTC)
     _apply(conn, shop_id, entry_id, action, now)
-    return _owner_queue(conn, shop_id, now)
+    queue = _owner_queue(conn, shop_id, now)
+    _notify_turn_near(conn, shop_id)
+    return queue
 
 
 # ---- staff ------------------------------------------------------------------------------
@@ -416,4 +453,6 @@ def staff_move_entry(
     staff = _my_staff(conn, user)
     now = datetime.now(UTC)
     _apply(conn, staff["shop_id"], entry_id, action, now, staff_id=staff["id"])
-    return _staff_queue(conn, staff, now)
+    queue = _staff_queue(conn, staff, now)
+    _notify_turn_near(conn, staff["shop_id"])
+    return queue

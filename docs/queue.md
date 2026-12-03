@@ -65,7 +65,7 @@ Answer: `{ staff_id, staff_name, entries (QueueEntry plus service_names), update
   only the booking, so that customer does not join the queue.
 - Someone removed from the queue keeps the booking status (`arrived`) and cannot be checked in again.
 - Nothing clears people left `waiting` from an earlier day; the owner removes them.
-- FR-06.3 (the customer's view) and FR-06.4 (notify of turn) are not part of this file.
+- FR-06.3 is the customer's view (below).
 
 ## Customer (role `customer`, FR-06.3)
 
@@ -81,3 +81,13 @@ then the waiting ones in order) with `is_you`, `is_walk_in`, `status`, `position
 `estimated_wait_minutes`, and never a name, service or customer id of anybody else. The numbers
 are the ones the owner sees. Code: `backend/app/routers/customer_queue.py`, frontend `api/queue.ts`
 (`getMyQueue`), page `pages/customer/MyQueuePage.tsx` (asks every 10 seconds).
+
+## FR-06.4 Telling a customer their turn is close
+
+After every change to the queue (owner check-in, start, finish or remove; staff start or finish) the
+server looks at the people waiting. A waiting customer **with an account** who is number 1 or 2
+(`TURN_NEAR_POSITION` in `queue_rules.py`) gets one `queue_turn_near` notification: in the app, by
+email, and by SMS through the fake adapter (C-08). Its params are `{ shop_name, position, entry_id }`.
+The `entry_id` is how the server knows an entry has been told, so a person is told once however often
+the line moves, and a person who joins as number 1 or 2 is told when they join. Walk-ins have no
+account and are never told. `queue_wait_changed` is not sent. A refused step (409) tells nobody.

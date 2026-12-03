@@ -14,6 +14,10 @@ from dataclasses import dataclass, field
 STEP_MINUTES = 5
 DEFAULT_SERVICE_MINUTES = 30
 
+# FR-06.4: a waiting customer with an account is told "your turn is close" once they are this far
+# up the line (1 = next) or nearer.
+TURN_NEAR_POSITION = 2
+
 
 def round_up(minutes: float) -> int:
     return int(math.ceil(minutes / STEP_MINUTES - 1e-9) * STEP_MINUTES)
