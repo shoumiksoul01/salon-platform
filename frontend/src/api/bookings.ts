@@ -316,6 +316,26 @@ export async function submitReview(id: string, rating: number, comment: string):
   }
 }
 
+// A complaint about one of the customer's own bookings (FR-10.2): a dispute about the service or a
+// charge, or a refund request. The admin handles it on the moderation page. The text is trimmed and
+// must be 1 to COMPLAINT_MAX characters.
+export type ComplaintType = 'dispute' | 'refund'
+export const COMPLAINT_MAX = 500
+
+export async function fileComplaint(id: string, type: ComplaintType, description: string): Promise<void> {
+  const text = description.trim()
+  if (text.length === 0 || text.length > COMPLAINT_MAX) throw new Error('invalid_description')
+  if (USE_MOCK) {
+    return mockDelay(() => {
+      findMine(id) // throws when the booking is not the customer's
+    })
+  }
+  await apiFetch<unknown>(`/me/bookings/${id}/complaint`, {
+    method: 'POST',
+    body: { complaint_type: type, description: text },
+  })
+}
+
 // Free start times for a NEW booking (BOOK-02): one staff member, one Dhaka day (YYYY-MM-DD)
 // and the total length of the chosen services. It uses the same rules as moving a booking.
 // Start times are ISO UTC. Added by Shoumik for the slot grid.

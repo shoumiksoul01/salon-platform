@@ -69,7 +69,8 @@
       "reschedule": "Reschedule",
       "cancel": "Cancel booking",
       "review": "Write a review",
-      "queue": "View live queue"
+      "queue": "View live queue",
+      "complaint": "File a complaint"
     },
     "dialogs": {
       "failed": "Something went wrong. Please try again.",
@@ -121,6 +122,20 @@
         "commentHint": "Tell other customers what you liked.",
         "submit": "Send review",
         "done": "Thank you for your review."
+      },
+      "complaint": {
+        "title": "File a complaint",
+        "typeLabel": "What is it about?",
+        "types": {
+          "dispute": "A problem with the service or a charge",
+          "refund": "I would like a refund"
+        },
+        "descriptionLabel": "What happened?",
+        "descriptionHint": "Describe it in your own words, up to {{max}} characters. The admin will read it and look into it.",
+        "required": "Please describe what happened.",
+        "tooLong": "The text can have at most {{max}} characters.",
+        "submit": "Send complaint",
+        "done": "Your complaint was sent to the admin."
       }
     }
   },

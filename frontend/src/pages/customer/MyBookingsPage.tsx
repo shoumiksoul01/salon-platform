@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BookingCard from '../../components/BookingCard'
 import CancelBookingDialog from '../../components/CancelBookingDialog'
+import ComplaintDialog from '../../components/ComplaintDialog'
 import ConfirmArrivalDialog from '../../components/ConfirmArrivalDialog'
 import RescheduleBookingDialog from '../../components/RescheduleBookingDialog'
 import ReviewDialog from '../../components/ReviewDialog'
@@ -16,15 +17,17 @@ import styles from './MyBookingsPage.module.css'
 // CUS-01: My bookings (UI-SM-08 lists, UI-SM-09 dialogs).
 const UPCOMING_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'arrived', 'in_service']
 
-type DialogKind = 'confirm' | 'reschedule' | 'cancel' | 'review'
+type DialogKind = 'confirm' | 'reschedule' | 'cancel' | 'review' | 'complaint'
 
 const byStart = (a: MyBooking, b: MyBooking) => Date.parse(a.starts_at) - Date.parse(b.starts_at)
 
 // The server says what a customer can still do with each booking (can_* fields).
 const canReview = (booking: MyBooking) => booking.status === 'completed' && !booking.has_review
+// A complaint (FR-10.2) can be filed about a visit that is over: finished, cancelled or missed.
+const canComplain = (booking: MyBooking) => ['completed', 'cancelled', 'no_show'].includes(booking.status)
 const canViewQueue = (booking: MyBooking) => booking.status === 'arrived' || booking.status === 'in_service'
 const hasActions = (booking: MyBooking) =>
-  booking.can_confirm || booking.can_reschedule || booking.can_cancel || canReview(booking) || canViewQueue(booking)
+  booking.can_confirm || booking.can_reschedule || booking.can_cancel || canReview(booking) || canViewQueue(booking) || canComplain(booking)
 
 function Loading({ label }: { label: string }) {
   return (
@@ -60,6 +63,11 @@ function BookingActions({ booking, onOpen }: { booking: MyBooking; onOpen: (kind
       {canReview(booking) && (
         <Button variant="secondary" onClick={() => onOpen('review')}>
           {t('bookings.actions.review')}
+        </Button>
+      )}
+      {canComplain(booking) && (
+        <Button variant="ghost" onClick={() => onOpen('complaint')}>
+          {t('bookings.actions.complaint')}
         </Button>
       )}
     </>
@@ -144,6 +152,7 @@ function Lists({ loaded }: { loaded: MyBooking[] }) {
       <RescheduleBookingDialog booking={forDialog('reschedule')} onClose={close} onDone={done} />
       <CancelBookingDialog booking={forDialog('cancel')} onClose={close} onDone={done} />
       <ReviewDialog booking={forDialog('review')} onClose={close} onDone={done} />
+      <ComplaintDialog booking={forDialog('complaint')} onClose={close} onDone={close} />
     </>
   )
 }
