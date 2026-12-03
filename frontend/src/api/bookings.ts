@@ -14,8 +14,8 @@ import { ApiError, apiConfigured, apiFetch, apiFetchAll } from './http'
 import { getMockMode, mockDelay } from './mock'
 
 // Mock data until VITE_API_URL is set (see http.ts). Wired: listMyBookings (FR-04.1),
-// listRescheduleOptions, rescheduleBooking and cancelBooking (FR-04.3), confirmArrival (FR-05.2).
-// submitReview still needs FR-08.1.
+// listRescheduleOptions, rescheduleBooking and cancelBooking (FR-04.3), confirmArrival (FR-05.2),
+// submitReview (FR-08.1).
 // Pages call the functions below and never import the fixtures.
 const USE_MOCK = !apiConfigured
 
@@ -306,7 +306,14 @@ export async function submitReview(id: string, rating: number, comment: string):
       return toMyBooking(booking)
     })
   }
-  throw new Error('The real bookings API is not wired yet')
+  try {
+    return await apiFetch<MyBooking>(`/me/bookings/${id}/review`, {
+      method: 'POST',
+      body: { rating, comment },
+    })
+  } catch (error) {
+    throw changeError(error)
+  }
 }
 
 // Free start times for a NEW booking (BOOK-02): one staff member, one Dhaka day (YYYY-MM-DD)
