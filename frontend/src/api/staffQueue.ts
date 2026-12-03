@@ -2,11 +2,13 @@ import { staffMembers } from '../mocks/bookings'
 import { services as serviceFixtures } from '../mocks/shops'
 import { applyQueueAction, getOwnerQueue } from './ownerQueue'
 import type { OwnerQueue, QueueEntry } from './ownerQueue'
+import { apiConfigured, apiFetch } from './http'
 import { currentStaffId } from './staffBookings'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-06.1 and FR-06.3.
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: GET /staff/me/queue and
+// POST /staff/me/queue/{id}/{start|finish} (FR-06.1, docs/queue.md).
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { QueueEntry }
 
@@ -35,10 +37,6 @@ const startedByMe = new Set<string>()
 
 const serviceNames = new Map(serviceFixtures.map((service) => [service.id, service.name]))
 
-function notWritten(): never {
-  throw new Error('The real staff queue API is not written yet')
-}
-
 function forStaff(queue: OwnerQueue): StaffQueue {
   const staffId = currentStaffId()
   return {
@@ -63,7 +61,7 @@ function forStaff(queue: OwnerQueue): StaffQueue {
 // The queue as it is now. The page asks again every 10 seconds (polling, realtime later).
 export async function getStaffQueue(): Promise<StaffQueue> {
   if (USE_MOCK) return forStaff(await getOwnerQueue())
-  return notWritten()
+  return apiFetch<StaffQueue>('/staff/me/queue')
 }
 
 // Starts or finishes one person. For a booked customer the booking status follows
@@ -78,5 +76,5 @@ export async function applyStaffQueueAction(id: string, action: StaffQueueAction
       throw error
     }
   }
-  return notWritten()
+  return apiFetch<StaffQueue>(`/staff/me/queue/${id}/${action}`, { method: 'POST' })
 }

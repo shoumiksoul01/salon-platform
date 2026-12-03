@@ -1,14 +1,16 @@
 import { DEMO_SHOP_ID, bookingItems, bookings, queueEntries } from '../mocks/bookings'
 import type { QueueEntry, QueueStatus } from '../mocks/bookings'
 import { services as serviceFixtures } from '../mocks/shops'
+import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 import { applyBookingActionNow, ownerBookingsNow } from './ownerBookings'
 import type { OwnerBooking } from './ownerBookings'
 import { activeStaffCountNow } from './staff'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-06.1 and FR-06.2.
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: GET /shops/me/queue, POST
+// /shops/me/queue/walk-ins, /check-in and /{id}/{start|finish|remove} (FR-06.1, FR-06.2, docs/queue.md).
 // Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 export type { QueueEntry, QueueStatus }
 
@@ -126,10 +128,6 @@ function snapshot(): OwnerQueue {
   }
 }
 
-function notWritten(): never {
-  throw new Error('The real queue API is not written yet')
-}
-
 // The queue as it is now. The page asks again every 10 seconds (task board: polling, realtime later).
 export async function getOwnerQueue(): Promise<OwnerQueue> {
   if (USE_MOCK) {
@@ -142,7 +140,7 @@ export async function getOwnerQueue(): Promise<OwnerQueue> {
       return snapshot()
     })
   }
-  return notWritten()
+  return apiFetch<OwnerQueue>('/shops/me/queue')
 }
 
 // FR-06.1: add a customer who walked in. They join at the end of the queue.
@@ -168,7 +166,7 @@ export async function addWalkIn(input: WalkInInput): Promise<OwnerQueue> {
       return snapshot()
     })
   }
-  return notWritten()
+  return apiFetch<OwnerQueue>('/shops/me/queue/walk-ins', { method: 'POST', body: input })
 }
 
 // FR-06.1: a booked customer is at the shop. The booking becomes "arrived" and the customer
@@ -195,7 +193,7 @@ export async function checkInBooking(bookingId: string): Promise<OwnerQueue> {
       return snapshot()
     })
   }
-  return notWritten()
+  return apiFetch<OwnerQueue>('/shops/me/queue/check-in', { method: 'POST', body: { booking_id: bookingId } })
 }
 
 // Moves one person in the queue. For a booked customer the booking status follows
@@ -220,7 +218,7 @@ export async function applyQueueAction(id: string, action: QueueAction): Promise
       return snapshot()
     })
   }
-  return notWritten()
+  return apiFetch<OwnerQueue>(`/shops/me/queue/${id}/${action}`, { method: 'POST' })
 }
 
 function syncBooking(entry: QueueEntry, action: 'start' | 'complete') {
