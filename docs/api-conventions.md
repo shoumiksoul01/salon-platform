@@ -102,7 +102,7 @@ Validation errors (422) keep FastAPI's default shape.
 
 ## Endpoints written so far (backend)
 
-Lists use the `{ items, total, limit, offset }` shape unless the table says otherwise. The staff list and the owner's offers and services lists predate this table; check `/docs` for their exact shapes.
+Lists use the `{ items, total, limit, offset }` shape unless the table says otherwise. The calls in the second table ("Written earlier") were built before this table existed; their exact shapes are in `/docs` and in the docstring at the top of each file in `backend/app/routers/`.
 
 | Feature | Endpoint | Who | Notes |
 |---|---|---|---|
@@ -134,6 +134,24 @@ Lists use the `{ items, total, limit, offset }` shape unless the table says othe
 | C-08 | `PUT /me/notifications/{id}/read` | any role | Own notifications only; someone else's id answers 404 `notification_not_found` |
 | C-08 | `PUT /me/notifications/read-all` | any role | `{ updated }` |
 
+### Written earlier
+
+| Feature | Endpoint | Who | Notes |
+|---|---|---|---|
+| C-05, C-07 | `GET, PATCH /me` | any role | Own profile (name, phone, language). The role cannot be changed |
+| FR-01.1 | `GET, PATCH /shops/me`, `POST /shops/me/documents`, `DELETE /shops/me/documents/{id}`, `POST /shops/me/submit` | owner | The first `GET` makes a blank draft shop. Pending and suspended shops are locked; an approved shop can still be edited but not submitted again. Submit lists what is missing (licence, map pin) |
+| FR-01.2 | `GET, POST /shops/me/services`, `PATCH /shops/me/services/{id}`, `POST /shops/me/services/images` | owner | `PATCH` is partial (also `is_active`). Pictures: JPG, PNG or WebP, 2 MB, at most 3 per service |
+| FR-01.3 | `GET, POST /shops/me/offers`, `PATCH /shops/me/offers/{id}`, `POST /shops/me/offers/{id}/end` | owner | Percent 1 to 90 or a money discount below the price; ending a running offer sets its end to now |
+| FR-01.4 | `GET /shops/me/media`, `POST /shops/me/media/images`, `PATCH, DELETE /shops/me/media/images/{id}`, `POST /shops/me/media/images/{id}/move`, `PUT /shops/me/media/tour` | owner | At most 10 photos, in display order, and a virtual tour link |
+| FR-03.1 | `GET /shops/{id}`, `/services`, `/staff`, `/slots`, `/offers`, `/review` | public | What the booking pages need. Approved shops only (404 `shop_not_found`). `/slots` is in `docs/slots.md`; `/review` prices a booking in progress and saves nothing |
+| FR-03.3 | `POST /bookings`, `GET /bookings/{id}`, `POST /bookings/{id}/pay` | customer | Create (the server prices it; 409 `slot_taken`), receipt, and the **sandbox payment** (no money moves). See `docs/bookings.md` |
+| FR-04.2, FR-04.4 | `POST /shops/me/bookings/{id}/accept`, `/reject`, `/cancel`, `/arrive`, `/start`, `/complete`, `/no_show` | owner | `reject` and `cancel` take `{ reason }` and refund everything paid (a record, no gateway). Answers `OwnerBooking`. 409 `invalid_status` when the step does not fit |
+| FR-04.4 | `POST /staff/me/bookings/{id}/arrive`, `/start`, `/complete`, `/no_show` | staff | Own bookings only. Staff cannot cancel |
+| FR-05.3, FR-05.4 | `POST /internal/jobs/run` | job (no login) | Header `X-Cron-Secret` must equal `CRON_SECRET`. Releases unconfirmed bookings and records no-shows. Called every 10 minutes by `.github/workflows/jobs.yml` |
+| FR-06.1, FR-06.2 | `GET /shops/me/queue`, `POST /shops/me/queue/walk-ins`, `/check-in`, `/{entry}/start`, `/finish`, `/remove`; staff: `GET /staff/me/queue`, `POST /staff/me/queue/{entry}/start`, `/finish` | owner, staff | Every call answers with the queue after the change. Waiting times are worked out by the server. See `docs/queue.md` |
+| FR-10.1 | `GET /admin/shops`, `GET /admin/shops/{id}`, `POST /admin/shops/{id}/approve`, `/reject`, `/suspend` | admin | `reject` and `suspend` need a `reason` (up to 300). Each decision writes `audit_logs` |
+| FR-10.3 | `GET, POST /admin/plans`, `PUT /admin/plans/{id}`, `PUT /admin/plans/{id}/active`, `PUT /admin/shops/{id}/plan` | admin | Commission and subscription plans, and giving a shop a plan. The plan is only recorded; nothing takes the commission from money yet. See `docs/plans.md` |
+
 Sorting of the booking lists: newest start time first.
 
 ## Extra error codes
@@ -152,6 +170,17 @@ Sorting of the booking lists: newest start time first.
 | `notification_not_found` | 404 | The notification does not exist or is not the user's |
 | `change_window_closed` | 409 | The customer cancels or reschedules too late (inside the shop's `cancellation_window_hours`) |
 | `same_time` | 400 | The new time of a reschedule is the booking's current time |
+| `slot_taken` | 409 | The time is no longer free for this booking |
+| `invalid_status` | 409 | The step does not fit the current status (of a booking, queue entry, shop or complaint) |
+| `hold_expired` | 409 | The 15 minute hold of an online payment ran out |
+| `unknown_service` | 400 | A chosen service is not the shop's, or is switched off |
+| `staff_cannot_do` | 400 | The chosen staff member does not do every chosen service |
+| `entry_not_found` | 404 | The person is not in the queue (or is in another shop's) |
+| `already_in_queue` | 409 | The booking is already in the queue |
+| `staff_busy` | 409 | The staff member already serves someone |
+| `name_taken` | 409 | Another commission plan has this name |
+| `plan_inactive` | 409 | Only an active plan can be given to a shop |
+| `plan_not_found` | 404 | The plan does not exist |
 
 ## Sending a notification (C-08, for backend features)
 
@@ -164,4 +193,4 @@ notify(conn, customer_id, "booking_confirmed",
        {"shop_name": shop["name"], "service_name": service_name}, booking_id=booking_id)
 ```
 
-It stores the in-app row, emails the user (Bangla or English, by `preferred_language`) and sends an SMS for `confirm_request` and `queue_turn_near` through a fake adapter that only writes to the log. Email and SMS failures are logged and never break the request. Params used by the texts: `shop_name`, `service_name`, `amount` (taka), `position`, `minutes`. Emails are only written to the log until `EMAIL_BACKEND=smtp` and the `SMTP_*` and `EMAIL_FROM` values are set in `backend/.env`.
+It stores the in-app row, emails the user (Bangla or English, by `preferred_language`) and sends an SMS for `confirm_request` and `queue_turn_near` through a fake adapter that only writes to the log. Email and SMS failures are logged and never break the request. Params used by the texts: `shop_name`, `service_name`, `amount` (taka), `position`, `minutes`. The queue types also carry `entry_id`, which is how the server tells each queue entry only once (`docs/queue.md`). Emails are only written to the log until `EMAIL_BACKEND=smtp` and the `SMTP_*` and `EMAIL_FROM` values are set in `backend/.env`.

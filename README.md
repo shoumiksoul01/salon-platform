@@ -37,7 +37,7 @@ It is our final-year project (B.Sc. Software Engineering, Daffodil International
 | **Booking management** | Upcoming and past bookings, reschedule, cancel, owner accept or reject, status updates (arrived, in service, completed, no-show) |
 | **Arrival confirmation** | The customer confirms before the visit; unconfirmed slots are released; repeated no-shows get a warning |
 | **Live queue** | Online and walk-in customers in one queue, with the number ahead and an estimated wait |
-| **Payments** | Deposit, full payment or pay-at-shop through bKash, Nagad or card (SSLCommerz sandbox), receipts and refunds |
+| **Payments** | Pay at shop is real. Deposit and full payment through bKash, Nagad or card are a **labelled sandbox**: the booking is confirmed but no money moves and no gateway is called. Receipts, and refund records when a booking is rejected or cancelled |
 | **Reviews** | Star ratings after a completed visit, with replies from the shop |
 | **Owner tools** | Shop profile and documents, services, offers, staff schedules, dashboard and downloadable reports |
 | **Admin tools** | Shop approval and suspension, review and dispute moderation with an audit log, commission plans, platform analytics |
@@ -45,15 +45,30 @@ It is our final-year project (B.Sc. Software Engineering, Daffodil International
 
 ## Project status
 
-The UI is built first on mock data, then each feature gets its database, API and tests, and its page is wired to the real API.
+All pages are built and every page now talks to the real API when `VITE_API_URL` is set. Without it the frontend falls back to mock data, so the live demo keeps working. The backend has tests for every endpoint; CI runs them against a real PostgreSQL.
 
-| Part | Status |
+| Area | Status |
 |---|---|
-| Public pages, booking journey (services, slot, review, payment choice and confirmation), customer, owner and staff panels | Built on mock data |
-| Receipt page and admin pages | Planned (UI phase) |
-| Register, email OTP and login | **Real**, through Supabase Auth |
-| Reset password, session in the header, log out, route guards | In progress |
-| FastAPI backend, full database schema, payments, notifications | Planned |
+| Register, email OTP, login, reset password, session, route guards | **Real**, through Supabase Auth |
+| Shop setup and documents, services, offers, photos and virtual tour, staff and availability | **Real** |
+| Discovery: nearby shops, search and filters, featured offers, shop details | **Real** |
+| Booking: options, free slots, price review, create, receipt, owner accept or reject, status updates, customer cancel and reschedule | **Real** (see [docs/bookings.md](docs/bookings.md)) |
+| Arrival confirmation, release of unconfirmed slots, no-shows | **Real**; the two jobs run every 10 minutes (GitHub Actions calls the API once it is deployed) |
+| Live queue for owner, staff and customer, waiting times, "your turn is close" and "the wait changed" | **Real** (see [docs/queue.md](docs/queue.md)) |
+| Reviews, owner replies, review reports and complaints, admin moderation with an audit log, shop approval | **Real** |
+| Notifications | **Real** in the app and by email; SMS goes through a fake adapter that only writes to the log |
+| Owner dashboard and reports, admin dashboard numbers | **Real** |
+| Commission and subscription plans | **Real API** ([docs/plans.md](docs/plans.md)); a plan is recorded on a shop, but no commission or fee is taken from any money |
+| Online payments (deposit and full) | **Simulated.** A sandbox call confirms the booking and writes a payment row. No money moves; a real SSLCommerz integration was left out for time |
+| Email sending | Real for sign-up codes (Brevo); other emails are written to the log until `EMAIL_BACKEND=smtp` is set |
+
+## Not built or simulated, on purpose
+
+- Real payments through SSLCommerz (deposit and full payment are the sandbox above). Refunds are records, not gateway calls.
+- Taking the commission or monthly fee from money (plans exist; nothing uses them yet).
+- SMS delivery (logged only).
+- The optional smart features in `ml/` (recommender, sentiment, no-show prediction, chatbot).
+- Realtime updates: the queue pages ask the server again every 10 seconds.
 
 ## Tech stack
 
@@ -101,16 +116,30 @@ npm run build    # type-check and production build
 
 **Mock states.** Pages that use mock data support `?mock=empty` and `?mock=error` in the address during development, so you can see their empty and error states.
 
-**Backend** (placeholder, only a health check so far):
+**Backend** (FastAPI, needs Python 3.14 and the Supabase project values):
 
 ```bash
 cd backend
 py -3.14 -m venv .venv
 .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+copy .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Then open `http://127.0.0.1:8000/health`. It returns `{"status":"ok"}`.
+Fill `backend/.env` (never commit it): `DATABASE_URL` (the Supabase **session pooler** string), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` (only for older projects), `FRONTEND_ORIGIN`, `CRON_SECRET` (for the scheduled jobs), and the optional `EMAIL_BACKEND` and `SMTP_*` values. Then open `http://127.0.0.1:8000/health` (`{"status":"ok"}`) and `http://127.0.0.1:8000/docs`. To use it from the frontend, set `VITE_API_URL=http://localhost:8000` in `frontend/.env`.
+
+**Database.** The schema is `docs/schema.sql`; the migrations are in `supabase/migrations`. Apply them to your own Supabase project in file order.
+
+**Backend tests** run against a real PostgreSQL, because the double-booking rule lives in the database. They wipe the database they use, so use an empty throwaway one whose name contains `test`, never the Supabase project:
+
+```bash
+createdb salon_test
+set TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/salon_test
+python -m pytest -q
+```
+
+CI runs the same tests on GitHub (see `.github/workflows/ci.yml`). A manual check list for the whole app is in [docs/test-checklist.md](docs/test-checklist.md).
 
 ## Repository layout
 
@@ -119,14 +148,14 @@ salon-platform/
 ├── frontend/   React app: pages, layouts, components, api modules, mocks, locales
 ├── backend/    FastAPI service
 ├── ml/         optional smart features (kept empty until the core works)
-└── docs/       API conventions, workflow, schema
+└── docs/       API conventions, workflow, schema, bookings, slots, queue, plans, test checklist
 ```
 
 Every page talks to a feature module in `frontend/src/api/`. Each module switches between mock and real data in one place, so wiring a page to the backend only swaps that module.
 
 ## Team contributions
 
-Both of us work in this one repository and commit straight to `main` from our own GitHub accounts, in small steps, one commit per change. Commit count on 23 November 2026: Shoumik 37, Shomrat 33 (`git shortlog -sn --no-merges`). We review each other's commits after they are pushed. The rules are in [docs/workflow.md](docs/workflow.md), and a day-by-day log is in [JOURNAL.md](JOURNAL.md).
+Both of us work in this one repository and commit straight to `main` from our own GitHub accounts, in small steps, one commit per change. The numbers change daily, so they are not written here: run `git shortlog -sn --no-merges`. We review each other's commits after they are pushed. The rules are in [docs/workflow.md](docs/workflow.md), and a day-by-day log up to 23 November is in [JOURNAL.md](JOURNAL.md).
 
 ### Sk. Shoumik Haque ([@shoumiksoul01](https://github.com/shoumiksoul01)), repository owner
 
@@ -136,7 +165,10 @@ Both of us work in this one repository and commit straight to `main` from our ow
 - **Accounts:** register, email OTP and login wired to Supabase Auth (with Brevo email), reset password page.
 - **Booking journey:** choose services and staff, pick a day and time (with staff names, next free day and time groups), review the booking, payment choice and booking confirmation.
 - **Deployment:** the Cloudflare Pages deploy.
-- **Next:** session and log out, reset password with Supabase, route guards, receipt page and the admin pages.
+- **Accounts, completed:** session, log out, reset password with Supabase, route guards for every role, the profiles table and signup trigger.
+- **Backend:** public shop, services, staff and slot endpoints; creating a booking with prices and offers and the double-booking rule; the receipt and the sandbox payment; services and offers; accept, reject and status updates with refund records; the scheduled release and no-show jobs; the live queue, waiting times and the turn and wait notifications; customer reviews; discovery search, filters and shop details; admin shop approval, moderation with an audit log, the platform dashboard and commission plans.
+- **Frontend:** the receipt and admin pages, and wiring each of these pages to the real API.
+- **Deployment:** CI, the scheduled-jobs workflow and the deploy (see `git log --author=Shoumik` for every commit).
 
 ### Somrat Sheikh (Shomrat), collaborator
 
@@ -145,7 +177,7 @@ Both of us work in this one repository and commit straight to `main` from our ow
 - **Customer panel:** profile and language, my bookings with reschedule, cancel, confirm arrival and review dialogs, live queue, notifications.
 - **Owner panel:** shop setup and documents, dashboard, services and offers, staff and availability, bookings, live queue.
 - **Mock data:** fixtures for bookings, queue, notifications and staff schedules.
-- **Next:** owner reviews, reports and media pages, staff pages, static pages, then the database schema and CI.
+- **Backend and wiring:** the core schema and storage migrations, the token check and shop setup API with documents, profiles and the saved language, photos and the virtual tour, staff with their own logins and availability, the booking lists for customer, owner and staff, notifications by app and email, nearby shops and the public shop media, asking and confirming arrival, the owner dashboard, booking and earnings reports with a CSV download, and owner reviews with replies, each with tests and its page wired to the real API (`git log --author=Somrat`).
 
 ### Check the numbers yourself
 
@@ -170,11 +202,9 @@ git log --oneline --author="Shoumik"
 
 ## Roadmap
 
-1. Finish the auth flow: reset password, session, log out and route guards.
-2. Finish the remaining UI: receipt page and admin pages.
-3. Backend and database for shops, services, staff and the booking engine.
-4. Payments and refunds, arrival confirmation, live queue, reviews.
-5. Reports, admin tools, testing and deployment.
+Done: the UI, the backend and database for every feature in the table above, and the wiring of every page.
+
+Left for the final days: deploy the API (Render) and the jobs secrets, a full browser check with real data, demo data, the report and demo notes that say which parts are simulated, and bug fixes. After that, if time allows: real SSLCommerz payments, taking the commission from money, realtime queue updates.
 
 ## Acknowledgements
 
