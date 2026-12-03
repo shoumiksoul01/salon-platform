@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .db import close_pool
 from .errors import add_error_handlers
-from .routers import admin_shops, me, offers, services, shop, shop_media, shops_public, staff, bookings, booking_actions, booking_changes, checkout, notifications, booking_confirmations, dashboard, jobs, reports, owner_reviews, shops_nearby, shops_discovery, customer_reviews, public_media, owner_queue, admin_moderation, customer_queue
+from .routers import admin_shops, me, offers, services, shop, shop_media, shops_public, staff, bookings, booking_actions, booking_changes, checkout, notifications, booking_confirmations, dashboard, jobs, reports, owner_reviews, shops_nearby, shops_discovery, customer_reviews, public_media, owner_queue, admin_moderation, customer_queue, admin_dashboard
 
 API_PREFIX = "/api/v1"
 
@@ -54,6 +54,7 @@ app.include_router(owner_reviews.router, prefix=API_PREFIX)
 app.include_router(shops_nearby.router, prefix=API_PREFIX)
 app.include_router(customer_queue.router, prefix=API_PREFIX)
 app.include_router(admin_moderation.router, prefix=API_PREFIX)
+app.include_router(admin_dashboard.router, prefix=API_PREFIX)
 app.include_router(customer_reviews.router, prefix=API_PREFIX)
 app.include_router(shops_discovery.router, prefix=API_PREFIX)  # before shops_public: /shops/{id}/details
 app.include_router(public_media.router, prefix=API_PREFIX)
