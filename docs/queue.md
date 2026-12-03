@@ -66,3 +66,18 @@ Answer: `{ staff_id, staff_name, entries (QueueEntry plus service_names), update
 - Someone removed from the queue keeps the booking status (`arrived`) and cannot be checked in again.
 - Nothing clears people left `waiting` from an earlier day; the owner removes them.
 - FR-06.3 (the customer's view) and FR-06.4 (notify of turn) are not part of this file.
+
+## Customer (role `customer`, FR-06.3)
+
+| Call | What it does |
+|---|---|
+| `GET /me/queue` | The queue the caller is standing in as `MyQueue`, or `null` when they are in none |
+
+A customer is in a queue while they have an entry that is `waiting` or `in_service`. Only booked
+customers who were checked in have one (walk-ins have no account). `MyQueue` = `{ shop_id,
+shop_name, booking_id, status, position, people_ahead, in_service_count, estimated_wait_minutes,
+staff_name, service_names, rows, updated_at }`. `rows` is the whole line (people being served first,
+then the waiting ones in order) with `is_you`, `is_walk_in`, `status`, `position` and
+`estimated_wait_minutes`, and never a name, service or customer id of anybody else. The numbers
+are the ones the owner sees. Code: `backend/app/routers/customer_queue.py`, frontend `api/queue.ts`
+(`getMyQueue`), page `pages/customer/MyQueuePage.tsx` (asks every 10 seconds).
