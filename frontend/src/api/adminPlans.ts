@@ -1,5 +1,6 @@
 import { commissionPlans } from '../mocks/adminPlans'
 import type { CommissionPlan, PlanType } from '../mocks/adminPlans'
+import { ApiError, apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
 export type { CommissionPlan, PlanType } from '../mocks/adminPlans'
@@ -11,13 +12,14 @@ export interface PlanInput {
   monthly_fee_poisha: number | null
 }
 
-const USE_MOCK = true
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: /admin/plans (FR-10.3, docs/plans.md).
+const USE_MOCK = !apiConfigured
 
 // In memory only, so a page reload brings the fixtures back.
 let store: CommissionPlan[] = commissionPlans
 
 export async function getPlans(): Promise<CommissionPlan[]> {
-  if (!USE_MOCK) throw new Error('The plans API is not wired yet')
+  if (!USE_MOCK) return apiFetch<CommissionPlan[]>('/admin/plans')
 
   return mockDelay<CommissionPlan[]>(() => {
     const mode = getMockMode()
@@ -28,7 +30,18 @@ export async function getPlans(): Promise<CommissionPlan[]> {
 
 // id is given when editing. The plan type of an existing plan never changes.
 export async function savePlan(input: PlanInput, id?: string): Promise<CommissionPlan[]> {
-  if (!USE_MOCK) throw new Error('The plans API is not wired yet')
+  if (!USE_MOCK) {
+    try {
+      return await apiFetch<CommissionPlan[]>(id ? `/admin/plans/${id}` : '/admin/plans', {
+        method: id ? 'PUT' : 'POST',
+        body: input,
+      })
+    } catch (error) {
+      // The page shows "name taken" under the field, so it needs the code and not the sentence.
+      if (error instanceof ApiError && error.code === 'name_taken') throw new Error('name_taken', { cause: error })
+      throw error
+    }
+  }
 
   return mockDelay<CommissionPlan[]>(() => {
     const existing = id ? store.find((item) => item.id === id) : undefined
@@ -68,7 +81,9 @@ export async function savePlan(input: PlanInput, id?: string): Promise<Commissio
 }
 
 export async function setPlanActive(id: string, isActive: boolean): Promise<CommissionPlan[]> {
-  if (!USE_MOCK) throw new Error('The plans API is not wired yet')
+  if (!USE_MOCK) {
+    return apiFetch<CommissionPlan[]>(`/admin/plans/${id}/active`, { method: 'PUT', body: { is_active: isActive } })
+  }
 
   return mockDelay<CommissionPlan[]>(() => {
     if (!store.some((item) => item.id === id)) throw new Error('not_found')
