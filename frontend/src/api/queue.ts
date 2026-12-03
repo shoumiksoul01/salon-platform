@@ -1,11 +1,12 @@
 import { DEMO_CUSTOMER_ID, queueEntries, staffMembers } from '../mocks/bookings'
 import type { QueueEntry, QueueStatus } from '../mocks/bookings'
 import { services, shops } from '../mocks/shops'
+import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. Set to false in the wire-up commit for FR-06.3.
-// Pages call the functions below and never import the fixtures.
-const USE_MOCK = true
+// true = use the fixtures in src/mocks/ (no VITE_API_URL). Pages call the functions below
+// and never import the fixtures.
+const USE_MOCK = !apiConfigured
 
 export type { QueueStatus }
 
@@ -132,5 +133,5 @@ export async function getMyQueue(): Promise<MyQueue | null> {
       }
     })
   }
-  throw new Error('The real queue API is not wired yet')
+  return apiFetch<MyQueue | null>('/me/queue')
 }
