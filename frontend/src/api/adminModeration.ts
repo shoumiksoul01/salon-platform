@@ -1,5 +1,6 @@
 import { DEMO_ADMIN, moderation } from '../mocks/adminModeration'
 import type { AuditAction, AuditEntity, AuditLog, Moderation } from '../mocks/adminModeration'
+import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
 export type {
@@ -14,7 +15,7 @@ export type {
 export type ReportDecision = 'keep' | 'hide'
 export type ComplaintDecision = 'start' | 'resolve' | 'reject'
 
-const USE_MOCK = true
+const USE_MOCK = !apiConfigured
 
 // In memory only, so a page reload brings the fixtures back.
 let store: Moderation = moderation
@@ -39,7 +40,7 @@ function logEntry(
 }
 
 export async function getModeration(): Promise<Moderation> {
-  if (!USE_MOCK) throw new Error('The moderation API is not wired yet')
+  if (!USE_MOCK) return apiFetch<Moderation>('/admin/moderation')
 
   return mockDelay<Moderation>(() => {
     const mode = getMockMode()
@@ -52,7 +53,12 @@ export async function handleReport(
   reportId: string,
   decision: ReportDecision,
 ): Promise<Moderation> {
-  if (!USE_MOCK) throw new Error('The moderation API is not wired yet')
+  if (!USE_MOCK) {
+    return apiFetch<Moderation>(`/admin/moderation/reports/${reportId}/handle`, {
+      method: 'POST',
+      body: { decision },
+    })
+  }
 
   return mockDelay<Moderation>(() => {
     const report = store.reports.find((item) => item.id === reportId)
@@ -78,7 +84,12 @@ export async function handleComplaint(
   decision: ComplaintDecision,
   resolution = '',
 ): Promise<Moderation> {
-  if (!USE_MOCK) throw new Error('The moderation API is not wired yet')
+  if (!USE_MOCK) {
+    return apiFetch<Moderation>(`/admin/moderation/complaints/${complaintId}/handle`, {
+      method: 'POST',
+      body: { decision, resolution },
+    })
+  }
 
   return mockDelay<Moderation>(() => {
     const complaint = store.complaints.find((item) => item.id === complaintId)
