@@ -30,5 +30,15 @@
     "revenue": "Revenue",
     "emptyTitle": "No data yet",
     "emptyText": "Charts appear after the first bookings."
+  },
+  "top": {
+    "title": "Top shops",
+    "hint": "The shops with the most bookings. Revenue is money paid online and not refunded.",
+    "caption": "The five shops with the most bookings",
+    "shop": "Shop",
+    "bookings": "Bookings",
+    "revenue": "Revenue",
+    "emptyTitle": "No shops yet",
+    "emptyText": "The busiest shops appear after the first bookings."
   }
 }

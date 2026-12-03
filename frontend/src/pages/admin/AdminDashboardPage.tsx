@@ -4,7 +4,7 @@ import { Button, Card, EmptyState, Skeleton, StatTile, Table } from '../../compo
 import type { TableColumn } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
 import { getAdminDashboard } from '../../api/adminDashboard'
-import type { AdminDashboard, MonthlyStat } from '../../api/adminDashboard'
+import type { AdminDashboard, MonthlyStat, TopShop } from '../../api/adminDashboard'
 import styles from './AdminDashboardPage.module.css'
 
 // ADM-01: platform dashboard and analytics (FR-10.4).
@@ -52,6 +52,12 @@ function Content({ data }: { data: AdminDashboard }) {
     { key: 'revenue', header: t('charts.revenue'), render: (row) => format.money(row.revenue_poisha), align: 'end' },
   ]
 
+  const topColumns: TableColumn<TopShop>[] = [
+    { key: 'shop', header: t('top.shop'), render: (row) => row.shop_name },
+    { key: 'bookings', header: t('top.bookings'), render: (row) => format.number(row.bookings), align: 'end' },
+    { key: 'revenue', header: t('top.revenue'), render: (row) => format.money(row.revenue_poisha), align: 'end' },
+  ]
+
   const bookingsPoints = data.monthly.map((row) => ({ label: format.month(row.month), value: row.bookings }))
   const revenuePoints = data.monthly.map((row) => ({ label: format.month(row.month), value: row.revenue_poisha }))
 
@@ -90,6 +96,25 @@ function Content({ data }: { data: AdminDashboard }) {
             <p className={styles.pendingCount}>{t('pending.none')}</p>
           )}
         </Card>
+      </section>
+
+      <section aria-labelledby="top-title" className={styles.section}>
+        <h2 id="top-title" className={styles.sectionTitle}>
+          {t('top.title')}
+        </h2>
+        {data.top_shops.length === 0 ? (
+          <EmptyState title={t('top.emptyTitle')} description={t('top.emptyText')} />
+        ) : (
+          <Card>
+            <p className={styles.muted}>{t('top.hint')}</p>
+            <Table
+              columns={topColumns}
+              rows={data.top_shops}
+              getRowKey={(row) => row.shop_id}
+              caption={t('top.caption')}
+            />
+          </Card>
+        )}
       </section>
 
       <section aria-labelledby="charts-title" className={styles.section}>
