@@ -1,10 +1,10 @@
 import { shopImages, shopTours, type ShopImage } from '../mocks/shopMedia'
+import { apiConfigured, apiFetch } from './http'
 import { getMockMode, mockDelay } from './mock'
 
-// true = use the fixtures in src/mocks/. The owner of this feature sets it to
-// false in the wire-up commit. Pages call the functions below and never
-// import the fixtures.
-const USE_MOCK = true
+// Mock data until VITE_API_URL is set (see http.ts). Real mode: GET /shops/{id}/media (FR-02.3).
+// Pages call the functions below and never import the fixtures.
+const USE_MOCK = !apiConfigured
 
 export interface ShopMedia {
   images: ShopImage[]
@@ -12,11 +12,7 @@ export interface ShopMedia {
 }
 
 export async function getShopMedia(shopId: string): Promise<ShopMedia> {
-  if (!USE_MOCK) {
-    const response = await fetch(`/api/v1/shops/${shopId}/media`)
-    if (!response.ok) throw new Error(`Request failed: ${response.status}`)
-    return (await response.json()) as ShopMedia
-  }
+  if (!USE_MOCK) return apiFetch<ShopMedia>(`/shops/${shopId}/media`)
 
   return mockDelay<ShopMedia>(() => {
     const mode = getMockMode()
