@@ -86,7 +86,7 @@
     }
   },
   "toast": {
-    "askConfirmation": "Ask: are you coming?",
+    "asked": "The customer was asked to confirm.",
     "accept": "Booking accepted.",
     "reject": "Booking rejected.",
     "arrive": "Marked as arrived.",
