@@ -90,4 +90,12 @@ server looks at the people waiting. A waiting customer **with an account** who i
 email, and by SMS through the fake adapter (C-08). Its params are `{ shop_name, position, entry_id }`.
 The `entry_id` is how the server knows an entry has been told, so a person is told once however often
 the line moves, and a person who joins as number 1 or 2 is told when they join. Walk-ins have no
-account and are never told. `queue_wait_changed` is not sent. A refused step (409) tells nobody.
+account and are never told. A refused step (409) tells nobody.
+
+**The wait changed (`queue_wait_changed`).** The same calls also tell the people further back (number 3 and
+beyond; the first two get the turn message instead) when their wait moves. The params are
+`{ shop_name, minutes, entry_id }`, in the app and by email (no SMS). The minutes last told are kept in the
+params of the last `queue_wait_changed` of that entry, and a person not told yet counts as 0, so a customer
+is told when their wait first reaches `WAIT_CHANGE_MINUTES` (10, in `routers/owner_queue.py`) and again each
+time it moves by 10 minutes or more. No migration is needed. A walk-in joining at the end changes nobody's
+wait, so adding a walk-in sends nothing.

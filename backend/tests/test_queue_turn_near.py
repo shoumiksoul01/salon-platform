@@ -97,3 +97,69 @@ def test_a_refused_step_tells_nobody(client):
     refused = move(client, w, waiting, "finish")  # nobody is being served
     assert refused.status_code == 409
     assert turn_near(customer) == []
+
+
+# ---- the wait changed (queue_wait_changed) --------------------------------------------------------
+
+
+def wait_changed(customer):
+    return [n for n in notifications_of(customer) if n[0] == "queue_wait_changed"]
+
+
+def poke(client, w):
+    """Changes the queue without moving anybody else: a walk-in joins and leaves. A change of the queue
+    is what sends the news (a walk-in joining at the end changes nobody's wait, so it sends nothing)."""
+    entry = walk_in(client, w, "Karim").json()["entries"][-1]["id"]
+    assert move(client, w, entry, "remove").status_code == 200
+
+
+def long_line(w):
+    """Aisha is being served (30 minutes, no services stored, so the default length). Behind her wait
+    Bina (number 1), Chandra (2), Dilara (3) and Esha (4): waits of about 30, 60, 90 and 120 minutes."""
+    served, _ = queue_up(w, "Aisha", status="in_service", minutes_ago=50)
+    people = [queue_up(w, name, minutes_ago=ago) for name, ago in (("Bina", 40), ("Chandra", 30), ("Dilara", 20), ("Esha", 10))]
+    return served, people
+
+
+def test_people_far_back_are_told_their_wait_and_the_first_two_are_not(client):
+    w = world()
+    _, [(bina, bina_c), (chandra, chandra_c), (dilara, dilara_c), (esha, esha_c)] = long_line(w)
+    poke(client, w)
+    assert wait_changed(bina_c) == wait_changed(chandra_c) == []  # they get "your turn is close" instead
+    [(kind, params, booking_id)] = wait_changed(dilara_c)
+    assert params == {"shop_name": "Glow Salon", "minutes": 90, "entry_id": str(dilara)}
+    assert [n[1]["minutes"] for n in wait_changed(esha_c)] == [120]
+
+
+def test_nobody_is_told_again_while_their_wait_stays_the_same(client):
+    w = world()
+    _, [_, _, (_, dilara_c), (_, esha_c)] = long_line(w)
+    poke(client, w)
+    poke(client, w)  # nothing moved: nobody is told twice
+    assert [len(wait_changed(c)) for c in (dilara_c, esha_c)] == [1, 1]
+
+
+def test_a_person_is_told_again_when_the_wait_moves_by_ten_minutes(client):
+    w = world()
+    served, [(bina, _), _, (_, dilara_c), (_, esha_c)] = long_line(w)
+    poke(client, w)
+
+    # Aisha began 5 minutes ago: everybody's wait drops by 5, which is too small to tell.
+    run_sql("update queue_entries set started_at = now() - interval '5 minutes' where id = %s", (served,))
+    poke(client, w)
+    assert [len(wait_changed(c)) for c in (dilara_c, esha_c)] == [1, 1]
+
+    # Bina leaves: Dilara moves up to number 2 (told her turn is close), Esha is number 3 and waits 30 less.
+    assert move(client, w, bina, "remove").status_code == 200
+    assert [n[1]["minutes"] for n in wait_changed(esha_c)] == [120, 85]
+    assert len(wait_changed(dilara_c)) == 1  # number 2 now: the turn-near message covers her
+    assert [n[1]["position"] for n in turn_near(dilara_c)] == [2]
+
+
+def test_walk_ins_far_back_are_not_told_anything(client):
+    w = world()
+    queue_up(w, "Aisha", status="in_service", minutes_ago=50)
+    for name, ago in (("A", 40), ("B", 30), ("C", 20)):
+        queue_up(w, name, minutes_ago=ago, account=False)
+    poke(client, w)
+    assert run_sql("select count(*) from notifications") == [(0,)]

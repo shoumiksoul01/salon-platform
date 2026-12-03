@@ -1,5 +1,5 @@
 """FR-06.1 The live queue (shop side), FR-06.2 how long each person waits and FR-06.4 telling people
-their turn is close.
+their turn is close or their wait changed.
 
 Response shape = frontend/src/api/ownerQueue.ts (`OwnerQueue`) and api/staffQueue.ts (`StaffQueue`).
 
@@ -37,6 +37,7 @@ from ..db import get_conn
 from ..errors import ApiError
 from ..notifications import notify
 from ..queue_rules import DEFAULT_SERVICE_MINUTES, TURN_NEAR_POSITION, Serving, Waiting, estimate_waits
+WAIT_CHANGE_MINUTES = 10  # a waiting customer is told again when their wait moves by this much or more
 from .booking_actions import _collect_the_rest, _progress
 from .bookings import _SHOP_SELECT, OwnerBooking, _owner_bookings, _z
 from .shop import _load_shop_row
@@ -266,6 +267,46 @@ def _notify_turn_near(conn: Connection, shop_id: uuid.UUID) -> None:
         )
 
 
+def _notify_wait_changed(conn: Connection, shop_id: uuid.UUID) -> None:
+    """FR-06.4 Tells a waiting customer with an account that the wait changed. It is for the people
+    further back (the first `TURN_NEAR_POSITION` are told their turn is close instead). The minutes
+    last told are kept in the params of the last `queue_wait_changed` notification of that queue entry,
+    and nobody told yet counts as 0, so a person is told when their wait first reaches
+    `WAIT_CHANGE_MINUTES`, and again each time it moves by that much. No migration is needed."""
+    now = datetime.now(UTC)
+    rows = _live_rows(conn, shop_id)
+    waits, _ = _estimates(conn, shop_id, rows, now)
+    waiting = [row for row in rows if row["status"] == "waiting"]
+    shop_name = None
+    for position, row in enumerate(waiting, start=1):
+        if position <= TURN_NEAR_POSITION or row["customer_id"] is None:
+            continue
+        minutes = waits[row["id"]]
+        last = conn.execute(
+            "select params->>'minutes' as minutes from notifications where user_id = %s "
+            "and type = 'queue_wait_changed' and params->>'entry_id' = %s order by created_at desc limit 1",
+            (row["customer_id"], str(row["id"])),
+        ).fetchone()
+        told = int(last["minutes"]) if last else 0
+        if abs(minutes - told) < WAIT_CHANGE_MINUTES:
+            continue
+        if shop_name is None:
+            shop_name = conn.execute("select name from shops where id = %s", (shop_id,)).fetchone()["name"]
+        notify(
+            conn,
+            row["customer_id"],
+            "queue_wait_changed",
+            {"shop_name": shop_name, "minutes": minutes, "entry_id": str(row["id"])},
+            booking_id=row["booking_id"],
+        )
+
+
+def _notify_queue(conn: Connection, shop_id: uuid.UUID) -> None:
+    """Everything FR-06.4 sends after the queue changed. Call it as the last step of the request."""
+    _notify_turn_near(conn, shop_id)
+    _notify_wait_changed(conn, shop_id)
+
+
 # ---- joining ----------------------------------------------------------------------------
 
 
@@ -345,7 +386,7 @@ def check_in(body: CheckIn, user: CurrentUser = OwnerOnly, conn: Connection = De
         customer_id=owner["customer_id"],
     )
     queue = _owner_queue(conn, shop_id, now)
-    _notify_turn_near(conn, shop_id)
+    _notify_queue(conn, shop_id)
     return queue
 
 
@@ -406,7 +447,7 @@ def move_entry(
     now = datetime.now(UTC)
     _apply(conn, shop_id, entry_id, action, now)
     queue = _owner_queue(conn, shop_id, now)
-    _notify_turn_near(conn, shop_id)
+    _notify_queue(conn, shop_id)
     return queue
 
 
@@ -454,5 +495,5 @@ def staff_move_entry(
     now = datetime.now(UTC)
     _apply(conn, staff["shop_id"], entry_id, action, now, staff_id=staff["id"])
     queue = _staff_queue(conn, staff, now)
-    _notify_turn_near(conn, staff["shop_id"])
+    _notify_queue(conn, staff["shop_id"])
     return queue
