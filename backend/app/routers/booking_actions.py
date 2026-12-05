@@ -24,6 +24,7 @@ from psycopg import Connection
 from pydantic import BaseModel, field_validator
 
 from ..auth import CurrentUser, require_role
+from ..booking_notices import notify_accepted, notify_rejected, notify_shop_cancelled
 from ..booking_rules import owner_actions
 from ..db import get_conn
 from ..errors import ApiError
@@ -144,6 +145,7 @@ def accept_booking(
     ).fetchone()
     if changed is None:
         raise ApiError(409, "invalid_status", "This booking cannot be changed this way now")
+    notify_accepted(conn, booking_id)
     return _answer(conn, booking_id, now)
 
 
@@ -165,6 +167,7 @@ def reject_booking(
     if changed is None:
         raise ApiError(409, "invalid_status", "This booking cannot be changed this way now")
     refund_everything(conn, booking_id, body.reason, user.id, now)
+    notify_rejected(conn, booking_id)
     return _answer(conn, booking_id, now)
 
 
@@ -187,6 +190,7 @@ def cancel_booking(
     if changed is None:
         raise ApiError(409, "invalid_status", "This booking cannot be changed this way now")
     refund_everything(conn, booking_id, body.reason, user.id, now)
+    notify_shop_cancelled(conn, booking_id)
     return _answer(conn, booking_id, now)
 
 

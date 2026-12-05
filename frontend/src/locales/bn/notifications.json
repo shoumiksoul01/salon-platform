@@ -19,6 +19,8 @@
     "booking_confirmed": "{{shop_name}} আপনার {{service_name}} বুকিং নিশ্চিত করেছে।",
     "refund_issued": "{{shop_name}} থেকে আপনার ৳{{amount}} ফেরত পাঠানো হয়েছে।",
     "slot_released": "{{shop_name}}-এ আপনার সময়টি ছেড়ে দেওয়া হয়েছে।",
+    "booking_rejected": "{{shop_name}} আপনার {{service_name}} বুকিং গ্রহণ করতে পারেনি।",
+    "booking_cancelled": "{{shop_name}}-এ আপনার {{service_name}} বুকিং বাতিল হয়েছে।",
     "other": "আপনার বুকিং নিয়ে নতুন খবর আছে।"
   }
 }

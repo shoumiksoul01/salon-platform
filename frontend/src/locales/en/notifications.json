@@ -19,6 +19,8 @@
     "booking_confirmed": "{{shop_name}} confirmed your booking for {{service_name}}.",
     "refund_issued": "Your refund of ৳{{amount}} from {{shop_name}} was sent.",
     "slot_released": "Your time at {{shop_name}} was released.",
+    "booking_rejected": "{{shop_name}} could not accept your booking for {{service_name}}.",
+    "booking_cancelled": "Your booking for {{service_name}} at {{shop_name}} was cancelled.",
     "other": "There is an update about your booking."
   }
 }

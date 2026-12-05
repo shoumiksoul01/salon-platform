@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from ..auth import CurrentUser, require_role
 from ..availability import active_offers, capable_staff, staff_can_start
 from ..booking_create import amount_due_now, best_offer, initial_state, payment_method_for, price
+from ..booking_notices import notify_new_booking, notify_paid
 from ..db import get_conn
 from ..errors import ApiError
 
@@ -171,6 +172,8 @@ def create_booking(
             [(booking["id"], s["id"], s["price_poisha"], s["duration_minutes"]) for s in services],
         )
 
+    if hold_expires_at is None:  # a payment hold is announced when it is paid
+        notify_new_booking(conn, booking["id"])
     receipt = _receipt(conn, booking["id"], user.id)
     assert receipt is not None
     return receipt
@@ -282,6 +285,7 @@ def pay_booking(
         "values (%s, %s, 'paid', %s, %s, %s)",
         (booking_id, row["payment_method"], amount, f"SIM-{secrets.token_hex(6).upper()}", now),
     )
+    notify_paid(conn, booking_id, amount)
     receipt = _receipt(conn, booking_id, user.id)
     assert receipt is not None
     return receipt

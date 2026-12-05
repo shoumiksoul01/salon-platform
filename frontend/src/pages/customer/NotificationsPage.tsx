@@ -20,6 +20,8 @@ const KNOWN_TYPES = [
   'booking_confirmed',
   'refund_issued',
   'slot_released',
+  'booking_rejected',
+  'booking_cancelled',
 ]
 
 const dhakaDay = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(date)
