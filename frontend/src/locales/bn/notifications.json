@@ -1,5 +1,7 @@
 {
   "nav": "বিজ্ঞপ্তি",
+  "bell": "বিজ্ঞপ্তি",
+  "bellUnread": "বিজ্ঞপ্তি, অপঠিত {{number}}",
   "title": "বিজ্ঞপ্তি",
   "loading": "আপনার বিজ্ঞপ্তি লোড হচ্ছে",
   "unread": "অপঠিত: {{count}}",
@@ -10,6 +12,10 @@
   "earlier": "আগের",
   "emptyTitle": "এখনও কোনো বিজ্ঞপ্তি নেই",
   "emptyText": "আপনার বুকিং ও লাইভ লাইনের খবর এখানে দেখা যাবে।",
+  "roleEmptyText": {
+    "owner": "নতুন, সরানো ও বাতিল বুকিং এবং নতুন রিভিউয়ের খবর এখানে দেখা যাবে।",
+    "staff": "আপনাকে দেওয়া বুকিংয়ের খবর এখানে দেখা যাবে।"
+  },
   "text": {
     "queue_turn_near": "{{shop_name}}-এ আপনার পালা কাছে এসেছে। আপনি লাইনে {{position}} নম্বরে আছেন।",
     "queue_wait_changed": "{{shop_name}}-এ অপেক্ষার সময় বদলেছে। এখন প্রায় {{minutes}} মিনিট।",
@@ -22,5 +28,18 @@
     "booking_rejected": "{{shop_name}} আপনার {{service_name}} বুকিং গ্রহণ করতে পারেনি।",
     "booking_cancelled": "{{shop_name}}-এ আপনার {{service_name}} বুকিং বাতিল হয়েছে।",
     "other": "আপনার বুকিং নিয়ে নতুন খবর আছে।"
+  },
+  "roleText": {
+    "owner": {
+      "booking_assigned": "{{shop_name}}-এ {{service_name}}-এর জন্য আপনার একটি নতুন বুকিং এসেছে।",
+      "booking_cancelled": "{{shop_name}}-এ {{service_name}}-এর একটি বুকিং বাতিল হয়েছে।",
+      "booking_rescheduled": "একজন গ্রাহক {{shop_name}}-এ {{service_name}}-এর একটি বুকিং নতুন সময়ে সরিয়েছেন।",
+      "review_received": "{{shop_name}}-এর জন্য একজন গ্রাহক নতুন রিভিউ দিয়েছেন। রিভিউ পাতা থেকে উত্তর দিতে পারেন।",
+      "other": "আপনার দোকান নিয়ে নতুন খবর আছে।"
+    },
+    "staff": {
+      "booking_assigned": "{{shop_name}}-এ {{service_name}}-এর একটি নতুন বুকিং আপনাকে দেওয়া হয়েছে।",
+      "other": "আপনার বুকিং নিয়ে নতুন খবর আছে।"
+    }
   }
 }

@@ -1,5 +1,7 @@
 {
   "nav": "Notifications",
+  "bell": "Notifications",
+  "bellUnread": "Notifications, {{number}} unread",
   "title": "Notifications",
   "loading": "Loading your notifications",
   "unread": "Unread: {{count}}",
@@ -10,6 +12,10 @@
   "earlier": "Earlier",
   "emptyTitle": "No notifications yet",
   "emptyText": "News about your bookings and the live queue will show up here.",
+  "roleEmptyText": {
+    "owner": "News about new, moved and cancelled bookings and new reviews will show up here.",
+    "staff": "News about the bookings given to you will show up here."
+  },
   "text": {
     "queue_turn_near": "Your turn at {{shop_name}} is close. You are number {{position}} in the line.",
     "queue_wait_changed": "The wait at {{shop_name}} changed. It is now about {{minutes}} min.",
@@ -22,5 +28,18 @@
     "booking_rejected": "{{shop_name}} could not accept your booking for {{service_name}}.",
     "booking_cancelled": "Your booking for {{service_name}} at {{shop_name}} was cancelled.",
     "other": "There is an update about your booking."
+  },
+  "roleText": {
+    "owner": {
+      "booking_assigned": "You have a new booking for {{service_name}} at {{shop_name}}.",
+      "booking_cancelled": "A booking for {{service_name}} at {{shop_name}} was cancelled.",
+      "booking_rescheduled": "A customer moved a booking for {{service_name}} at {{shop_name}} to a new time.",
+      "review_received": "A customer left a new review for {{shop_name}}. You can reply to it on the Reviews page.",
+      "other": "There is an update about your shop."
+    },
+    "staff": {
+      "booking_assigned": "A new booking for {{service_name}} at {{shop_name}} was given to you.",
+      "other": "There is an update about your bookings."
+    }
   }
 }

@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import LogoutButton from '../components/LogoutButton'
+import NotificationBell from '../components/NotificationBell'
 import styles from './OwnerLayout.module.css'
 
 interface NavItem {
@@ -26,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/owner/staff', labelKey: 'ownerStaff:nav' },
   { to: '/owner/reviews', labelKey: 'ownerReviews:nav' },
   { to: '/owner/reports', labelKey: 'ownerReports:nav' },
+  { to: '/owner/notifications', labelKey: 'notifications:nav' },
   { to: '/owner/profile', labelKey: 'layout.profile' },
 ]
 
@@ -63,6 +65,9 @@ export default function OwnerLayout() {
             {t('common:appName')}
             <span className={styles.panelLabel}>{t('layout.panelTitle')}</span>
           </Link>
+          <div className={styles.topbarRight}>
+            <NotificationBell role="owner" to="/owner/notifications" />
+          </div>
         </div>
       </header>
 

@@ -929,13 +929,12 @@ export const notifications: Notification[] = [
   notification(8, DEMO_CUSTOMER_ID, 'slot_released', { shop_name: 'Rupa Beauty Lounge' }, 106, true, 15 * 24 * 60),
 
   // Demo owner (Rupa Beauty Lounge): bell menu in the owner layout
-  notification(11, DEMO_OWNER_ID, 'booking_cancelled', { customer_name: 'Jannatul Ferdous', service_name: 'Facial' }, 115, false, 40),
-  notification(12, DEMO_OWNER_ID, 'booking_requested', { customer_name: 'Samira Khan', service_name: 'Facial, Manicure' }, 117, false, 95),
-  notification(13, DEMO_OWNER_ID, 'review_received', { customer_name: 'Sadia R.', rating: 5 }, null, true, 2 * 24 * 60),
-  notification(14, DEMO_OWNER_ID, 'slot_released', { customer_name: 'Lubna Yasmin' }, 118, true, 26 * 60),
+  notification(11, DEMO_OWNER_ID, 'booking_cancelled', { shop_name: 'Rupa Beauty Lounge', service_name: 'Facial' }, 115, false, 40),
+  notification(12, DEMO_OWNER_ID, 'booking_assigned', { shop_name: 'Rupa Beauty Lounge', service_name: 'Facial, Manicure' }, 117, false, 95),
+  notification(13, DEMO_OWNER_ID, 'review_received', { shop_name: 'Rupa Beauty Lounge' }, null, true, 2 * 24 * 60),
+  notification(14, DEMO_OWNER_ID, 'booking_rescheduled', { shop_name: 'Rupa Beauty Lounge', service_name: 'Haircut and styling' }, 118, true, 26 * 60),
 
   // Demo staff member (Shirin Akter): bell menu in the staff layout
-  notification(21, DEMO_STAFF_USER_ID, 'booking_assigned', { customer_name: 'Rumana Islam', service_name: 'Haircut and styling, Manicure' }, 114, false, 30),
-  notification(22, DEMO_STAFF_USER_ID, 'booking_assigned', { customer_name: 'Priya Sen', service_name: 'Haircut and styling' }, 116, true, 6 * 60),
-  notification(23, DEMO_STAFF_USER_ID, 'queue_wait_changed', { shop_name: 'Rupa Beauty Lounge', minutes: 10 }, null, true, 24 * 60),
+  notification(21, DEMO_STAFF_USER_ID, 'booking_assigned', { shop_name: 'Rupa Beauty Lounge', service_name: 'Haircut and styling, Manicure' }, 114, false, 30),
+  notification(22, DEMO_STAFF_USER_ID, 'booking_assigned', { shop_name: 'Rupa Beauty Lounge', service_name: 'Haircut and styling' }, 116, true, 6 * 60),
 ]

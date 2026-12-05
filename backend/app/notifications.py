@@ -86,12 +86,42 @@ TEXT = {
         "review_received": "{shop_name}-এর জন্য একজন গ্রাহক নতুন রিভিউ দিয়েছেন।",
     },
 }
+# Owners and staff receive some types too, and those texts are worded for them (the plain texts
+# above say "your booking"). {role: {language: {type: text}}}. A type with no text here for
+# the role falls back to TEXT. The page has the same texts in
+# frontend/src/locales/*/notifications.json (`roleText`); test_notification_roles.py checks that.
+ROLE_TEXT = {
+    "owner": {
+        "en": {
+            "booking_assigned": "You have a new booking for {service_name} at {shop_name}.",
+            "booking_cancelled": "A booking for {service_name} at {shop_name} was cancelled.",
+            "booking_rescheduled": "A customer moved a booking for {service_name} at {shop_name} to a new time.",
+            "review_received": "A customer left a new review for {shop_name}. You can reply to it on the Reviews page.",
+        },
+        "bn": {
+            "booking_assigned": "{shop_name}-এ {service_name}-এর জন্য আপনার একটি নতুন বুকিং এসেছে।",
+            "booking_cancelled": "{shop_name}-এ {service_name}-এর একটি বুকিং বাতিল হয়েছে।",
+            "booking_rescheduled": "একজন গ্রাহক {shop_name}-এ {service_name}-এর একটি বুকিং নতুন সময়ে সরিয়েছেন।",
+            "review_received": "{shop_name}-এর জন্য একজন গ্রাহক নতুন রিভিউ দিয়েছেন। রিভিউ পাতা থেকে উত্তর দিতে পারেন।",
+        },
+    },
+    "staff": {
+        "en": {
+            "booking_assigned": "A new booking for {service_name} at {shop_name} was given to you.",
+        },
+        "bn": {
+            "booking_assigned": "{shop_name}-এ {service_name}-এর একটি নতুন বুকিং আপনাকে দেওয়া হয়েছে।",
+        },
+    },
+}
 SUBJECT = {"en": "Salon Platform", "bn": "সেলুন প্ল্যাটফর্ম"}
 
 
-def render(language: str, type: str, params: dict) -> str:
-    """The notification text in a language. Missing params become empty strings."""
-    template = TEXT.get(language, TEXT["en"])[type]
+def render(language: str, type: str, params: dict, role: str | None = None) -> str:
+    """The notification text in a language, for the role that gets it (owner and staff have their
+    own wording for some types). Missing params become empty strings."""
+    language = language if language in TEXT else "en"
+    template = ROLE_TEXT.get(role, {}).get(language, {}).get(type) or TEXT[language][type]
     return template.format_map(defaultdict(str, params))
 
 
@@ -195,7 +225,7 @@ def _deliver_outside(conn: Connection, user_id: uuid.UUID, type: str, params: di
         with conn.transaction():
             person = conn.execute(
                 """
-                select p.phone, p.preferred_language, u.email
+                select p.phone, p.preferred_language, p.role, u.email
                 from profiles p
                 left join auth.users u on u.id = p.id
                 where p.id = %s
@@ -205,7 +235,7 @@ def _deliver_outside(conn: Connection, user_id: uuid.UUID, type: str, params: di
         if person is None:
             return
         language = person["preferred_language"] or "en"
-        text = render(language, type, params)
+        text = render(language, type, params, person["role"])
         if person["email"]:
             try:
                 get_email_adapter().send(person["email"], SUBJECT[language], text)

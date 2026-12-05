@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import LogoutButton from '../components/LogoutButton'
+import NotificationBell from '../components/NotificationBell'
 import styles from './StaffLayout.module.css'
 
 interface NavItem {
@@ -61,6 +62,7 @@ export default function StaffLayout() {
                 ))}
               </ul>
             </nav>
+            <NotificationBell role="staff" to="/staff/notifications" />
             <LanguageSwitcher />
             <LogoutButton />
           </div>

@@ -42,6 +42,12 @@
   padding: var(--space-2) var(--container-padding);
 }
 
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .brand {
   display: inline-flex;
   flex-wrap: wrap;

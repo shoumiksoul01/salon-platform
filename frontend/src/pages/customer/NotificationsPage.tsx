@@ -1,28 +1,43 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, EmptyState, Skeleton } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
 import { listMyNotifications, markAllNotificationsRead, markNotificationRead } from '../../api/notifications'
-import type { MyNotification } from '../../api/notifications'
+import type { MyNotification, NotificationRole } from '../../api/notifications'
 import styles from './NotificationsPage.module.css'
 
-// CUS-03: Notifications. The fixtures store a type and parameters only,
+// CUS-03 and C-08: Notifications. The fixtures store a type and parameters only,
 // so the text is built here with i18n (area "notifications").
+// One page serves the three account areas: /me/notifications (customer),
+// /owner/notifications and /staff/notifications. The role comes from the address. Owners and
+// staff get their own wording (`roleText`), because the customer texts say "your booking".
 
 const QUEUE_TYPES = ['queue_turn_near', 'queue_wait_changed']
-const KNOWN_TYPES = [
-  'queue_turn_near',
-  'queue_wait_changed',
-  'confirm_request',
-  'booking_requested',
-  'payment_received',
-  'booking_confirmed',
-  'refund_issued',
-  'slot_released',
-  'booking_rejected',
-  'booking_cancelled',
-]
+
+// The loaders are declared outside the component, so useAsync gets a stable function.
+const loaders: Record<NotificationRole, () => Promise<MyNotification[]>> = {
+  customer: () => listMyNotifications('customer'),
+  owner: () => listMyNotifications('owner'),
+  staff: () => listMyNotifications('staff'),
+}
+
+function roleOf(pathname: string): NotificationRole {
+  if (pathname.startsWith('/owner')) return 'owner'
+  if (pathname.startsWith('/staff')) return 'staff'
+  return 'customer'
+}
+
+// Where a click on a notification goes (null = stay on the page).
+function targetFor(role: NotificationRole, item: MyNotification): string | null {
+  if (role === 'owner') {
+    if (item.type === 'review_received') return '/owner/reviews'
+    return item.booking_id ? '/owner/bookings' : null
+  }
+  if (role === 'staff') return item.booking_id ? '/staff' : null
+  if (QUEUE_TYPES.includes(item.type)) return '/me/queue'
+  return item.booking_id ? '/me/bookings' : null
+}
 
 const dhakaDay = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(date)
 
@@ -48,7 +63,7 @@ function Loading({ label }: { label: string }) {
   )
 }
 
-function Lists({ loaded }: { loaded: MyNotification[] }) {
+function Lists({ loaded, role }: { loaded: MyNotification[]; role: NotificationRole }) {
   const { t, i18n } = useTranslation('notifications')
   const navigate = useNavigate()
   const locale = i18n.language.startsWith('bn') ? 'bn-BD' : 'en-GB'
@@ -71,8 +86,12 @@ function Lists({ loaded }: { loaded: MyNotification[] }) {
     if (typeof item.params.amount_poisha === 'number') values.amount = money.format(item.params.amount_poisha / 100)
     if (typeof item.params.position === 'number') values.position = number.format(item.params.position)
     if (typeof item.params.minutes === 'number') values.minutes = number.format(item.params.minutes)
-    const key = KNOWN_TYPES.includes(item.type) ? item.type : 'other'
-    return t(`text.${key}`, values)
+    // i18next takes the first key that exists. A type with no text of its own shows "other".
+    const keys =
+      role === 'customer'
+        ? [`text.${item.type}`, 'text.other']
+        : [`roleText.${role}.${item.type}`, `roleText.${role}.other`]
+    return t(keys, values)
   }
 
   function open(item: MyNotification) {
@@ -80,17 +99,17 @@ function Lists({ loaded }: { loaded: MyNotification[] }) {
       setItems((previous) => previous.map((row) => (row.id === item.id ? { ...row, is_read: true } : row)))
       markNotificationRead(item.id).catch(() => undefined)
     }
-    if (QUEUE_TYPES.includes(item.type)) navigate('/me/queue')
-    else if (item.booking_id) navigate('/me/bookings')
+    const target = targetFor(role, item)
+    if (target) navigate(target)
   }
 
   function markAll() {
     setItems((previous) => previous.map((row) => ({ ...row, is_read: true })))
-    markAllNotificationsRead().catch(() => undefined)
+    markAllNotificationsRead(role).catch(() => undefined)
   }
 
   if (items.length === 0) {
-    return <EmptyState title={t('emptyTitle')} description={t('emptyText')} />
+    return <EmptyState title={t('emptyTitle')} description={t(role === 'customer' ? 'emptyText' : `roleEmptyText.${role}`)} />
   }
 
   return (
@@ -134,7 +153,8 @@ function Lists({ loaded }: { loaded: MyNotification[] }) {
 
 export default function NotificationsPage() {
   const { t } = useTranslation(['notifications', 'common'])
-  const { state, retry } = useAsync(listMyNotifications)
+  const role = roleOf(useLocation().pathname)
+  const { state, retry } = useAsync(loaders[role])
 
   return (
     <div className={styles.page}>
@@ -155,7 +175,7 @@ export default function NotificationsPage() {
         </>
       )}
 
-      {state.status === 'ready' && <Lists loaded={state.data} />}
+      {state.status === 'ready' && <Lists loaded={state.data} role={role} />}
     </div>
   )
 }
