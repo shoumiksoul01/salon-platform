@@ -38,6 +38,9 @@
   --color-rose: #f0a6b8; /* about 9:1 on its soft background */
   --color-rose-soft: #2c1620;
 
+  /* A faint pattern of scissors for the picture area of shops that have no photo */
+  --pattern-scissors: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80' fill='none' stroke='%23d9a441' stroke-opacity='0.14' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(4 26) rotate(-28 24 24) scale(0.46)'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='M16.5 13 L33 24 L60 22'/%3E%3Ccircle cx='12' cy='39' r='6'/%3E%3Cpath d='M16.5 35 L33 24 L60 26'/%3E%3C/g%3E%3Cg transform='translate(46 2) rotate(24 24 24) scale(0.34)'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='M16.5 13 L33 24 L60 22'/%3E%3Ccircle cx='12' cy='39' r='6'/%3E%3Cpath d='M16.5 35 L33 24 L60 26'/%3E%3C/g%3E%3C/svg%3E");
+
   /* Typography */
   --font-sans: "Inter", "Noto Sans Bengali", "Nirmala UI", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;

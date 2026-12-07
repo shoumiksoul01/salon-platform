@@ -267,7 +267,9 @@
   align-items: center;
   justify-content: center;
   height: 5.5rem;
-  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-border));
+  background:
+    var(--pattern-scissors) 0 0 / 80px 80px,
+    linear-gradient(135deg, var(--color-primary-soft), var(--color-border));
   color: var(--color-primary);
   font-family: var(--font-display);
   font-size: var(--text-3xl);
