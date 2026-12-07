@@ -13,7 +13,9 @@
     "gender": {
       "gents": "Gents",
       "ladies": "Ladies",
-      "unisex": "Unisex (everyone)"
+      "unisex": "Unisex (everyone)",
+      "men": "Men",
+      "women": "Women"
     },
     "hoursTitle": "Opening hours",
     "hoursHint": "Set the hours for each day. Customers can only book inside these hours.",
@@ -100,7 +102,10 @@
         "title": "Your shop is suspended",
         "body": "Your shop is hidden from customers. Contact support."
       }
-    }
+    },
+    "lookingUp": "Finding the address for this pin...",
+    "addressFilled": "Address filled from the map. You can edit it.",
+    "addressLookupFailed": "Could not find the address. Please type it."
   },
   "layout": {
     "skipToContent": "Skip to main content",

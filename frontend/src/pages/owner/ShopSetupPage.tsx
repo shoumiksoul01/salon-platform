@@ -3,6 +3,7 @@ import type { ChangeEvent, SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, Checkbox, FormField, Input, Modal, Select, useToast } from '../../components/ui'
 import type { BadgeVariant } from '../../components/ui'
+import { reverseGeocode } from '../../api/geocode'
 import MapPicker from '../../components/MapPicker'
 import type { MapPoint } from '../../components/MapPicker'
 import {
@@ -119,6 +120,27 @@ export default function ShopSetupPage() {
     )
   }
 
+  async function fillAddressFrom(next: MapPoint) {
+    try {
+      const guess = await reverseGeocode(next.lat, next.lng, i18n.language === 'bn' ? 'bn' : 'en')
+      if (!guess) {
+        toast.show({ message: t('shop.addressLookupFailed'), variant: 'warning' })
+        return
+      }
+      setAddress(guess.address)
+      if (guess.area) setArea(guess.area)
+      setErrors((previous) => ({ ...previous, address: undefined }))
+      toast.show({ message: t('shop.addressFilled'), variant: 'success' })
+    } catch {
+      toast.show({ message: t('shop.addressLookupFailed'), variant: 'warning' })
+    }
+  }
+
+  function choosePoint(next: MapPoint) {
+    setPoint(next)
+    void fillAddressFrom(next)
+  }
+
   function locateMe() {
     if (!navigator.geolocation) {
       toast.show({ message: t('shop.locationUnavailable'), variant: 'warning' })
@@ -126,7 +148,7 @@ export default function ShopSetupPage() {
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setPoint({ lat: position.coords.latitude, lng: position.coords.longitude })
+        choosePoint({ lat: position.coords.latitude, lng: position.coords.longitude })
         setFocusKey((key) => key + 1)
       },
       () => toast.show({ message: t('shop.locationDenied'), variant: 'warning' }),
@@ -427,7 +449,7 @@ export default function ShopSetupPage() {
                 <p className={styles.hint}>{t('shop.locationHint')}</p>
                 <MapPicker
                   value={point}
-                  onChange={setPoint}
+                  onChange={choosePoint}
                   label={t('shop.mapLabel')}
                   disabled={locked}
                   focusKey={focusKey}
