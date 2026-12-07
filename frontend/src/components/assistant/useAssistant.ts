@@ -3,12 +3,12 @@ import type { AssistantGender, PartOfDay } from '../../api/assistant'
 
 // The whole state of the chat lives here, so it can be read in one go.
 // It is kept in sessionStorage so a page change or a login does not lose it.
-// Part 5 added the answers of the guided search. Part 6 adds the booking step.
+// Part 5 added the answers of the guided search. Part 6 adds the booking step and the "booked" screen.
 
 export type AssistantView = 'home' | 'find' | 'faq'
 
 // The questions of the guided search, in the order they are asked.
-export const FIND_STEPS = ['service', 'gender', 'place', 'budget', 'date', 'part', 'results'] as const
+export const FIND_STEPS = ['service', 'gender', 'place', 'budget', 'date', 'part', 'results', 'book', 'done'] as const
 export type FindStep = (typeof FIND_STEPS)[number]
 
 export type PlaceChoice = 'location' | 'area' | 'anywhere'
@@ -26,10 +26,29 @@ export interface FindAnswers {
   partOfDay?: PartOfDay
 }
 
+// The time the customer tapped on a result card. The price is asked from the server again
+// on the booking step, so nothing about money is kept here.
+export interface BookingChoice {
+  shopId: string
+  serviceIds: string[]
+  startsAt: string // UTC, ends with Z
+  staffId: string | null // set only when the card offered one person
+}
+
+// What the "booked" screen shows. No personal data: the receipt page has the rest.
+export interface BookedInfo {
+  bookingId: string
+  shopName: string
+  startsAt: string
+  pending: boolean // true when the shop still has to accept the booking
+}
+
 export interface AssistantState {
   view: AssistantView
   step: FindStep
   answers: FindAnswers
+  booking?: BookingChoice // only on the 'book' step
+  booked?: BookedInfo // only on the 'done' step
 }
 
 export const STORAGE_KEY = 'assistant:v1'
@@ -77,6 +96,30 @@ function cleanNumber(value: unknown, min: number, max: number): number | undefin
     : undefined
 }
 
+function cleanBooking(value: unknown): BookingChoice | undefined {
+  if (!isRecord(value)) return undefined
+  const shopId = cleanText(value.shopId, 64)
+  const startsAt = cleanText(value.startsAt, 40)
+  const staffId = value.staffId === null ? null : cleanText(value.staffId, 64)
+  const serviceIds = Array.isArray(value.serviceIds)
+    ? value.serviceIds
+        .map((id) => cleanText(id, 64))
+        .filter((id): id is string => id !== undefined)
+    : []
+  if (!shopId || !startsAt || Number.isNaN(Date.parse(startsAt))) return undefined
+  if (staffId === undefined || serviceIds.length < 1 || serviceIds.length > 20) return undefined
+  return { shopId, serviceIds, startsAt, staffId }
+}
+
+function cleanBooked(value: unknown): BookedInfo | undefined {
+  if (!isRecord(value)) return undefined
+  const bookingId = cleanText(value.bookingId, 64)
+  const shopName = cleanText(value.shopName, 200)
+  const startsAt = cleanText(value.startsAt, 40)
+  if (!bookingId || !shopName || !startsAt || typeof value.pending !== 'boolean') return undefined
+  return { bookingId, shopName, startsAt, pending: value.pending }
+}
+
 // Anything in sessionStorage may be old or edited, so every field is checked.
 function load(): AssistantState {
   try {
@@ -110,15 +153,23 @@ function load(): AssistantState {
     }
 
     let step: FindStep = FIND_STEPS.includes(saved.step as FindStep) ? (saved.step as FindStep) : 'service'
+    // The "booked" screen has no answers behind it, so it is restored on its own.
+    const booked = cleanBooked(saved.booked)
+    if (step === 'done' && booked) {
+      return { view: saved.view as AssistantView, step, answers: { services: [] }, booked }
+    }
+    if (step === 'done') step = 'results'
+    const booking = cleanBooking(saved.booking)
+    if (step === 'book' && !booking) step = 'results'
     // Never start on a step whose earlier answers are missing.
     if (services.length === 0) step = 'service'
     else if (step !== 'service' && answers.gender === undefined) step = 'gender'
     else if (FIND_STEPS.indexOf(step) > FIND_STEPS.indexOf('place') && answers.place === undefined) step = 'place'
     else if (FIND_STEPS.indexOf(step) > FIND_STEPS.indexOf('budget') && answers.maxTotalPoisha === undefined) step = 'budget'
     else if (FIND_STEPS.indexOf(step) > FIND_STEPS.indexOf('date') && answers.date === undefined) step = 'date'
-    else if (step === 'results' && answers.partOfDay === undefined) step = 'part'
+    else if (FIND_STEPS.indexOf(step) >= FIND_STEPS.indexOf('results') && answers.partOfDay === undefined) step = 'part'
 
-    return { view: saved.view as AssistantView, step, answers }
+    return { view: saved.view as AssistantView, step, answers, booking: step === 'book' ? booking : undefined }
   } catch {
     // storage blocked or not valid JSON: start fresh
   }
@@ -143,19 +194,29 @@ export function useAssistant() {
   // Saves some answers and moves to `next`. Answers that no longer fit are cleared by the caller.
   const answer = useCallback(
     (patch: Partial<FindAnswers>, next: FindStep) =>
-      setState((s) => ({ ...s, step: next, answers: { ...s.answers, ...patch } })),
+      setState((s) => ({ ...s, step: next, booking: undefined, answers: { ...s.answers, ...patch } })),
     [],
   )
   // Goes back to an earlier question (the answers stay, so the buttons show them).
-  const jump = useCallback((step: FindStep) => setState((s) => ({ ...s, step })), [])
+  const jump = useCallback((step: FindStep) => setState((s) => ({ ...s, step, booking: undefined })), [])
+  // The customer tapped a free time on a result card: show the summary.
+  const pickTime = useCallback(
+    (booking: BookingChoice) => setState((s) => ({ ...s, step: 'book', booking })),
+    [],
+  )
+  // A booking was made: the saved conversation is cleared, only the "booked" screen is kept.
+  const finish = useCallback(
+    (booked: BookedInfo) => setState({ view: 'find', step: 'done', answers: { services: [] }, booked }),
+    [],
+  )
   const back = useCallback(
     () =>
       setState((s) => {
         const index = FIND_STEPS.indexOf(s.step)
-        return index === 0 ? { ...s, view: 'home' } : { ...s, step: FIND_STEPS[index - 1] }
+        return index === 0 ? { ...s, view: 'home' } : { ...s, step: FIND_STEPS[index - 1], booking: undefined }
       }),
     [],
   )
 
-  return { state, go, restart, answer, jump, back }
+  return { state, go, restart, answer, jump, back, pickTime, finish }
 }

@@ -6,6 +6,7 @@ import type { AssistantGender, PartOfDay, SuggestionParams, Suggestions } from '
 import { searchShops } from '../../api/shops'
 import { useBookingFormat } from '../../hooks/useBookingFormat'
 import { Button, Input } from '../ui'
+import BookStep, { DoneStep } from './BookStep'
 import MessageBubble from './MessageBubble'
 import SuggestionCard from './SuggestionCard'
 import { FIND_STEPS, MAX_DAYS_AHEAD, MAX_SERVICES, dhakaDay, roundCoordinate } from './useAssistant'
@@ -22,7 +23,10 @@ interface FindFlowProps {
   answer: Assistant['answer']
   jump: Assistant['jump']
   back: Assistant['back']
-  onNavigate: () => void // closes the chat (used by the "View shop" link)
+  pickTime: Assistant['pickTime']
+  finish: Assistant['finish']
+  restart: Assistant['restart']
+  onNavigate: () => void // closes the chat (used by the links)
 }
 
 // The chips for the common services. `word` is what is sent to the server (its synonym table
@@ -84,10 +88,10 @@ function toParams(answers: FindAnswers): SuggestionParams {
 
 const NO_PLACE = { area: undefined, lat: undefined, lng: undefined }
 
-export default function FindFlow({ state, answer, jump, back, onNavigate }: FindFlowProps) {
+export default function FindFlow({ state, answer, jump, back, pickTime, finish, restart, onNavigate }: FindFlowProps) {
   const { t } = useTranslation('assistant')
   const format = useBookingFormat()
-  const { step, answers } = state
+  const { step, answers, booking, booked } = state
   const questionRef = useRef<HTMLDivElement>(null)
 
   // Each new question gets the focus (the buttons of the last one are gone) and scrolls into view.
@@ -128,6 +132,11 @@ export default function FindFlow({ state, answer, jump, back, onNavigate }: Find
       default:
         return ''
     }
+  }
+
+  // After a booking only the "booked" screen is shown, nothing of the old conversation.
+  if (step === 'done' && booked) {
+    return <DoneStep booked={booked} onRestart={restart} onNavigate={onNavigate} />
   }
 
   const earlier = FIND_STEPS.slice(0, FIND_STEPS.indexOf(step)).filter((s) => s !== 'results')
@@ -208,7 +217,18 @@ export default function FindFlow({ state, answer, jump, back, onNavigate }: Find
       )
       break
     case 'results':
-      controls = <ResultsStep answers={answers} answer={answer} jump={jump} onNavigate={onNavigate} />
+      controls = <ResultsStep answers={answers} answer={answer} jump={jump} pickTime={pickTime} onNavigate={onNavigate} />
+      break
+    case 'book':
+      controls = booking ? (
+        <BookStep
+          key={`${booking.shopId}|${booking.startsAt}`}
+          booking={booking}
+          jump={jump}
+          finish={finish}
+          onNavigate={onNavigate}
+        />
+      ) : null
       break
   }
 
@@ -456,6 +476,7 @@ interface ResultsStepProps {
   answers: FindAnswers
   answer: Assistant['answer']
   jump: Assistant['jump']
+  pickTime: Assistant['pickTime']
   onNavigate: () => void
 }
 
@@ -464,7 +485,7 @@ interface Outcome {
   data: Suggestions | null // null = the call failed
 }
 
-function ResultsStep({ answers, answer, jump, onNavigate }: ResultsStepProps) {
+function ResultsStep({ answers, answer, jump, pickTime, onNavigate }: ResultsStepProps) {
   const { t } = useTranslation('assistant')
   const [attempt, setAttempt] = useState(0)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
@@ -530,6 +551,15 @@ function ResultsStep({ answers, answer, jump, onNavigate }: ResultsStepProps) {
             day={day}
             showDistance={answers.place === 'location'}
             onNavigate={onNavigate}
+            onPickTime={(startsAt, staffIds) =>
+              pickTime({
+                shopId: item.shop.id,
+                serviceIds: item.services.map((service) => service.id),
+                startsAt,
+                // One person offered: book that person. Several: anyone who is free.
+                staffId: staffIds.length === 1 ? staffIds[0] : null,
+              })
+            }
           />
         ))}
         <div className={styles.chips}>

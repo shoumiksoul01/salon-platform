@@ -17,7 +17,7 @@ export default function ChatWidget() {
 
 function Widget() {
   const { t } = useTranslation('assistant')
-  const { state, go, restart, answer, jump, back } = useAssistant()
+  const { state, go, restart, answer, jump, back, pickTime, finish } = useAssistant()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -74,7 +74,16 @@ function Widget() {
                 </div>
               </>
             ) : state.view === 'find' ? (
-              <FindFlow state={state} answer={answer} jump={jump} back={back} onNavigate={close} />
+              <FindFlow
+                state={state}
+                answer={answer}
+                jump={jump}
+                back={back}
+                pickTime={pickTime}
+                finish={finish}
+                restart={restart}
+                onNavigate={close}
+              />
             ) : (
               <MessageBubble>{t('soon')}</MessageBubble>
             )}

@@ -15,7 +15,8 @@
       "budget": "What is your budget for the whole visit?",
       "date": "Which day?",
       "part": "What time of day?",
-      "results": "Thanks! Let me look for the best matches."
+      "results": "Thanks! Let me look for the best matches.",
+      "book": "Please check your booking. I will only book after you confirm."
     },
     "back": "Back",
     "next": "Next",
@@ -70,7 +71,8 @@
       "offer": "Offer applied",
       "total": "Total",
       "freeTimes": "Free times on {{day}}",
-      "viewShop": "View shop"
+      "viewShop": "View shop",
+      "shopPageOnly": "This shop does not take pay-at-shop bookings. Open its page to book."
     },
     "reasons": {
       "no_service_match": "No shop offers all of these services. Try a different service.",
@@ -83,6 +85,36 @@
       "changeBudget": "Change budget",
       "changeService": "Change service",
       "anotherArea": "Choose another area"
+    },
+    "book": {
+      "loading": "Checking the price...",
+      "error": "Sorry, I could not load the booking details.",
+      "gone": "I could not find this shop any more.",
+      "summary": "Your booking",
+      "anyone": "Anyone who is free",
+      "offer": "Offer: {{title}}",
+      "payAtShopBadge": "Pay at shop",
+      "payAtShop": "You pay at the shop. No money is taken now.",
+      "approval": "This shop checks every booking, so yours will wait until the shop accepts it.",
+      "confirm": "Confirm booking",
+      "another": "Choose another time",
+      "checkingLogin": "Checking your login...",
+      "loginNeeded": "Please log in to book. I will keep your answers.",
+      "login": "Log in to book",
+      "customersOnly": "Only customer accounts can book here.",
+      "shopPageOnly": "This shop does not take pay-at-shop bookings, so please book on its own page.",
+      "openShop": "Open the shop page",
+      "slotTaken": "Sorry, that time was just taken. Let me show you the other times.",
+      "showOther": "Show other times",
+      "failed": "Sorry, the booking did not go through. Please try again."
+    },
+    "done": {
+      "title": "Booked!",
+      "titlePending": "Request sent!",
+      "confirmed": "{{shop}}, {{when}}. You pay at the shop.",
+      "pending": "{{shop}}, {{when}}. It will wait until the shop accepts it.",
+      "receipt": "View receipt",
+      "again": "Start over"
     }
   }
 }

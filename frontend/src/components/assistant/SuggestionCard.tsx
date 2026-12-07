@@ -20,6 +20,8 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
   const { t, i18n } = useTranslation('assistant')
   const format = useBookingFormat()
   const { shop } = item
+  // Shops that do not take "pay at shop" are booked on their own page, not in the chat.
+  const bookHere = onPickTime !== undefined && shop.allowed_payment_modes.includes('pay_at_shop')
   const number = new Intl.NumberFormat(i18n.language.startsWith('bn') ? 'bn-BD' : 'en-GB', {
     maximumFractionDigits: 1,
     minimumFractionDigits: 1,
@@ -70,8 +72,8 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
         <ul className={styles.slots}>
           {item.slots.map((slot) => (
             <li key={slot.starts_at}>
-              {onPickTime ? (
-                <button type="button" className={styles.slotButton} onClick={() => onPickTime(slot.starts_at, slot.staff_ids)}>
+              {bookHere ? (
+                <button type="button" className={styles.slotButton} onClick={() => onPickTime?.(slot.starts_at, slot.staff_ids)}>
                   {format.time(slot.starts_at)}
                 </button>
               ) : (
@@ -80,6 +82,7 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
             </li>
           ))}
         </ul>
+        {onPickTime && !bookHere && <p className={styles.note}>{t('flow.card.shopPageOnly')}</p>}
 
         <Link className={styles.viewShop} to={`/shops/${shop.id}`} onClick={onNavigate}>
           {t('flow.card.viewShop')}
