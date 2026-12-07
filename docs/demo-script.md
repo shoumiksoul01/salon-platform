@@ -7,7 +7,8 @@ About 10 minutes. Live site: https://salon-platform.sheikhshoumik64.workers.dev
 1. Open `https://salon-platform-api-nlzj.onrender.com/health` once. The free server sleeps, and the first call takes about 50 seconds. Wait for `{"status":"ok"}`.
 2. Open three browser windows (one normal, two private) so you can stay logged in as three roles: customer, owner, admin. Staff is optional.
 3. Check that the demo shop is approved, has services, hours, a staff member, an offer and photos, and that no test junk is visible on the home page.
-4. Have the list in [simulated-parts.md](simulated-parts.md) ready for questions.
+4. Demo data: from the `backend` folder with the venv active, run `python -m scripts.seed_demo` (adds shop details, services, staff, an offer, finished and upcoming bookings, reviews with replies, one review report and one complaint for the "Owner Demo" shop; safe to run twice). `python -m scripts.seed_demo --remove` removes the demo bookings again. It does not make photos or accounts.
+5. Have the list in [simulated-parts.md](simulated-parts.md) ready for questions.
 
 ## Script
 
