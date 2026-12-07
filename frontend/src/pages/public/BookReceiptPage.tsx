@@ -123,6 +123,25 @@ export default function BookReceiptPage() {
           className={isPending ? `${styles.ticketTop} ${styles.ticketTopPending}` : styles.ticketTop}
           role="status"
         >
+          <svg
+            className={isPending ? `${styles.seal} ${styles.sealPending}` : styles.seal}
+            viewBox="0 0 52 52"
+            width="56"
+            height="56"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle className={styles.sealRing} cx="26" cy="26" r="23" />
+            {isPending ? (
+              <path className={styles.sealMark} d="M26 14 V26 L34 31" />
+            ) : (
+              <path className={styles.sealMark} d="M15 27 L23 35 L38 18" />
+            )}
+          </svg>
           <h1 className={styles.title}>{isPending ? t('titlePending') : t('titleConfirmed')}</h1>
           <p className={styles.bannerText}>{isPending ? t('leadPending') : t('leadConfirmed')}</p>
         </div>

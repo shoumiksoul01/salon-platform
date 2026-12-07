@@ -57,6 +57,46 @@
   color: var(--color-text);
 }
 
+/* A ring that draws itself, then a tick (or a clock while the shop has not answered yet). */
+.seal {
+  color: var(--color-success);
+  filter: drop-shadow(0 0 10px rgb(74 222 128 / 0.35));
+}
+.sealPending {
+  color: var(--color-warning);
+  filter: drop-shadow(0 0 10px rgb(251 191 36 / 0.3));
+}
+.sealRing {
+  stroke-dasharray: 145;
+  animation: sealDraw 0.7s var(--ease-out) backwards;
+}
+.sealMark {
+  stroke-dasharray: 40;
+  animation: sealMarkDraw 0.45s var(--ease-out) 0.55s backwards;
+}
+@keyframes sealDraw {
+  from {
+    stroke-dashoffset: 145;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sealMarkDraw {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sealRing,
+  .sealMark {
+    animation: none;
+  }
+}
+
 .ticketBody {
   padding: var(--space-5) var(--space-4) var(--space-4);
 }
