@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import ChatWidget from '../components/assistant/ChatWidget'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import LogoutButton from '../components/LogoutButton'
 import styles from './CustomerLayout.module.css'
@@ -124,6 +125,8 @@ export default function CustomerLayout() {
           {moreOpen ? t('layout.closeMore') : t('layout.more')}
         </button>
       </nav>
+
+      <ChatWidget />
     </div>
   )
 }

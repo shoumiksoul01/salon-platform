@@ -1,0 +1,125 @@
+/* The layout may define --bottom-bar-height (customer pages on phones). Public pages do not. */
+.root {
+  --assistant-lift: var(--bottom-bar-height, 0px);
+  --fab-size: 3.5rem;
+  --edge: var(--space-4);
+}
+
+.fab {
+  position: fixed;
+  inset-inline-end: var(--edge);
+  bottom: calc(var(--assistant-lift) + env(safe-area-inset-bottom, 0px) + var(--edge));
+  z-index: var(--z-dropdown);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fab-size);
+  height: var(--fab-size);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-glow);
+  cursor: pointer;
+}
+
+.fab:hover {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-glow-hover);
+}
+
+.fab:focus-visible,
+.panel:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.panel {
+  position: fixed;
+  inset-inline-end: var(--edge);
+  bottom: calc(var(--assistant-lift) + env(safe-area-inset-bottom, 0px) + var(--edge) + var(--fab-size) + var(--space-2));
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, calc(100vw - 2 * var(--edge)));
+  /* Never taller than the screen, so the page behind keeps some room on desktop. */
+  max-height: min(34rem, calc(100vh - var(--assistant-lift) - 9rem));
+  max-height: min(34rem, calc(100dvh - var(--assistant-lift) - 9rem));
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: panel-in 160ms ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.bot,
+.user {
+  max-width: 90%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.bot {
+  align-self: flex-start;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+}
+
+.user {
+  align-self: flex-end;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border-strong);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* From 1280px the customer bottom bar is gone, so nothing needs to be cleared. */
+@media (min-width: 1280px) {
+  .root {
+    --assistant-lift: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

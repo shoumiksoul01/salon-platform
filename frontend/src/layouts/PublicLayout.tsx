@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import ChatWidget from '../components/assistant/ChatWidget'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { Button } from '../components/ui'
 import { logoutAccount } from '../api/auth'
@@ -164,6 +165,8 @@ export default function PublicLayout() {
           <p className={styles.copyright}>{t('layout.rights', { year: CURRENT_YEAR })}</p>
         </div>
       </footer>
+
+      <ChatWidget />
     </div>
   )
 }
