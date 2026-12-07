@@ -5,7 +5,7 @@
 **Find a salon, book a slot, skip the wait.**
 A bilingual (English / বাংলা) booking platform for salons and parlours in Bangladesh.
 
-[Live demo](https://salon-platform.sheikhshoumik64.workers.dev/) · [API conventions](docs/api-conventions.md) · [Workflow](docs/workflow.md)
+[Live demo](https://salon-platform.sheikhshoumik64.workers.dev/) · [Simulated parts](docs/simulated-parts.md) · [Demo script](docs/demo-script.md) · [API conventions](docs/api-conventions.md) · [Workflow](docs/workflow.md)
 
 ![React](https://img.shields.io/badge/React-Vite%20%2B%20TypeScript-61dafb?style=flat-square)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=flat-square)
@@ -53,7 +53,7 @@ All pages are built and every page now talks to the real API when `VITE_API_URL`
 | Shop setup and documents, services, offers, photos and virtual tour, staff and availability | **Real** |
 | Discovery: nearby shops, search and filters, featured offers, shop details | **Real** |
 | Booking: options, free slots, price review, create, receipt, owner accept or reject, status updates, customer cancel and reschedule | **Real** (see [docs/bookings.md](docs/bookings.md)) |
-| Arrival confirmation, release of unconfirmed slots, no-shows | **Real**; the two jobs run every 10 minutes (GitHub Actions calls the API once it is deployed) |
+| Arrival confirmation, release of unconfirmed slots, no-shows | **Real**; the two jobs run every 10 minutes (GitHub Actions calls the deployed API) |
 | Live queue for owner, staff and customer, waiting times, "your turn is close" and "the wait changed" | **Real** (see [docs/queue.md](docs/queue.md)) |
 | Reviews, owner replies, review reports and complaints, admin moderation with an audit log, shop approval | **Real** |
 | Notifications | **Real** in the app and by email; SMS goes through a fake adapter that only writes to the log |
@@ -79,14 +79,14 @@ All pages are built and every page now talks to the real API when `VITE_API_URL`
 | Backend | FastAPI (Python) |
 | Database and auth | Supabase Postgres and Supabase Auth |
 | Email | Brevo SMTP (6-digit codes) |
-| Payments | SSLCommerz sandbox (bKash, Nagad, cards) |
-| Hosting | Cloudflare Pages (frontend), Render (backend) |
+| Payments | Sandbox only: no gateway is called and no money moves (see [docs/simulated-parts.md](docs/simulated-parts.md)) |
+| Hosting | Cloudflare (frontend), Render free tier (backend, sleeps when idle; the first request can take about 50 seconds) |
 
 Design notes: a dark and gold theme, mobile first (designed at 360 px), loading, empty and error states on every page, and a bilingual interface from the first page.
 
 ## Getting started
 
-You need Node 24.14.1 and, for the backend, Python 3.14.
+You need Node 24.14.1 and, for the backend, Python 3.14 locally (the Render deploy uses 3.12.8).
 
 ```bash
 git clone https://github.com/shoumiksoul01/salon-platform.git
@@ -148,14 +148,14 @@ salon-platform/
 ├── frontend/   React app: pages, layouts, components, api modules, mocks, locales
 ├── backend/    FastAPI service
 ├── ml/         optional smart features (kept empty until the core works)
-└── docs/       API conventions, workflow, schema, bookings, slots, queue, plans, test checklist
+└── docs/       API conventions, workflow, schema, bookings, slots, queue, plans, test checklist, simulated parts, demo script
 ```
 
 Every page talks to a feature module in `frontend/src/api/`. Each module switches between mock and real data in one place, so wiring a page to the backend only swaps that module.
 
 ## Team contributions
 
-Both of us work in this one repository and commit straight to `main` from our own GitHub accounts, in small steps, one commit per change. The numbers change daily, so they are not written here: run `git shortlog -sn --no-merges`. We review each other's commits after they are pushed. The rules are in [docs/workflow.md](docs/workflow.md), and a day-by-day log up to 23 November is in [JOURNAL.md](JOURNAL.md).
+Both of us work in this one repository and commit straight to `main` from our own GitHub accounts, in small steps, one commit per change. The numbers change daily, so they are not written here: run `git shortlog -sn --no-merges`. We review each other's commits after they are pushed. The rules are in [docs/workflow.md](docs/workflow.md), and a day-by-day log up to 7 December is in [JOURNAL.md](JOURNAL.md).
 
 ### Sk. Shoumik Haque ([@shoumiksoul01](https://github.com/shoumiksoul01)), repository owner
 
@@ -202,9 +202,9 @@ git log --oneline --author="Shoumik"
 
 ## Roadmap
 
-Done: the UI, the backend and database for every feature in the table above, and the wiring of every page.
+Done: the UI, the backend and database for every feature in the table above, the wiring of every page, the deploy (Cloudflare, Render, Supabase, GitHub Actions jobs) and a full check with real data on 7 December.
 
-Left for the final days: deploy the API (Render) and the jobs secrets, a full browser check with real data, demo data, the report and demo notes that say which parts are simulated, and bug fixes. After that, if time allows: real SSLCommerz payments, taking the commission from money, realtime queue updates.
+Left for the final days: demo data, the report text, and cleaning up test accounts before the demo. After that, if time allows: real SSLCommerz payments, taking the commission from money, realtime queue updates.
 
 ## Acknowledgements
 
