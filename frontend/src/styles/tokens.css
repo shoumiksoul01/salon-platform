@@ -87,6 +87,12 @@
   --tap-min: 44px; /* minimum touch target, width and height */
   --container-max: 72rem;
   --container-padding: var(--space-4);
+  /* Glass bars (navbars): see-through dark, blurred, with a thin light edge */
+  --glass-bg: rgb(10 10 10 / 0.5);
+  --glass-bg-solid: rgb(10 10 10 / 0.92);
+  --glass-blur: blur(18px) saturate(160%);
+  --glass-edge: rgb(255 255 255 / 0.09);
+
   --z-sticky: 10;
   --z-dropdown: 20;
   --z-modal: 30;

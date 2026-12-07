@@ -47,7 +47,7 @@ export default function PublicLayout() {
     styles.header,
     overHero ? styles.headerOverHero : '',
     overHero && menuOpen ? styles.headerOpen : '',
-    !overHero && scrolled ? styles.headerScrolled : '',
+    scrolled && !(overHero && menuOpen) ? styles.headerScrolled : '',
   ]
     .filter(Boolean)
     .join(' ')

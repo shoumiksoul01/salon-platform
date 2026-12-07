@@ -25,33 +25,49 @@
   outline-offset: 2px;
 }
 
-/* Header: dark bar, name on the left, actions on the right */
+/* Header: a glass bar that stays at the top while the page moves under it.
+   Name on the left, actions on the right. */
 .header {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--glass-bg-solid);
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .header {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+  }
 }
 
-/* On the Home page the header sits transparent on top of the hero video.
+/* On the Home page the header sits clear on top of the hero video, then turns to glass
+   once the page has moved. It stays fixed, so it is always on screen.
    When the phone menu is open it gets a solid background again. */
 .headerOverHero {
-  position: absolute;
+  position: fixed;
   inset-inline: 0;
   top: 0;
   background: transparent;
+  backdrop-filter: none;
   border-bottom-color: transparent;
+  box-shadow: none;
 }
 .headerOpen {
   background: var(--color-bg);
 }
 
-/* After scrolling: a slimmer bar that lets the page show through a little. */
+/* After scrolling: a slimmer bar with a soft shadow, glass on every page. */
 .headerScrolled {
-  background: rgb(10 10 10 / 0.82);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  border-bottom-color: var(--glass-edge);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .headerScrolled {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+  }
 }
 .headerScrolled .bar {
   padding-block: 0;
