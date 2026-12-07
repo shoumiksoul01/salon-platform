@@ -1,52 +1,174 @@
 <div align="center">
 
-# Salon & Parlour Booking Platform
+<img src="docs/assets/banner.svg" alt="Salon and Parlour Booking Platform" width="100%">
 
-**Find a salon, book a slot, skip the wait.**
-A bilingual (English / বাংলা) booking platform for salons and parlours in Bangladesh.
+<br>
 
-[Live demo](https://salon-platform.sheikhshoumik64.workers.dev/) · [Simulated parts](docs/simulated-parts.md) · [Demo script](docs/demo-script.md) · [API conventions](docs/api-conventions.md) · [Workflow](docs/workflow.md)
+**A bilingual (English / বাংলা) booking platform for salons and parlours in Bangladesh.**
+Customers book in a minute. Owners run the shop from a phone. Nobody waits on the phone line.
 
-![React](https://img.shields.io/badge/React-Vite%20%2B%20TypeScript-61dafb?style=flat-square)
-![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=flat-square)
-![Supabase](https://img.shields.io/badge/Supabase-Auth%20%2B%20Postgres-3ecf8e?style=flat-square)
-![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-c9a84c?style=flat-square)
-![Cost](https://img.shields.io/badge/hosting-zero%20cost-brightgreen?style=flat-square)
+<br>
+
+[![Live demo](https://img.shields.io/badge/%E2%9C%A8%20Live%20demo-open%20the%20site-d9a441?style=for-the-badge&labelColor=0a0a0a)](https://salon-platform.sheikhshoumik64.workers.dev/)
+[![Demo script](https://img.shields.io/badge/Demo%20script-10%20minutes-f0a6b8?style=for-the-badge&labelColor=0a0a0a)](docs/demo-script.md)
+[![Simulated parts](https://img.shields.io/badge/Simulated%20parts-be%20honest-8a8a8a?style=for-the-badge&labelColor=0a0a0a)](docs/simulated-parts.md)
+
+[![CI](https://github.com/shoumiksoul01/salon-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/shoumiksoul01/salon-platform/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-19%20%2B%20Vite%20%2B%20TypeScript-61dafb?style=flat-square&logo=react&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth%20%2B%20Postgres-3ecf8e?style=flat-square&logo=supabase&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-frontend-f38020?style=flat-square&logo=cloudflare&logoColor=white)
+![UI](https://img.shields.io/badge/UI-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-c9a84c?style=flat-square)
+![Hosting](https://img.shields.io/badge/hosting-zero%20cost-brightgreen?style=flat-square)
+
+<sub>🚀 [Live demo](https://salon-platform.sheikhshoumik64.workers.dev/) · 🧭 [Why](#-why-this-exists) · ✨ [Features](#-features) · 🔄 [How it works](#-how-it-works) · 🎨 [Design](#-design-highlights) · 📊 [Status](#-project-status) · 🚀 [Get started](#-getting-started) · 👥 [Team](#team-contributions)</sub>
 
 </div>
 
+<br>
+
+## 📌 At a glance
+
+<div align="center">
+
+| 👥 **4 roles** | 🌐 **2 languages** | 🧪 **530+ backend tests** | 💸 **0 cost to run** |
+|:---:|:---:|:---:|:---:|
+| Customer, owner, staff, admin | English and বাংলা, saved per user | Run on a real PostgreSQL in CI | Free tiers only |
+
+</div>
+
+> [!IMPORTANT]
+> **Online payments are a labelled sandbox.** Deposit and full payment (bKash, Nagad, card) confirm the booking and write a payment record, but **no gateway is called and no money moves**. Pay at shop is real. The full list of simulated parts is in [docs/simulated-parts.md](docs/simulated-parts.md).
+
 ---
 
-## Why this exists
+## 🧭 Why this exists
 
-Many salons and parlours in Bangladesh still take bookings by phone calls, Facebook messages and walk-ins. That leads to double bookings, missed appointments, long waits and no clear view of prices or quality. This platform puts the whole flow in one place:
-
-- **Customers** find nearby shops, see real availability, pay and follow a live queue.
-- **Shop owners** run services, staff, bookings and walk-ins from a phone.
-- **Staff** see their own bookings and update status with a few taps.
-- **Administrators** approve shops, moderate reviews and oversee the platform.
+Many salons and parlours in Bangladesh still take bookings by phone calls, Facebook messages and walk-ins. That leads to double bookings, missed appointments, long waits and no clear view of prices or quality. This platform puts the whole flow in one place.
 
 It is our final-year project (B.Sc. Software Engineering, Daffodil International University), and everything is built on free tiers.
 
-## Features
+### Four roles, one platform
 
-| Area | What you can do |
+| | Role | What they do |
+|:---:|---|---|
+| 💇 | **Customer** | Finds nearby shops, sees real free times, books, pays, follows a live queue, leaves reviews |
+| 🏪 | **Shop owner** | Runs services, offers, staff, bookings and walk-ins from a phone, reads reports |
+| ✂️ | **Staff** | Sees their own bookings and updates the visit with a few taps |
+| 🛡️ | **Administrator** | Approves shops, moderates reviews and complaints with an audit log, manages plans |
+
+---
+
+## ✨ Features
+
+| | Area | What you can do |
+|:---:|---|---|
+| 🔎 | **Discovery** | Nearby shops in a list or on a map, search and filter by price, rating, distance, gender category, offers and open-now, shop gallery and virtual tour |
+| 📅 | **Booking** | Choose one or more services and a staff member, pick a free slot, apply an offer, confirm. **Double booking is blocked by the database itself** |
+| 🗂️ | **Booking management** | Upcoming and past bookings, reschedule, cancel, owner accept or reject, status updates (arrived, in service, completed, no-show) |
+| ✅ | **Arrival confirmation** | The customer confirms before the visit; unconfirmed slots are released; repeated no-shows get a warning |
+| 🚶 | **Live queue** | Online and walk-in customers in one queue, with the number ahead and an estimated wait |
+| 💳 | **Payments** | Pay at shop is real. Deposit and full payment through bKash, Nagad or card are a **labelled sandbox**. Receipts, and refund records when a booking is rejected or cancelled |
+| ⭐ | **Reviews** | Star ratings after a completed visit, with replies from the shop |
+| 🧰 | **Owner tools** | Shop profile and documents, services, offers, staff schedules, dashboard and downloadable reports |
+| 🛠️ | **Admin tools** | Shop approval and suspension, review and dispute moderation with an audit log, commission plans, platform analytics |
+| 💬 | **Smart booking assistant** | A chat window on the public and customer pages. It asks a few fixed questions (service, for whom, where, budget, day and time), shows the 3 best shops with free times, and books a pay-at-shop slot after a confirmation step. It also answers 15 common questions in English and Bengali. **Rule-based, no AI model** (see [docs/assistant.md](docs/assistant.md)) |
+| 🌐 | **Language** | Full English and Bengali interface, saved per user, with Bengali digits in the Bengali view |
+
+---
+
+## 🔄 How it works
+
+### A booking, start to finish
+
+```mermaid
+flowchart LR
+  A([🔎 Find a shop]) --> B[Pick services<br/>and staff]
+  B --> C[Choose a<br/>free slot]
+  C --> D[Review price<br/>and offer]
+  D --> E{Payment}
+  E -->|Pay at shop| F([✅ Confirmed])
+  E -->|Deposit or full<br/>sandbox, held 15 min| F
+  F --> G[Arrival check]
+  G --> H[Visit]
+  H --> I([⭐ Review])
+```
+
+### The life of a booking
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending
+  pending --> confirmed: accepted or paid
+  pending --> cancelled: rejected or hold expired
+  confirmed --> arrived: customer arrives
+  confirmed --> no_show: start time passed
+  confirmed --> cancelled
+  arrived --> in_service: start
+  in_service --> completed: complete
+  completed --> [*]
+  cancelled --> [*]
+  no_show --> [*]
+```
+
+### Architecture
+
+```mermaid
+flowchart LR
+  U([👤 Customer, owner,<br/>staff, admin]) --> FE[⚛️ React app<br/>Cloudflare]
+  FE -->|sign in| AUTH[(🔐 Supabase Auth)]
+  FE -->|REST + token| API[⚡ FastAPI<br/>Render]
+  API --> DB[(🗄️ Supabase<br/>Postgres)]
+  API -->|sign-up codes| MAIL[✉️ Brevo SMTP]
+  CRON[⏱️ GitHub Actions<br/>every 10 minutes] -->|release unconfirmed<br/>and no-show jobs| API
+  FE -.->|map tiles| OSM[🗺️ OpenStreetMap]
+```
+
+---
+
+## 🎨 Design highlights
+
+The look is a **dark and gold** theme with a rose accent for women's shops, built mobile first (designed at 360 px) with loading, empty and error states on every page.
+
+| | |
 |---|---|
-| **Discovery** | Nearby shops in a list or on a map, search and filter by price, rating, distance, gender category, offers and open-now, shop gallery and virtual tour |
-| **Booking** | Choose one or more services and a staff member, pick a free slot, apply an offer, confirm. Double booking is blocked by the database itself |
-| **Booking management** | Upcoming and past bookings, reschedule, cancel, owner accept or reject, status updates (arrived, in service, completed, no-show) |
-| **Arrival confirmation** | The customer confirms before the visit; unconfirmed slots are released; repeated no-shows get a warning |
-| **Live queue** | Online and walk-in customers in one queue, with the number ahead and an estimated wait |
-| **Payments** | Pay at shop is real. Deposit and full payment through bKash, Nagad or card are a **labelled sandbox**: the booking is confirmed but no money moves and no gateway is called. Receipts, and refund records when a booking is rejected or cancelled |
-| **Reviews** | Star ratings after a completed visit, with replies from the shop |
-| **Owner tools** | Shop profile and documents, services, offers, staff schedules, dashboard and downloadable reports |
-| **Admin tools** | Shop approval and suspension, review and dispute moderation with an audit log, commission plans, platform analytics |
-| **Smart booking assistant** | A chat window on the public and customer pages. It asks a few fixed questions (service, for whom, where, budget, day and time), shows the 3 best shops with free times, and books a pay-at-shop slot after a confirmation step. It also answers 15 common questions in English and Bengali. Rule-based, no AI model (see [docs/assistant.md](docs/assistant.md)) |
-| **Language** | Full English and Bengali interface, saved per user |
+| 🪟 **Glass navbar** | The top bar stays in place and turns to frosted glass when you scroll |
+| ✂️ **Scissors mouse pointer** | A pair of gold scissors, slightly open on the page and snapping shut over anything clickable |
+| 🎟️ **Ticket receipt** | The booking receipt looks like a torn ticket, with an animated tick and a code stub |
+| 🖼️ **Photo shop cards** | Cover photos, a "New" badge, quick filters and removable filter chips |
+| ✨ **Gold glow on cards** | A soft light follows the mouse across cards, with a glowing edge |
+| 🎞️ **Smooth page change** | The photo of the shop you click grows into the shop page header |
+| 💇 **Line icons for services** | Ten icons (scissors, razor, nails, makeup and more) on service lists, quick links and the chat |
+| ⏳ **Scissors loader** | Wakes up politely while the free server starts, so a slow first load is explained |
+| 🔢 **Bengali digits** | Numbers switch to বাংলা digits in the Bengali interface |
+| ♿ **Respectful motion** | Animations switch off for people who ask for reduced motion; touch screens skip hover effects |
 
-## Project status
+<!--
+SCREENSHOTS (add real ones, then remove the comment markers around this block):
+1. Take 4 screenshots of the live site at about 1280 px wide: home.png, shops.png, booking-receipt.png, owner-dashboard.png
+2. Put them in docs/screenshots/
+3. Delete the opening and closing comment markers of this block so the gallery below shows:
 
-All pages are built and every page now talks to the real API when `VITE_API_URL` is set. Without it the frontend falls back to mock data, so the live demo keeps working. The backend has tests for every endpoint; CI runs them against a real PostgreSQL.
+## 📸 Screenshots
+
+<div align="center">
+<img src="docs/screenshots/home.png" width="49%" alt="Home page">
+<img src="docs/screenshots/shops.png" width="49%" alt="Shops page">
+<img src="docs/screenshots/booking-receipt.png" width="49%" alt="Booking receipt">
+<img src="docs/screenshots/owner-dashboard.png" width="49%" alt="Owner dashboard">
+</div>
+-->
+
+---
+
+## 📊 Project status
+
+All pages are built and every page talks to the real API when `VITE_API_URL` is set. Without it the frontend falls back to mock data, so the live demo keeps working. The backend has tests for every endpoint; CI runs them against a real PostgreSQL.
+
+<details>
+<summary><b>Open the full status table</b></summary>
+
+<br>
 
 | Area | Status |
 |---|---|
@@ -64,7 +186,9 @@ All pages are built and every page now talks to the real API when `VITE_API_URL`
 | Online payments (deposit and full) | **Simulated.** A sandbox call confirms the booking and writes a payment row. No money moves; a real SSLCommerz integration was left out for time |
 | Email sending | Real for sign-up codes (Brevo); other emails are written to the log until `EMAIL_BACKEND=smtp` is set |
 
-## Not built or simulated, on purpose
+</details>
+
+### Not built or simulated, on purpose
 
 - Real payments through SSLCommerz (deposit and full payment are the sandbox above). Refunds are records, not gateway calls.
 - Taking the commission or monthly fee from money (plans exist; nothing uses them yet).
@@ -72,21 +196,24 @@ All pages are built and every page now talks to the real API when `VITE_API_URL`
 - The optional smart features in `ml/` (recommender, sentiment, no-show prediction). The chat assistant is built, but it is rule-based and not an AI chatbot.
 - Realtime updates: the queue pages ask the server again every 10 seconds.
 
-## Tech stack
+---
+
+## 🧱 Tech stack
 
 | Layer | Choice |
 |---|---|
-| Frontend | React, Vite, TypeScript, React Router, CSS Modules with design tokens, `react-i18next` |
-| Maps | Leaflet and OpenStreetMap (no API key) |
-| Backend | FastAPI (Python) |
-| Database and auth | Supabase Postgres and Supabase Auth |
-| Email | Brevo SMTP (6-digit codes) |
-| Payments | Sandbox only: no gateway is called and no money moves (see [docs/simulated-parts.md](docs/simulated-parts.md)) |
-| Hosting | Cloudflare (frontend), Render free tier (backend, sleeps when idle; the first request can take about 50 seconds) |
+| 🖥️ Frontend | React, Vite, TypeScript, React Router, CSS Modules with design tokens, `react-i18next`, Recharts |
+| 🗺️ Maps | Leaflet and OpenStreetMap (no API key) |
+| ⚡ Backend | FastAPI (Python) |
+| 🗄️ Database and auth | Supabase Postgres and Supabase Auth |
+| ✉️ Email | Brevo SMTP (6-digit codes) |
+| 💳 Payments | Sandbox only: no gateway is called and no money moves (see [docs/simulated-parts.md](docs/simulated-parts.md)) |
+| ☁️ Hosting | Cloudflare (frontend), Render free tier (backend, sleeps when idle; the first request can take about 50 seconds) |
+| 🤖 CI | GitHub Actions: lint, build and backend tests on every push; a scheduled workflow runs the booking jobs |
 
-Design notes: a dark and gold theme, mobile first (designed at 360 px), loading, empty and error states on every page, and a bilingual interface from the first page.
+---
 
-## Getting started
+## 🚀 Getting started
 
 You need Node 24.14.1 and, for the backend, Python 3.14 locally (the Render deploy uses 3.12.8).
 
@@ -109,16 +236,20 @@ npm run dev
 
 The app runs without these keys, but register, OTP and login need them. Restart the dev server after changing `.env`.
 
-**Useful commands**
-
-```bash
-npm run lint     # ESLint
-npm run build    # type-check and production build
-```
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the app with hot reload |
+| `npm run lint` | ESLint |
+| `npm run build` | Type-check and production build |
 
 **Mock states.** Pages that use mock data support `?mock=empty` and `?mock=error` in the address during development, so you can see their empty and error states.
 
-**Backend** (FastAPI, needs Python 3.14 and the Supabase project values):
+<details>
+<summary><b>⚡ Backend (FastAPI)</b></summary>
+
+<br>
+
+Needs Python 3.14 and the Supabase project values:
 
 ```bash
 cd backend
@@ -131,9 +262,23 @@ uvicorn app.main:app --reload
 
 Fill `backend/.env` (never commit it): `DATABASE_URL` (the Supabase **session pooler** string), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` (only for older projects), `FRONTEND_ORIGIN`, `CRON_SECRET` (for the scheduled jobs), and the optional `EMAIL_BACKEND` and `SMTP_*` values. Then open `http://127.0.0.1:8000/health` (`{"status":"ok"}`) and `http://127.0.0.1:8000/docs`. To use it from the frontend, set `VITE_API_URL=http://localhost:8000` in `frontend/.env`.
 
-**Database.** The schema is `docs/schema.sql`; the migrations are in `supabase/migrations`. Apply them to your own Supabase project in file order.
+</details>
 
-**Backend tests** run against a real PostgreSQL, because the double-booking rule lives in the database. They wipe the database they use, so use an empty throwaway one whose name contains `test`, never the Supabase project:
+<details>
+<summary><b>🗄️ Database</b></summary>
+
+<br>
+
+The schema is `docs/schema.sql`; the migrations are in `supabase/migrations`. Apply them to your own Supabase project in file order.
+
+</details>
+
+<details>
+<summary><b>🧪 Backend tests</b></summary>
+
+<br>
+
+Tests run against a real PostgreSQL, because the double-booking rule lives in the database. They wipe the database they use, so use an empty throwaway one whose name contains `test`, never the Supabase project:
 
 ```bash
 createdb salon_test
@@ -143,21 +288,39 @@ python -m pytest -q
 
 CI runs the same tests on GitHub (see `.github/workflows/ci.yml`). A manual check list for the whole app is in [docs/test-checklist.md](docs/test-checklist.md).
 
-## Repository layout
+</details>
+
+---
+
+## 📁 Repository layout
 
 ```
 salon-platform/
 ├── frontend/   React app: pages, layouts, components, api modules, mocks, locales
 ├── backend/    FastAPI service
 ├── ml/         optional smart features (kept empty until the core works)
-└── docs/       API conventions, workflow, schema, bookings, slots, queue, plans, test checklist, simulated parts, demo script
+└── docs/       API conventions, workflow, schema, bookings, slots, queue, plans,
+                test checklist, simulated parts, demo script, README banner
 ```
 
 Every page talks to a feature module in `frontend/src/api/`. Each module switches between mock and real data in one place, so wiring a page to the backend only swaps that module.
 
+### 📚 Docs
+
+| | |
+|---|---|
+| [Demo script](docs/demo-script.md) | A 10-minute walk through every role |
+| [Simulated parts](docs/simulated-parts.md) | What is real and what is a sandbox |
+| [API conventions](docs/api-conventions.md) | Naming, ids, times, money |
+| [Bookings](docs/bookings.md) · [Slots](docs/slots.md) · [Queue](docs/queue.md) · [Plans](docs/plans.md) | How each part works |
+| [Assistant](docs/assistant.md) | The rule-based chat assistant |
+| [Workflow](docs/workflow.md) · [Test checklist](docs/test-checklist.md) | How we work and how we check |
+
+---
+
 ## Team contributions
 
-Both of us work in this one repository and commit straight to `main` from our own GitHub accounts, in small steps, one commit per change. The numbers change daily, so they are not written here: run `git shortlog -sn --no-merges`. We review each other's commits after they are pushed. The rules are in [docs/workflow.md](docs/workflow.md), and a day-by-day log up to 7 December is in [JOURNAL.md](JOURNAL.md).
+Both of us work in this one repository and commit straight to `main` from our own GitHub accounts, in small steps, one commit per change. The numbers change daily, so they are not written here: run `git shortlog -sn --no-merges`. We review each other's commits after they are pushed. The rules are in [docs/workflow.md](docs/workflow.md), and a day-by-day log up to 8 December is in [JOURNAL.md](JOURNAL.md).
 
 ### Sk. Shoumik Haque ([@shoumiksoul01](https://github.com/shoumiksoul01)), repository owner
 
@@ -204,7 +367,7 @@ git log --oneline --author="Shoumik"
 
 ## Roadmap
 
-Done: the UI, the backend and database for every feature in the table above, the wiring of every page, the deploy (Cloudflare, Render, Supabase, GitHub Actions jobs) and a full check with real data on 7 December.
+Done: the UI, the backend and database for every feature in the table above, the wiring of every page, the deploy (Cloudflare, Render, Supabase, GitHub Actions jobs), a full check with real data on 7 December, and a visual polish pass on 8 December (see [Design highlights](#-design-highlights)).
 
 Left for the final days: demo data, the report text, and cleaning up test accounts before the demo. After that, if time allows: real SSLCommerz payments, taking the commission from money, realtime queue updates.
 

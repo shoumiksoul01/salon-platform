@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Salon and Parlour Booking Platform">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14100a"/>
+      <stop offset="0.55" stop-color="#0a0a0a"/>
+      <stop offset="1" stop-color="#1a1014"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#d9a441" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#d9a441" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rose" cx="0.95" cy="0.1" r="0.5">
+      <stop offset="0" stop-color="#f0a6b8" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#f0a6b8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6d98a"/>
+      <stop offset="0.5" stop-color="#d9a441"/>
+      <stop offset="1" stop-color="#b9842c"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#ffffff" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="340" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="22" fill="url(#dots)"/>
+  <rect width="1200" height="340" rx="22" fill="url(#glow)"/>
+  <rect width="1200" height="340" rx="22" fill="url(#rose)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="21" fill="none" stroke="#d9a441" stroke-opacity="0.35"/>
+
+  <!-- the cut: a dashed line the scissors are cutting along -->
+  <path d="M250 214 C 420 214, 470 214, 640 214" stroke="#d9a441" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>
+
+  <!-- scissors, blades pointing right -->
+  <g transform="translate(70 92)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#f1c15a" stroke-width="9">
+      <path d="M170 122 L96 80 L24 22"/>
+      <path d="M170 122 L96 80 L24 138"/>
+      <circle cx="26" cy="20" r="21"/>
+      <circle cx="26" cy="140" r="21"/>
+    </g>
+    <g stroke="#0a0a0a" stroke-width="3" stroke-opacity="0.55">
+      <path d="M170 122 L96 80 L24 22"/>
+      <path d="M170 122 L96 80 L24 138"/>
+    </g>
+    <circle cx="96" cy="80" r="7" fill="#0a0a0a" stroke="#f1c15a" stroke-width="3"/>
+  </g>
+
+  <!-- title -->
+  <text x="330" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="68" font-weight="700" fill="url(#gold)">Salon &amp; Parlour</text>
+  <text x="332" y="184" font-family="Georgia, 'Times New Roman', serif" font-size="40" fill="#f4efe6" letter-spacing="10">BOOKING PLATFORM</text>
+  <text x="332" y="262" font-family="'Segoe UI', Arial, sans-serif" font-size="25" fill="#cfc7b8">Find a salon.  Book a slot.  Skip the wait.</text>
+
+  <!-- chips -->
+  <g font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="600">
+    <rect x="332" y="284" width="104" height="32" rx="16" fill="#d9a441" fill-opacity="0.14" stroke="#d9a441" stroke-opacity="0.5"/>
+    <text x="384" y="305" text-anchor="middle" fill="#f1c15a">React</text>
+    <rect x="448" y="284" width="104" height="32" rx="16" fill="#d9a441" fill-opacity="0.14" stroke="#d9a441" stroke-opacity="0.5"/>
+    <text x="500" y="305" text-anchor="middle" fill="#f1c15a">FastAPI</text>
+    <rect x="564" y="284" width="116" height="32" rx="16" fill="#d9a441" fill-opacity="0.14" stroke="#d9a441" stroke-opacity="0.5"/>
+    <text x="622" y="305" text-anchor="middle" fill="#f1c15a">Supabase</text>
+    <rect x="692" y="284" width="172" height="32" rx="16" fill="#f0a6b8" fill-opacity="0.12" stroke="#f0a6b8" stroke-opacity="0.5"/>
+    <text x="778" y="305" text-anchor="middle" fill="#f0a6b8">English + Bangla</text>
+  </g>
+</svg>
