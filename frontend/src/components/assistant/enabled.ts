@@ -3,9 +3,9 @@
 //   VITE_ASSISTANT=on   -> shown
 //   not set             -> shown when ASSISTANT_PUBLIC is true, or while developing locally
 //
-// ASSISTANT_PUBLIC stays false while the assistant is being built, so a half-finished chat is
-// never shown on the live site. The last part of the work (docs) sets it to true.
-const ASSISTANT_PUBLIC = false
+// ASSISTANT_PUBLIC was false while the assistant was being built, so a half-finished chat was
+// never shown on the live site. It is true now that the find, booking and question paths are done.
+const ASSISTANT_PUBLIC = true
 
 export function isAssistantEnabled(): boolean {
   const setting = import.meta.env.VITE_ASSISTANT

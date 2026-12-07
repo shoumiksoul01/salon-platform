@@ -90,11 +90,32 @@ expected result. Write what you saw in the "Notes" line when it differs.
 - [ ] The bell shows the unread count. Mark one as read, and mark all as read.
 - [ ] The text is right in both languages, and the emails arrive in the user's language (when email sending is switched on).
 
-## 11. What is simulated (say so in the report and the demo)
+## 11. Assistant (chat window)
+
+Needs the 20 demo shops (`seed_shops.py`) and the customer login. The round gold button is at the bottom right of every public and customer page, and is not shown to owners, staff or admins.
+
+- [ ] Open the site and press the round button. The panel opens with a greeting and two buttons, "Find and book a salon" and "Ask a question". Nothing was sent to the server yet (check the Network tab). Escape closes it and focus returns to the round button.
+- [ ] Find flow: choose Haircut, Men, Mirpur, under 500 taka, Tomorrow, Evening. Up to 3 shop cards appear, each with the services, the total price and up to 4 time buttons, all inside the evening window (17:00 to 21:00). No rating is shown on a demo shop. "View shop" opens the shop page.
+- [ ] Ranking: the same answers always give the same order. Choosing "Use my location" (allow it) shows a distance on the cards; refusing it gives a polite message and the chat goes on.
+- [ ] Reasons: ask for a service no shop has (for example a word like "tattoo") and read "No shop offers all of these services". Pick an area with no shop and read the area message. Use a very small budget and read the budget message. Pick a time with nothing free and read the "nothing is free" message. Each one offers a way to fix it.
+- [ ] Not logged in: tap a time and see the summary. Instead of "Confirm booking" there is a "Log in to book" button. After logging in as a customer and coming back, the answers are still there.
+- [ ] Logged in as an owner, staff or admin (the widget is hidden there; open a public page while logged in as one of them): the chat says only customer accounts can book.
+- [ ] Logged in as a customer: tap a time. The summary shows the shop, services, time, "Anyone who is free", the price from the server (with the offer, if any) and "Pay at shop". A shop that needs approval says the booking will wait.
+- [ ] Press "Confirm booking". "Booked" appears with a link to the receipt, and the receipt page opens. The booking is in the customer's list, and in the owner's bookings list (confirmed, or pending when the shop approves bookings). The saved conversation is cleared.
+- [ ] `slot_taken`: open the same chat in two browsers, tap the same time in both, confirm in the first, then in the second. The second says the time was just taken and shows the other times.
+- [ ] A shop that does not allow pay at shop shows a button to the shop page instead of a confirm button.
+- [ ] Ask a question: press each of the 12 buttons and read the answer in English. Type "how do I cancel" and "deposit"; the right answer comes. Type nonsense; the chat says it has no answer and shows the buttons again.
+- [ ] Switch to Bengali and repeat a few: press a button, and type Bengali words such as "বাতিল" and "রিভিউ". The panel, the buttons and the answers are all Bengali.
+- [ ] Layout: at 360 px width the panel fits the screen, sits above the phone bottom bar, and the cards do not shrink. On a desktop it does not cover the whole page. Tab reaches every button in a sensible order.
+- [ ] Restart: the restart button is visible at every step and starts again from the two buttons. Reload the page in the middle of the flow: the chat comes back where it was (same tab).
+- [ ] Kill switch: build the frontend with `VITE_ASSISTANT=off` (Cloudflare setting, then a new build). The round button is gone on every page, and the rest of the site works as before.
+
+## 12. What is simulated (say so in the report and the demo)
 
 - Deposit and full payment: a sandbox. No money moves and no gateway is called.
 - Refunds: records only.
 - SMS: written to the log, not sent.
 - Commission plans: recorded on the shop, no commission is taken.
+- Assistant: rule-based (no AI model), books pay at shop only, does not use ratings.
 
 Notes:

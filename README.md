@@ -41,6 +41,7 @@ It is our final-year project (B.Sc. Software Engineering, Daffodil International
 | **Reviews** | Star ratings after a completed visit, with replies from the shop |
 | **Owner tools** | Shop profile and documents, services, offers, staff schedules, dashboard and downloadable reports |
 | **Admin tools** | Shop approval and suspension, review and dispute moderation with an audit log, commission plans, platform analytics |
+| **Smart booking assistant** | A chat window on the public and customer pages. It asks a few fixed questions (service, for whom, where, budget, day and time), shows the 3 best shops with free times, and books a pay-at-shop slot after a confirmation step. It also answers 12 common questions in English and Bengali. Rule-based, no AI model (see [docs/assistant.md](docs/assistant.md)) |
 | **Language** | Full English and Bengali interface, saved per user |
 
 ## Project status
@@ -59,6 +60,7 @@ All pages are built and every page now talks to the real API when `VITE_API_URL`
 | Notifications | **Real** in the app and by email; SMS goes through a fake adapter that only writes to the log |
 | Owner dashboard and reports, admin dashboard numbers | **Real** |
 | Commission and subscription plans | **Real API** ([docs/plans.md](docs/plans.md)); a plan is recorded on a shop, but no commission or fee is taken from any money |
+| Smart booking assistant (chat) | **Real**, rule-based: the ranking is ordinary code and the answers are fixed texts, no AI model and no external service. It books **pay at shop only**, through the normal booking endpoint, and does not use ratings. Hide it with `VITE_ASSISTANT=off` ([docs/assistant.md](docs/assistant.md)) |
 | Online payments (deposit and full) | **Simulated.** A sandbox call confirms the booking and writes a payment row. No money moves; a real SSLCommerz integration was left out for time |
 | Email sending | Real for sign-up codes (Brevo); other emails are written to the log until `EMAIL_BACKEND=smtp` is set |
 
@@ -67,7 +69,7 @@ All pages are built and every page now talks to the real API when `VITE_API_URL`
 - Real payments through SSLCommerz (deposit and full payment are the sandbox above). Refunds are records, not gateway calls.
 - Taking the commission or monthly fee from money (plans exist; nothing uses them yet).
 - SMS delivery (logged only).
-- The optional smart features in `ml/` (recommender, sentiment, no-show prediction, chatbot).
+- The optional smart features in `ml/` (recommender, sentiment, no-show prediction). The chat assistant is built, but it is rule-based and not an AI chatbot.
 - Realtime updates: the queue pages ask the server again every 10 seconds.
 
 ## Tech stack

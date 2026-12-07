@@ -14,7 +14,10 @@ One page for the report and the demo. Status as of 7 December 2026, checked agai
 | Repeated no-shows | A warning count is kept. The customer is not restricted. | Left out for time. |
 | Profile (C-05) | No profile photo and no in-app password change. Password reset by email works. | Left out for time. |
 | Live queue updates | The queue pages ask the server again every 10 seconds. There is no push or realtime channel. | Simpler and free. |
-| Smart features in `ml/` | Not built (recommender, sentiment, no-show prediction, chatbot). | Optional extras. |
+| Smart features in `ml/` | Not built (recommender, sentiment, no-show prediction). | Optional extras. |
+| Smart booking assistant (chat) | Rule-based. No language model or AI service is called. Shops are filtered and ranked by ordinary code (`GET /assistant/suggestions`), the questions are fixed, and the FAQ is matched by keywords in English and Bengali and answered with fixed texts. | A model would add delay on the free server and can invent prices or hours. |
+| Booking from the assistant | Pay at shop only. The chat never offers deposit or full payment, so the sandbox payment is not used there. If a shop does not take pay at shop, the chat sends the customer to the shop page. The booking goes through the normal `POST /bookings`, with the customer's own login. | Keeps the chat free of the simulated payment steps. |
+| Ratings in the assistant | Not used in the ranking. The 20 demo shops have no ratings or reviews, and nothing invented is shown. A card shows a rating only when the shop has at least one review. | Nothing invented is attached to a real salon name. |
 
 ## Real
 
