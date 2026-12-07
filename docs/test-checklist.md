@@ -41,6 +41,10 @@ expected result. Write what you saw in the "Notes" line when it differs.
 
 - [ ] Home shows nearby shops and the featured offers.
 - [ ] Search by name, area or a service. Filter by gender category, rating, price, offer and open now. Sort by distance, rating and price.
+- [ ] Shops page cards: every card has a cover photo, or a gold block with the shop's first letter. A shop with no reviews shows a gold "New" badge instead of "No reviews yet"; a shop with reviews shows the star rating and count. Cards in one row have the same height.
+- [ ] Shops page quick filters: the row on top has Men, Women, Men and women, Open now and Has an offer. Pressing one turns it on (gold with a check mark) and the list changes; pressing it again turns it off. Pressing Men and then Women switches from one to the other. "Sort by" and the List/Map buttons sit in the next row.
+- [ ] Shops page "More filters": the button opens rating, distance and starting price (closed by default, also on a wide screen). The number on the button counts the filters set inside it. Choose "4 stars and up": a gold chip "4 stars and up ×" appears under the toolbar. Pressing the × removes only that filter. "Clear filters" removes every filter but keeps the search words and the List/Map choice. A search word also shows as a chip with a ×.
+- [ ] Shops page at 360 px: the quick buttons wrap onto more lines, nothing goes off the screen, and every button is easy to tap. Switch to Bengali: the new texts (New, More filters, the chips) are in Bengali. Copy the address with filters in it, open it in a new tab: the same buttons are on.
 - [ ] The shop page shows services, offers, photos, reviews and the virtual tour.
 - [ ] Book a haircut with **pay at shop**: choose the services, a staff member (or anyone), a day and time, review the price (the best offer is applied), confirm. The receipt shows the booking.
 - [ ] Book with a **deposit** (sandbox payment): the receipt says what was paid and what is left for the shop.

@@ -5,7 +5,6 @@ import {
   Badge,
   Button,
   Card,
-  Checkbox,
   EmptyState,
   FormField,
   Input,
@@ -106,6 +105,48 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
   )
 }
 
+// A round on/off button for a filter. Shows a check mark while it is on.
+function Chip({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed: boolean
+  onClick: () => void
+  children: string
+}) {
+  return (
+    <button
+      type="button"
+      className={pressed ? `${styles.chip} ${styles.chipOn}` : styles.chip}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  )
+}
+
+// A filter that is on, with a cross to take it off.
+function ActiveChip({
+  label,
+  removeLabel,
+  onRemove,
+}: {
+  label: string
+  removeLabel: string
+  onRemove: () => void
+}) {
+  return (
+    <li className={styles.activeChip}>
+      <span>{label}</span>
+      <button type="button" className={styles.activeRemove} aria-label={removeLabel} onClick={onRemove}>
+        <span aria-hidden="true">{'\u00D7'}</span>
+      </button>
+    </li>
+  )
+}
+
 function ShopResultCard({ shop }: { shop: ShopResult }) {
   const { t, i18n } = useTranslation('shops')
   const locale = localeFor(i18n.language)
@@ -118,7 +159,15 @@ function ShopResultCard({ shop }: { shop: ShopResult }) {
 
   return (
     <li className={styles.item}>
-      <Card interactive>
+      <Card interactive className={styles.cardBox}>
+        {shop.cover_image_url ? (
+          <img className={styles.cover} src={shop.cover_image_url} alt="" loading="lazy" />
+        ) : (
+          // No photo: a gold block with the first letter, so every card has the same shape.
+          <div className={styles.coverPlaceholder} aria-hidden="true">
+            {shop.name.trim().charAt(0).toUpperCase()}
+          </div>
+        )}
         <div className={styles.cardTop}>
           <h3 className={styles.cardTitle}>
             <Link className={styles.stretch} to={`/shops/${shop.id}`}>
@@ -130,20 +179,20 @@ function ShopResultCard({ shop }: { shop: ShopResult }) {
         <p className={styles.meta}>
           {shop.area}, {shop.city}
         </p>
-        <p className={styles.meta}>
+        <p className={`${styles.meta} ${styles.stats}`}>
           {shop.review_count > 0 ? (
-            <>
+            <span>
               <span className={styles.rating} role="img" aria-label={t('card.ratingLabel', { rating })}>
                 {'\u2605 '}
                 {rating}
               </span>{' '}
               ({t('card.reviews', { count: shop.review_count })})
-            </>
+            </span>
           ) : (
-            t('card.noReviews')
+            <Badge variant="primary">{t('card.new')}</Badge>
           )}
-          {' \u00B7 '}
-          {t('card.distance', { km: oneDecimal.format(shop.distance_km) })}
+          <span aria-hidden="true">{'\u00B7'}</span>
+          <span>{t('card.distance', { km: oneDecimal.format(shop.distance_km) })}</span>
         </p>
         {shop.from_price_poisha !== null && (
           <p className={styles.meta}>
@@ -176,7 +225,7 @@ function Results({ filters, view }: { filters: ShopFilters; view: ResultsView })
           {t('common:states.loading')}
         </span>
         {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} height="8rem" />
+          <Skeleton key={index} height="15rem" />
         ))}
         <div className={styles.loaderRow}>
           <ScissorsLoader />
@@ -265,10 +314,11 @@ export default function ShopsPage() {
     filters.openNow,
   ].filter(Boolean).length
 
-  const genderOptions: Option[] = [
-    { value: '', label: t('filters.gender.any') },
-    ...GENDERS.map((gender) => ({ value: gender, label: t(`gender.${gender}`) })),
-  ]
+  // Filters that live behind "More filters" (the others are the buttons in the quick row).
+  const moreCount = [filters.minRating, filters.maxDistanceKm, filters.maxFromPricePoisha].filter(
+    Boolean,
+  ).length
+  const takaMax = filters.maxFromPricePoisha / 100
   const ratingOptions: Option[] = [
     { value: '', label: t('filters.rating.any') },
     ...RATINGS.map((rating) => ({
@@ -313,20 +363,71 @@ export default function ShopsPage() {
       </section>
 
       <div className={`${styles.container} ${styles.layout}`}>
-        <aside className={styles.sidebar} aria-label={t('filters.title')}>
-          <div className={styles.toggle}>
+        <section className={styles.results} aria-labelledby="results-title">
+          <h2 id="results-title" className={styles.visuallyHidden}>
+            {t('results.heading')}
+          </h2>
+
+          <div className={styles.chipRow} role="group" aria-label={t('quick.label')}>
+            {GENDERS.map((gender) => (
+              <Chip
+                key={gender}
+                pressed={filters.gender === gender}
+                onClick={() => update({ gender: filters.gender === gender ? null : gender })}
+              >
+                {t(`gender.${gender}`)}
+              </Chip>
+            ))}
+            <Chip
+              pressed={filters.openNow}
+              onClick={() => update({ open: filters.openNow ? null : '1' })}
+            >
+              {t('filters.open')}
+            </Chip>
+            <Chip
+              pressed={filters.hasOffer}
+              onClick={() => update({ offers: filters.hasOffer ? null : '1' })}
+            >
+              {t('filters.offers')}
+            </Chip>
+          </div>
+
+          <div className={styles.toolRow}>
+            <div className={styles.viewToggle} role="group" aria-label={t('view.label')}>
+              <Button
+                variant={view === 'list' ? 'primary' : 'secondary'}
+                aria-pressed={view === 'list'}
+                onClick={() => update({ view: null })}
+              >
+                {t('view.list')}
+              </Button>
+              <Button
+                variant={view === 'map' ? 'primary' : 'secondary'}
+                aria-pressed={view === 'map'}
+                onClick={() => update({ view: 'map' })}
+              >
+                {t('view.map')}
+              </Button>
+            </div>
+            <div className={styles.sortField}>
+              <OptionSelect
+                label={t('filters.sort.label')}
+                value={filters.sort}
+                options={sortOptions}
+                onChange={(value) => update({ sort: value === 'distance' ? null : value })}
+              />
+            </div>
             <Button
               variant="secondary"
-              fullWidth
               aria-expanded={filtersOpen}
               aria-controls="shop-filters"
               onClick={() => setFiltersOpen((open) => !open)}
             >
               {filtersOpen ? t('filters.hide') : t('filters.show')}
-              {activeCount > 0 && (
+              {moreCount > 0 && (
                 <>
                   {' '}
-                  <Badge variant="primary">{number.format(activeCount)}</Badge>
+                  <Badge variant="primary">{number.format(moreCount)}</Badge>
                 </>
               )}
             </Button>
@@ -336,14 +437,7 @@ export default function ShopsPage() {
             id="shop-filters"
             className={filtersOpen ? `${styles.panel} ${styles.panelOpen}` : styles.panel}
           >
-            <h2 className={styles.panelTitle}>{t('filters.title')}</h2>
             <div className={styles.fields}>
-              <OptionSelect
-                label={t('filters.gender.label')}
-                value={filters.gender}
-                options={genderOptions}
-                onChange={(value) => update({ gender: value || null })}
-              />
               <OptionSelect
                 label={t('filters.rating.label')}
                 value={filters.minRating ? String(filters.minRating) : ''}
@@ -358,55 +452,53 @@ export default function ShopsPage() {
               />
               <OptionSelect
                 label={t('filters.price.label')}
-                value={filters.maxFromPricePoisha ? String(filters.maxFromPricePoisha / 100) : ''}
+                value={filters.maxFromPricePoisha ? String(takaMax) : ''}
                 options={priceOptions}
                 onChange={(value) => update({ price: value || null })}
               />
-              <OptionSelect
-                label={t('filters.sort.label')}
-                value={filters.sort}
-                options={sortOptions}
-                onChange={(value) => update({ sort: value === 'distance' ? null : value })}
-              />
-              <Checkbox
-                label={t('filters.offers')}
-                checked={filters.hasOffer}
-                onChange={(event) => update({ offers: event.target.checked ? '1' : null })}
-              />
-              <Checkbox
-                label={t('filters.open')}
-                checked={filters.openNow}
-                onChange={(event) => update({ open: event.target.checked ? '1' : null })}
-              />
-            </div>
-            <div className={styles.panelFooter}>
-              <Button variant="ghost" onClick={clearFilters} disabled={activeCount === 0}>
-                {t('filters.clear')}
-              </Button>
             </div>
           </div>
-        </aside>
 
-        <section className={styles.results} aria-labelledby="results-title">
-          <h2 id="results-title" className={styles.visuallyHidden}>
-            {t('results.heading')}
-          </h2>
-          <div className={styles.viewToggle} role="group" aria-label={t('view.label')}>
-            <Button
-              variant={view === 'list' ? 'primary' : 'secondary'}
-              aria-pressed={view === 'list'}
-              onClick={() => update({ view: null })}
-            >
-              {t('view.list')}
-            </Button>
-            <Button
-              variant={view === 'map' ? 'primary' : 'secondary'}
-              aria-pressed={view === 'map'}
-              onClick={() => update({ view: 'map' })}
-            >
-              {t('view.map')}
-            </Button>
-          </div>
+          {(filters.q || moreCount > 0 || activeCount > 0) && (
+            <ul className={styles.activeRow} aria-label={t('active.label')}>
+              {filters.q && (
+                <ActiveChip
+                  label={t('active.search', { q: filters.q })}
+                  removeLabel={t('active.remove', { name: filters.q })}
+                  onRemove={() => update({ q: null })}
+                />
+              )}
+              {filters.minRating > 0 && (
+                <ActiveChip
+                  label={t('filters.rating.value', { rating: number.format(filters.minRating) })}
+                  removeLabel={t('active.remove', { name: t('filters.rating.label') })}
+                  onRemove={() => update({ rating: null })}
+                />
+              )}
+              {filters.maxDistanceKm > 0 && (
+                <ActiveChip
+                  label={t('filters.distance.value', { km: number.format(filters.maxDistanceKm) })}
+                  removeLabel={t('active.remove', { name: t('filters.distance.label') })}
+                  onRemove={() => update({ distance: null })}
+                />
+              )}
+              {filters.maxFromPricePoisha > 0 && (
+                <ActiveChip
+                  label={t('filters.price.value', { amount: number.format(takaMax) })}
+                  removeLabel={t('active.remove', { name: t('filters.price.label') })}
+                  onRemove={() => update({ price: null })}
+                />
+              )}
+              {activeCount > 0 && (
+                <li>
+                  <Button variant="ghost" onClick={clearFilters}>
+                    {t('filters.clear')}
+                  </Button>
+                </li>
+              )}
+            </ul>
+          )}
+
           <Results key={filtersKey} filters={filters} view={view} />
         </section>
       </div>

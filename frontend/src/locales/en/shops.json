@@ -13,8 +13,8 @@
   },
   "filters": {
     "title": "Filters",
-    "show": "Show filters",
-    "hide": "Hide filters",
+    "show": "More filters",
+    "hide": "Fewer filters",
     "clear": "Clear filters",
     "gender": { "label": "For", "any": "Everyone" },
     "rating": { "label": "Minimum rating", "any": "Any rating", "value": "{{rating}} stars and up" },
@@ -28,6 +28,14 @@
       "rating": "Highest rated",
       "price": "Lowest starting price"
     }
+  },
+  "quick": {
+    "label": "Quick filters"
+  },
+  "active": {
+    "label": "Filters in use",
+    "search": "Search: “{{q}}”",
+    "remove": "Remove filter: {{name}}"
   },
   "view": {
     "label": "Results view",
@@ -52,6 +60,7 @@
     "reviews_one": "{{count}} review",
     "reviews_other": "{{count}} reviews",
     "noReviews": "No reviews yet",
+    "new": "New",
     "ratingLabel": "Rated {{rating}} out of 5",
     "openNow": "Open now",
     "offer": "Offer"
