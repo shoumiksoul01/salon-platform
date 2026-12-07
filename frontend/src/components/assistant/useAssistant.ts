@@ -1,29 +1,124 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { AssistantGender, PartOfDay } from '../../api/assistant'
 
 // The whole state of the chat lives here, so it can be read in one go.
 // It is kept in sessionStorage so a page change or a login does not lose it.
-// Later parts add the answers of the guided search and the booking step to this state.
+// Part 5 added the answers of the guided search. Part 6 adds the booking step.
 
 export type AssistantView = 'home' | 'find' | 'faq'
 
+// The questions of the guided search, in the order they are asked.
+export const FIND_STEPS = ['service', 'gender', 'place', 'budget', 'date', 'part', 'results'] as const
+export type FindStep = (typeof FIND_STEPS)[number]
+
+export type PlaceChoice = 'location' | 'area' | 'anywhere'
+
+// What the customer has answered so far. Money is in integer poisha, `date` is a Dhaka day.
+export interface FindAnswers {
+  services: string[] // 1 to 3 words, sent to the server as they are
+  gender?: AssistantGender | 'any' // 'any' = anyone
+  place?: PlaceChoice
+  area?: string // when place is 'area'
+  lat?: number // when place is 'location' (rounded, see roundCoordinate)
+  lng?: number
+  maxTotalPoisha?: number // 0 = no limit
+  date?: string // "YYYY-MM-DD", Dhaka day, today to 7 days ahead
+  partOfDay?: PartOfDay
+}
+
 export interface AssistantState {
   view: AssistantView
+  step: FindStep
+  answers: FindAnswers
 }
 
 export const STORAGE_KEY = 'assistant:v1'
+export const MAX_SERVICES = 3
+export const MAX_DAYS_AHEAD = 7
 
-const INITIAL: AssistantState = { view: 'home' }
+const INITIAL: AssistantState = { view: 'home', step: 'service', answers: { services: [] } }
 
-function isView(value: unknown): value is AssistantView {
-  return value === 'home' || value === 'find' || value === 'faq'
+// A Dhaka calendar day as "YYYY-MM-DD", `offset` days from today.
+export function dhakaDay(offset = 0): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '00'
+  // Noon UTC is the same calendar day everywhere, so adding days cannot cross a boundary.
+  const base = new Date(`${get('year')}-${get('month')}-${get('day')}T12:00:00Z`)
+  base.setUTCDate(base.getUTCDate() + offset)
+  return base.toISOString().slice(0, 10)
 }
 
+// About 100 metres is plenty to rank shops, and it is less to keep in the browser.
+export function roundCoordinate(value: number): number {
+  return Math.round(value * 1000) / 1000
+}
+
+const VIEWS: readonly string[] = ['home', 'find', 'faq']
+const GENDERS: readonly string[] = ['men', 'women', 'unisex', 'any']
+const PARTS: readonly string[] = ['any', 'morning', 'afternoon', 'evening']
+const PLACES: readonly string[] = ['location', 'area', 'anywhere']
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function cleanText(value: unknown, max: number): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' && value.length <= max ? value : undefined
+}
+
+function cleanNumber(value: unknown, min: number, max: number): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
+    ? value
+    : undefined
+}
+
+// Anything in sessionStorage may be old or edited, so every field is checked.
 function load(): AssistantState {
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null')
-    if (saved && typeof saved === 'object' && 'view' in saved && isView(saved.view)) {
-      return { view: saved.view }
+    if (!isRecord(saved) || typeof saved.view !== 'string' || !VIEWS.includes(saved.view)) return INITIAL
+    const raw = isRecord(saved.answers) ? saved.answers : {}
+
+    const services = Array.isArray(raw.services)
+      ? raw.services
+          .map((word) => cleanText(word, 60))
+          .filter((word): word is string => word !== undefined)
+          .slice(0, MAX_SERVICES)
+      : []
+    const answers: FindAnswers = { services }
+    if (typeof raw.gender === 'string' && GENDERS.includes(raw.gender)) {
+      answers.gender = raw.gender as FindAnswers['gender']
     }
+    if (typeof raw.place === 'string' && PLACES.includes(raw.place)) {
+      answers.place = raw.place as PlaceChoice
+    }
+    answers.area = cleanText(raw.area, 40)
+    answers.lat = cleanNumber(raw.lat, -90, 90)
+    answers.lng = cleanNumber(raw.lng, -180, 180)
+    answers.maxTotalPoisha = cleanNumber(raw.maxTotalPoisha, 0, 100_000_000)
+    if (typeof raw.partOfDay === 'string' && PARTS.includes(raw.partOfDay)) {
+      answers.partOfDay = raw.partOfDay as PartOfDay
+    }
+    // A saved day that has passed (or is too far ahead) is dropped, and the chat asks again.
+    if (typeof raw.date === 'string' && raw.date >= dhakaDay(0) && raw.date <= dhakaDay(MAX_DAYS_AHEAD)) {
+      answers.date = raw.date
+    }
+
+    let step: FindStep = FIND_STEPS.includes(saved.step as FindStep) ? (saved.step as FindStep) : 'service'
+    // Never start on a step whose earlier answers are missing.
+    if (services.length === 0) step = 'service'
+    else if (step !== 'service' && answers.gender === undefined) step = 'gender'
+    else if (FIND_STEPS.indexOf(step) > FIND_STEPS.indexOf('place') && answers.place === undefined) step = 'place'
+    else if (FIND_STEPS.indexOf(step) > FIND_STEPS.indexOf('budget') && answers.maxTotalPoisha === undefined) step = 'budget'
+    else if (FIND_STEPS.indexOf(step) > FIND_STEPS.indexOf('date') && answers.date === undefined) step = 'date'
+    else if (step === 'results' && answers.partOfDay === undefined) step = 'part'
+
+    return { view: saved.view as AssistantView, step, answers }
   } catch {
     // storage blocked or not valid JSON: start fresh
   }
@@ -41,8 +136,26 @@ export function useAssistant() {
     }
   }, [state])
 
-  const go = useCallback((view: AssistantView) => setState({ view }), [])
+  // Opening a path keeps the answers, so the customer can carry on where they stopped.
+  const go = useCallback((view: AssistantView) => setState((s) => ({ ...s, view })), [])
   const restart = useCallback(() => setState(INITIAL), [])
 
-  return { state, go, restart }
+  // Saves some answers and moves to `next`. Answers that no longer fit are cleared by the caller.
+  const answer = useCallback(
+    (patch: Partial<FindAnswers>, next: FindStep) =>
+      setState((s) => ({ ...s, step: next, answers: { ...s.answers, ...patch } })),
+    [],
+  )
+  // Goes back to an earlier question (the answers stay, so the buttons show them).
+  const jump = useCallback((step: FindStep) => setState((s) => ({ ...s, step })), [])
+  const back = useCallback(
+    () =>
+      setState((s) => {
+        const index = FIND_STEPS.indexOf(s.step)
+        return index === 0 ? { ...s, view: 'home' } : { ...s, step: FIND_STEPS[index - 1] }
+      }),
+    [],
+  )
+
+  return { state, go, restart, answer, jump, back }
 }

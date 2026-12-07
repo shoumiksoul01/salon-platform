@@ -4,7 +4,84 @@
   "close": "Close",
   "restart": "Start over",
   "greeting": "Hi! I can help you find a salon and book a time, or answer a question. What would you like to do?",
-  "find": "Find and book a salon",
+  "find": {
+    "q": {
+      "service": "What do you need?",
+      "gender": "Who is it for?",
+      "place": "Where would you like to go?",
+      "budget": "What is your budget for the whole visit?",
+      "date": "Which day?",
+      "part": "What time of day?",
+      "results": "Thanks! Let me look for the best matches."
+    },
+    "back": "Back",
+    "next": "Next",
+    "add": "Add",
+    "set": "Set",
+    "retry": "Try again",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "serviceHint": "Pick up to {{max}} services, or type your own.",
+    "typeService": "Type a service",
+    "typeBudget": "Type an amount in taka",
+    "services": {
+      "haircut": "Haircut",
+      "beard": "Beard trim",
+      "shave": "Shave",
+      "facial": "Facial",
+      "colour": "Hair colour",
+      "manicure": "Manicure",
+      "pedicure": "Pedicure",
+      "spa": "Hair spa"
+    },
+    "genders": {
+      "men": "Men",
+      "women": "Women",
+      "unisex": "Anyone",
+      "any": "Anyone"
+    },
+    "places": {
+      "location": "Use my location",
+      "anywhere": "Anywhere in Dhaka"
+    },
+    "locationFailed": "I could not get your location. Please choose an area instead.",
+    "budgets": {
+      "under": "Under {{amount}}",
+      "none": "No limit"
+    },
+    "parts": {
+      "morning": "Morning (9 am to noon)",
+      "afternoon": "Afternoon (noon to 5 pm)",
+      "evening": "Evening (5 pm to 9 pm)",
+      "any": "Any time"
+    },
+    "loading": "Looking for shops...",
+    "waking": "The server was asleep and is waking up. This can take up to a minute, thank you for waiting.",
+    "error": "Sorry, something went wrong while looking for shops.",
+    "resultsIntro": "Here are the best matches for you ({{shops}}). The times are free right now.",
+    "card": {
+      "distance": "{{km}} km away",
+      "rating": "★ {{rating}} ({{reviews}} reviews)",
+      "openUntil": "Open until {{time}}",
+      "open": "Open now",
+      "offer": "Offer applied",
+      "total": "Total",
+      "freeTimes": "Free times on {{day}}",
+      "viewShop": "View shop"
+    },
+    "reasons": {
+      "no_service_match": "No shop offers all of these services. Try a different service.",
+      "no_shop_in_area": "I did not find a matching shop in that area.",
+      "over_budget": "There are matching shops, but they cost more than your budget.",
+      "no_free_slot": "There are matching shops, but nothing is free at that time."
+    },
+    "fix": {
+      "anotherDay": "Try another day",
+      "changeBudget": "Change budget",
+      "changeService": "Change service",
+      "anotherArea": "Choose another area"
+    }
+  },
   "faq": "Ask a question",
   "soon": "This part is not ready yet."
 }
