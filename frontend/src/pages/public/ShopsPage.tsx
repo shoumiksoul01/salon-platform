@@ -15,6 +15,7 @@ import {
 import { useAsync } from '../../hooks/useAsync'
 import { searchShops, type ShopFilters, type ShopResult } from '../../api/shops'
 import ShopsMap from './ShopsMap'
+import { genderVariant } from './genderBadge'
 import styles from './ShopsPage.module.css'
 
 const GENDERS = ['men', 'women', 'unisex'] as const
@@ -109,16 +110,21 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
 function Chip({
   pressed,
   onClick,
+  rose = false,
   children,
 }: {
   pressed: boolean
   onClick: () => void
+  /** The soft rose colour, used for the "Women" button. */
+  rose?: boolean
   children: string
 }) {
   return (
     <button
       type="button"
-      className={pressed ? `${styles.chip} ${styles.chipOn}` : styles.chip}
+      className={[styles.chip, rose ? styles.chipRose : '', pressed ? styles.chipOn : '']
+        .filter(Boolean)
+        .join(' ')}
       aria-pressed={pressed}
       onClick={onClick}
     >
@@ -174,7 +180,9 @@ function ShopResultCard({ shop }: { shop: ShopResult }) {
               {shop.name}
             </Link>
           </h3>
-          <Badge>{t(`gender.${shop.gender_category}`)}</Badge>
+          <Badge variant={genderVariant(shop.gender_category)}>
+            {t(`gender.${shop.gender_category}`)}
+          </Badge>
         </div>
         <p className={styles.meta}>
           {shop.area}, {shop.city}
@@ -373,6 +381,7 @@ export default function ShopsPage() {
               <Chip
                 key={gender}
                 pressed={filters.gender === gender}
+                rose={gender === 'women'}
                 onClick={() => update({ gender: filters.gender === gender ? null : gender })}
               >
                 {t(`gender.${gender}`)}

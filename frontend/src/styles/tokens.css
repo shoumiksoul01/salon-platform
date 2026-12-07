@@ -34,6 +34,10 @@
   --color-info: #7dd3fc;
   --color-info-soft: #0f2230;
 
+  /* Colour: soft rose, a second accent used only for the women's side (badge and filter button) */
+  --color-rose: #f0a6b8; /* about 9:1 on its soft background */
+  --color-rose-soft: #2c1620;
+
   /* Typography */
   --font-sans: "Inter", "Noto Sans Bengali", "Nirmala UI", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;

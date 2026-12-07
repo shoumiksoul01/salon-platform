@@ -5,7 +5,10 @@
 }
 
 .header {
-  background: var(--color-primary-soft);
+  /* A soft gold glow that fades into the page instead of a flat brown block. */
+  background:
+    radial-gradient(ellipse at 20% 0%, rgb(217 164 65 / 0.16), transparent 65%),
+    linear-gradient(180deg, var(--color-primary-soft), var(--color-bg));
   padding-block: var(--space-8);
 }
 
@@ -97,6 +100,14 @@
 }
 .chipOn::before {
   content: '\2713';
+}
+.chipRose:hover {
+  border-color: var(--color-rose);
+}
+.chipRose.chipOn {
+  border-color: var(--color-rose);
+  background: var(--color-rose-soft);
+  color: var(--color-rose);
 }
 
 /* List/Map, sort and "More filters" share one row. */

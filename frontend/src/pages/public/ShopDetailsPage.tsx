@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, ScissorsLoader, Skeleton } from '../..
 import { useAsync } from '../../hooks/useAsync'
 import { getShopDetails, type ShopDetails, type ShopOffer } from '../../api/shops'
 import ShopMedia from './ShopMedia'
+import { genderVariant } from './genderBadge'
 import styles from './ShopDetailsPage.module.css'
 
 const localeFor = (language: string) => (language.startsWith('bn') ? 'bn-BD' : 'en-GB')
@@ -154,7 +155,9 @@ function Details({ shopId }: { shopId: string }) {
       <header className={styles.header}>
         <div className={styles.titleRow}>
           <h1 className={styles.title}>{shop.name}</h1>
-          <Badge>{t(`shops:gender.${shop.gender_category}`)}</Badge>
+          <Badge variant={genderVariant(shop.gender_category)}>
+            {t(`shops:gender.${shop.gender_category}`)}
+          </Badge>
         </div>
         <div className={styles.chips}>
           {shop.review_count > 0 ? (

@@ -34,3 +34,7 @@
   background: var(--color-info-soft);
   color: var(--color-info);
 }
+.rose {
+  background: var(--color-rose-soft);
+  color: var(--color-rose);
+}

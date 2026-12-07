@@ -5,7 +5,9 @@
 }
 
 .hero {
-  background: var(--color-primary-soft);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgb(217 164 65 / 0.16), transparent 65%),
+    linear-gradient(180deg, var(--color-primary-soft), var(--color-bg));
   padding-block: var(--space-10);
 }
 

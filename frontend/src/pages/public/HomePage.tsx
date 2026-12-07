@@ -12,6 +12,7 @@ import {
   type FeaturedOffer,
   type NearbyShop,
 } from '../../api/shops'
+import { genderVariant } from './genderBadge'
 import styles from './HomePage.module.css'
 
 // Files in frontend/public/hero/ (the video is added in its own commit).
@@ -106,7 +107,9 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
               {shop.name}
             </Link>
           </h3>
-          <Badge>{t(`gender.${shop.gender_category}`)}</Badge>
+          <Badge variant={genderVariant(shop.gender_category)}>
+            {t(`gender.${shop.gender_category}`)}
+          </Badge>
         </div>
         <p className={styles.meta}>
           {shop.area}, {shop.city}
