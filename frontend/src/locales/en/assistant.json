@@ -6,7 +6,6 @@
   "greeting": "Hi! I can help you find a salon and book a time, or answer a question. What would you like to do?",
   "find": "Find and book a salon",
   "faq": "Ask a question",
-  "soon": "This part is not ready yet.",
   "qa": {
     "intro": "Pick a question, or type your own.",
     "placeholder": "Type your question",

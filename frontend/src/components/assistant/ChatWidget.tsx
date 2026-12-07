@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../ui'
 import { isAssistantEnabled } from './enabled'
 import FindFlow from './FindFlow'
+import FaqFlow from './FaqFlow'
 import MessageBubble from './MessageBubble'
 import { useAssistant } from './useAssistant'
 import styles from './ChatWidget.module.css'
@@ -84,9 +85,9 @@ function Widget() {
                 restart={restart}
                 onNavigate={close}
               />
-            ) : (
-              <MessageBubble>{t('soon')}</MessageBubble>
-            )}
+            ) : state.view === 'faq' ? (
+              <FaqFlow />
+            ) : null}
           </div>
         </div>
       )}
