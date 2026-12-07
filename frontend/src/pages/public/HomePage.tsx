@@ -251,7 +251,7 @@ function NearbySection() {
         <p className={styles.sectionSubtitle}>{t('nearby.subtitle')}</p>
         {state.status === 'loading' && <LoadingGrid label={t('common:states.loading')} />}
         {state.status === 'error' && (
-          <EmptyState
+          <EmptyState illustration
             title={t('nearby.errorTitle')}
             description={t('nearby.errorDescription')}
             action={
@@ -262,7 +262,7 @@ function NearbySection() {
           />
         )}
         {state.status === 'ready' && state.data.length === 0 && (
-          <EmptyState title={t('nearby.emptyTitle')} description={t('nearby.emptyDescription')} />
+          <EmptyState illustration title={t('nearby.emptyTitle')} description={t('nearby.emptyDescription')} />
         )}
         {state.status === 'ready' && state.data.length > 0 && (
           <ul className={styles.grid}>
@@ -289,7 +289,7 @@ function OffersSection() {
         <p className={styles.sectionSubtitle}>{t('featured.subtitle')}</p>
         {state.status === 'loading' && <LoadingGrid label={t('common:states.loading')} />}
         {state.status === 'error' && (
-          <EmptyState
+          <EmptyState illustration
             title={t('featured.errorTitle')}
             description={t('featured.errorDescription')}
             action={
@@ -300,7 +300,7 @@ function OffersSection() {
           />
         )}
         {state.status === 'ready' && state.data.length === 0 && (
-          <EmptyState
+          <EmptyState illustration
             title={t('featured.emptyTitle')}
             description={t('featured.emptyDescription')}
           />

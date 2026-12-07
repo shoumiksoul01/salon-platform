@@ -229,7 +229,7 @@ export default function MyQueuePage() {
       )}
 
       {state.status === 'ready' && queue === null && (
-        <EmptyState
+        <EmptyState illustration
           title={t('queue.notInQueueTitle')}
           description={t('queue.notInQueueText')}
           action={<Button onClick={() => navigate('/me/bookings')}>{t('queue.myBookings')}</Button>}

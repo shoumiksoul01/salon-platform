@@ -109,7 +109,7 @@ function Lists({ loaded, role }: { loaded: MyNotification[]; role: NotificationR
   }
 
   if (items.length === 0) {
-    return <EmptyState title={t('emptyTitle')} description={t(role === 'customer' ? 'emptyText' : `roleEmptyText.${role}`)} />
+    return <EmptyState illustration title={t('emptyTitle')} description={t(role === 'customer' ? 'emptyText' : `roleEmptyText.${role}`)} />
   }
 
   return (

@@ -84,7 +84,7 @@ function Details({ shopId }: { shopId: string }) {
   if (state.status === 'error') {
     return (
       <div className={styles.container}>
-        <EmptyState
+        <EmptyState illustration
           title={t('error.title')}
           description={t('error.description')}
           action={
@@ -101,7 +101,7 @@ function Details({ shopId }: { shopId: string }) {
   if (details === null) {
     return (
       <div className={styles.container}>
-        <EmptyState
+        <EmptyState illustration
           title={t('notFound.title')}
           description={t('notFound.description')}
           action={

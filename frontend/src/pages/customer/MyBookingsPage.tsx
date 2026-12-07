@@ -128,7 +128,7 @@ function Lists({ loaded }: { loaded: MyBooking[] }) {
               upcoming.length > 0 ? (
                 renderList(upcoming)
               ) : (
-                <EmptyState
+                <EmptyState illustration
                   title={t('bookings.emptyUpcomingTitle')}
                   description={t('bookings.emptyUpcomingText')}
                   action={<Button onClick={() => navigate('/shops')}>{t('bookings.findShops')}</Button>}
@@ -142,7 +142,7 @@ function Lists({ loaded }: { loaded: MyBooking[] }) {
               past.length > 0 ? (
                 renderList(past)
               ) : (
-                <EmptyState title={t('bookings.emptyPastTitle')} description={t('bookings.emptyPastText')} />
+                <EmptyState illustration title={t('bookings.emptyPastTitle')} description={t('bookings.emptyPastText')} />
               ),
           },
         ]}

@@ -29,3 +29,8 @@
   font-size: var(--text-base);
   color: var(--color-text-muted);
 }
+
+.art {
+  color: var(--color-primary);
+  opacity: 0.9;
+}

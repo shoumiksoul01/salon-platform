@@ -244,7 +244,7 @@ function Results({ filters, view }: { filters: ShopFilters; view: ResultsView })
 
   if (state.status === 'error') {
     return (
-      <EmptyState
+      <EmptyState illustration
         title={t('results.errorTitle')}
         description={t('results.errorDescription')}
         action={
@@ -258,7 +258,7 @@ function Results({ filters, view }: { filters: ShopFilters; view: ResultsView })
 
   if (state.data.length === 0) {
     return (
-      <EmptyState title={t('results.emptyTitle')} description={t('results.emptyDescription')} />
+      <EmptyState illustration title={t('results.emptyTitle')} description={t('results.emptyDescription')} />
     )
   }
 
