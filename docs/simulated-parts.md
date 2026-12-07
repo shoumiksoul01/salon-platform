@@ -44,4 +44,10 @@ Register with email code, login, reset password, route guards for the four roles
 
 ## Test data
 
-The database is the shared dev project. Delete test accounts and test shops before the demo.
+The database is the shared dev project, and the test accounts and test shops from development were kept.
+
+**Demo shops.** `backend/scripts/seed_demo.py` fills the "Napit Bhai" shop with sample bookings, reviews, a review report and a complaint. `backend/scripts/seed_shops.py` adds 20 more approved shops (5 each in Mirpur, Dhanmondi, Gulshan and Banani), each with its own owner login, opening hours, sample services and one staff member without a login. Both scripts can be run again without making duplicates.
+
+The 20 shops use the names, areas and types (men's, women's or unisex) of real salons, so the listing looks realistic. They are demo entries and are not connected to the salons. Their map pins are approximate, and their services and prices are samples. They have no bookings, reviews or ratings, because nothing invented is attached to a real name. The owner logins use `example.com` addresses and have no password. Photos are added from `backend/scripts/demo_photos/` and are used only for shops where the team has the right to use them.
+
+To remove the 20 shops, their photos and their owner logins, run `python -m scripts.seed_shops --remove` from the `backend` folder.
