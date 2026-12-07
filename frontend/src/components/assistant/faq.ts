@@ -23,6 +23,8 @@ export type FaqTopic = (typeof FAQ_TOPICS)[number]
 // Keywords per topic. A keyword that has Latin letters must match the start of a word
 // ("cancel" also finds "cancelling"); a Bengali keyword may match anywhere in a word,
 // because Bengali words take endings ("বুকিং" also finds "বুকিংয়ের").
+// A short single English word (4 letters or fewer, such as "star" or "real") must be the whole
+// word, so "star" does not find "start" and "real" does not find "really".
 const KEYWORDS: Record<FaqTopic, string[]> = {
   howToBook: [
     'how to book', 'how do i book', 'how can i book', 'make a booking', 'book a', 'booking steps',
@@ -44,7 +46,7 @@ const KEYWORDS: Record<FaqTopic, string[]> = {
     'বাতিল', 'ক্যানসেল', 'ক্যান্সেল', 'সময় বদল', 'সময় পরিবর্তন', 'রিশিডিউল', 'ফেরত', 'রিফান্ড',
   ],
   noShow: [
-    'no show', 'no-show', 'noshow', 'missed', 'did not come', "didn't come", 'did not show', 'not come',
+    'no show', 'no-show', 'noshow', 'miss', 'miss my', 'miss the', 'missed', 'did not come', "didn't come", 'did not show', 'not come',
     'না এলে', 'না আসলে', 'আসতে না পারলে', 'নো শো', 'নো-শো', 'অনুপস্থিত', 'হাজির না',
   ],
   queue: [
@@ -94,11 +96,14 @@ const HAS_LATIN = /[a-z]/
 
 // A keyword that is only a number or only symbols (such as "30%") becomes just "30": ignore it
 // unless it is a real word, so a typed "30" cannot pick a topic by accident.
-const PREPARED: { topic: FaqTopic; word: string; latin: boolean }[] = FAQ_TOPICS.flatMap((topic) =>
+const PREPARED: { topic: FaqTopic; word: string; latin: boolean; whole: boolean }[] = FAQ_TOPICS.flatMap((topic) =>
   KEYWORDS[topic]
     .map((raw) => normalizeQuestion(raw))
     .filter((word) => word.length >= 2 && !/^\p{N}+$/u.test(word))
-    .map((word) => ({ topic, word, latin: HAS_LATIN.test(word) })),
+    .map((word) => {
+      const latin = HAS_LATIN.test(word)
+      return { topic, word, latin, whole: latin && word.length <= 4 && !word.includes(' ') }
+    }),
 )
 
 const MAX_QUESTION_LENGTH = 200
@@ -112,8 +117,8 @@ export function matchFaq(question: string): FaqTopic | null {
   if (text.trim() === '') return null
 
   const score = new Map<FaqTopic, { count: number; length: number }>()
-  for (const { topic, word, latin } of PREPARED) {
-    const found = latin ? text.includes(` ${word}`) : text.includes(word)
+  for (const { topic, word, latin, whole } of PREPARED) {
+    const found = whole ? text.includes(` ${word} `) : latin ? text.includes(` ${word}`) : text.includes(word)
     if (!found) continue
     const now = score.get(topic) ?? { count: 0, length: 0 }
     score.set(topic, { count: now.count + 1, length: now.length + word.length })
