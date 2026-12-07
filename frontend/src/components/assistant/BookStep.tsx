@@ -236,11 +236,12 @@ export default function BookStep({ booking, jump, finish, onNavigate }: BookStep
 // The screen after a successful booking.
 interface DoneStepProps {
   booked: BookedInfo
-  onRestart: () => void
+  onRestart: () => void // book another: starts the questions again
+  onAsk: () => void // opens the question path
   onNavigate: () => void
 }
 
-export function DoneStep({ booked, onRestart, onNavigate }: DoneStepProps) {
+export function DoneStep({ booked, onRestart, onAsk, onNavigate }: DoneStepProps) {
   const { t } = useTranslation('assistant')
   const format = useBookingFormat()
   const params = { shop: booked.shopName, when: format.dateTime(booked.startsAt) }
@@ -258,6 +259,9 @@ export function DoneStep({ booked, onRestart, onNavigate }: DoneStepProps) {
         </Link>
         <Button variant="secondary" onClick={onRestart}>
           {t('flow.done.again')}
+        </Button>
+        <Button variant="secondary" onClick={onAsk}>
+          {t('flow.done.ask')}
         </Button>
       </div>
     </>

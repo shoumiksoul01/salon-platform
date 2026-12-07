@@ -105,6 +105,10 @@ Needs the 20 demo shops (`seed_shops.py`) and the customer login. The round gold
 - [ ] `slot_taken`: open the same chat in two browsers, tap the same time in both, confirm in the first, then in the second. The second says the time was just taken and shows the other times.
 - [ ] A shop that does not allow pay at shop shows a button to the shop page instead of a confirm button.
 - [ ] Ask a question: press each of the 15 buttons and read the answer in English. Type "how do I cancel" and "deposit"; the right answer comes. Type nonsense; the chat says it has no answer and shows the buttons again.
+- [ ] Typing mistakes: type "cancle my booking". The chat says it has no answer, then "Did you mean one of these?" with the cancel button. A link "About this platform" opens the About page. Nonsense gives no suggestions, only the link and the buttons.
+- [ ] Greeting: the first message starts with "Good morning!", "Good afternoon!", "Good evening!" or "Hello!" for the Dhaka time of day, in both languages.
+- [ ] After a booking: the screen shows "View receipt", "Book another" (starts the questions at once) and "Ask a question" (opens the FAQ).
+- [ ] Areas: pick Gulshan once, press Restart, go to the area question again. Gulshan is the first button.
 - [ ] Switch to Bengali and repeat a few: press a button, and type Bengali words such as "বাতিল" and "রিভিউ". The panel, the buttons and the answers are all Bengali.
 - [ ] Layout: at 360 px width the chat fills the whole screen (the round button is hidden while it is open, Close works), and the cards do not shrink. On a desktop it is a panel at the bottom right. The questions show "Step 1 of 5" to "Step 5 of 5" with a thin gold bar, the assistant's messages have a small round icon, and three dots move while it looks for shops. On a desktop it does not cover the whole page. Tab reaches every button in a sensible order.
 - [ ] Restart: the restart button is visible at every step and starts again from the two buttons. Reload the page in the middle of the flow: the chat comes back where it was (same tab).

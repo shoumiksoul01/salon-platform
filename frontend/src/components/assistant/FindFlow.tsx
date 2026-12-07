@@ -25,7 +25,8 @@ interface FindFlowProps {
   back: Assistant['back']
   pickTime: Assistant['pickTime']
   finish: Assistant['finish']
-  restart: Assistant['restart']
+  restart: () => void // book another: the questions start again
+  onAsk: () => void // opens the question path
   onNavigate: () => void // closes the chat (used by the links)
 }
 
@@ -88,6 +89,23 @@ function toParams(answers: FindAnswers): SuggestionParams {
 
 const NO_PLACE = { area: undefined, lat: undefined, lng: undefined }
 
+// The area picked last time in this tab is shown first. Storage can be blocked: then nothing is kept.
+const LAST_AREA_KEY = 'assistant:lastArea'
+function readLastArea(): string | null {
+  try {
+    return sessionStorage.getItem(LAST_AREA_KEY)
+  } catch {
+    return null
+  }
+}
+function saveLastArea(area: string) {
+  try {
+    sessionStorage.setItem(LAST_AREA_KEY, area)
+  } catch {
+    // ignore
+  }
+}
+
 // Which question the customer is on, out of five ("when" is two buttons: the day, then the time).
 const PROGRESS: Partial<Record<FindStep, number>> = { service: 1, gender: 2, place: 3, budget: 4, date: 5, part: 5 }
 const PROGRESS_TOTAL = 5
@@ -112,7 +130,7 @@ function Progress({ current }: { current: number }) {
   )
 }
 
-export default function FindFlow({ state, answer, jump, back, pickTime, finish, restart, onNavigate }: FindFlowProps) {
+export default function FindFlow({ state, answer, jump, back, pickTime, finish, restart, onAsk, onNavigate }: FindFlowProps) {
   const { t } = useTranslation('assistant')
   const format = useBookingFormat()
   const { step, answers, booking, booked } = state
@@ -160,7 +178,7 @@ export default function FindFlow({ state, answer, jump, back, pickTime, finish, 
 
   // After a booking only the "booked" screen is shown, nothing of the old conversation.
   if (step === 'done' && booked) {
-    return <DoneStep booked={booked} onRestart={restart} onNavigate={onNavigate} />
+    return <DoneStep booked={booked} onRestart={restart} onAsk={onAsk} onNavigate={onNavigate} />
   }
 
   const earlier = FIND_STEPS.slice(0, FIND_STEPS.indexOf(step)).filter((s) => s !== 'results')
@@ -372,6 +390,7 @@ function PlaceStep({ selected, answer }: PlaceStepProps) {
   const { t } = useTranslation('assistant')
   const [areas, setAreas] = useState<string[]>(FALLBACK_AREAS)
   const [location, setLocation] = useState<'idle' | 'asking' | 'failed'>('idle')
+  const [lastArea] = useState(readLastArea)
 
   useEffect(() => {
     let cancelled = false
@@ -417,13 +436,16 @@ function PlaceStep({ selected, answer }: PlaceStepProps) {
         </p>
       )}
       <div className={styles.chips}>
-        {areas.map((area) => (
+        {(lastArea && areas.includes(lastArea) ? [lastArea, ...areas.filter((a) => a !== lastArea)] : areas).map((area) => (
           <button
             key={area}
             type="button"
             className={styles.chip}
             aria-pressed={selected.place === 'area' && selected.area === area}
-            onClick={() => answer({ place: 'area', area, lat: undefined, lng: undefined }, 'budget')}
+            onClick={() => {
+              saveLastArea(area)
+              answer({ place: 'area', area, lat: undefined, lng: undefined }, 'budget')
+            }}
           >
             {area}
           </button>

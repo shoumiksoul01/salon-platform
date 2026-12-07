@@ -1,24 +1,31 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Input } from '../ui'
-import { FAQ_TOPICS, matchFaq } from './faq'
+import { FAQ_TOPICS, matchFaq, nearTopics } from './faq'
 import type { FaqTopic } from './faq'
 import MessageBubble from './MessageBubble'
 import styles from './FaqFlow.module.css'
 
 // FAQ answers are verified, fixed locale text. This flow does not call the server.
-export default function FaqFlow() {
+interface FaqFlowProps {
+  onNavigate: () => void // closes the chat when a link is opened
+}
+
+export default function FaqFlow({ onNavigate }: FaqFlowProps) {
   const { t } = useTranslation('assistant')
   const [question, setQuestion] = useState('')
   const [lastQuestion, setLastQuestion] = useState('')
   const [activeTopic, setActiveTopic] = useState<FaqTopic | null>(null)
   const [noMatch, setNoMatch] = useState(false)
+  const [near, setNear] = useState<FaqTopic[]>([])
 
   function chooseTopic(topic: FaqTopic) {
     setLastQuestion(t(`qa.topics.${topic}.q`))
     setActiveTopic(topic)
     setNoMatch(false)
+    setNear([])
     setQuestion('')
   }
 
@@ -30,6 +37,7 @@ export default function FaqFlow() {
     setLastQuestion(value)
     setActiveTopic(topic)
     setNoMatch(topic === null)
+    setNear(topic === null ? nearTopics(value) : [])
     setQuestion('')
   }
 
@@ -40,6 +48,23 @@ export default function FaqFlow() {
       {lastQuestion && <MessageBubble from="user">{lastQuestion}</MessageBubble>}
       {activeTopic && <MessageBubble>{t(`qa.topics.${activeTopic}.a`)}</MessageBubble>}
       {noMatch && <MessageBubble>{t('qa.noMatch')}</MessageBubble>}
+      {noMatch && near.length > 0 && (
+        <>
+          <MessageBubble>{t('qa.didYouMean')}</MessageBubble>
+          <div className={styles.chips}>
+            {near.map((topic) => (
+              <Button key={topic} variant="secondary" className={styles.chip} onClick={() => chooseTopic(topic)}>
+                {t(`qa.topics.${topic}.q`)}
+              </Button>
+            ))}
+          </div>
+        </>
+      )}
+      {noMatch && (
+        <Link className={styles.link} to="/about" onClick={onNavigate}>
+          {t('qa.about')}
+        </Link>
+      )}
       {(activeTopic || noMatch) && <MessageBubble>{t('qa.more')}</MessageBubble>}
 
       <div className={styles.chips}>

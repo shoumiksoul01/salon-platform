@@ -3,7 +3,7 @@
   "open": "Open the booking assistant",
   "close": "Close",
   "restart": "Start over",
-  "greeting": "Hi! I can help you find a salon and book a time, or answer a question. What would you like to do?",
+  "greeting": "I can help you find a salon and book a time, or answer a question. What would you like to do?",
   "find": "Find and book a salon",
   "faq": "Ask a question",
   "qa": {
@@ -73,7 +73,9 @@
         "q": "Where are my bookings?",
         "a": "Log in with your customer account and open My bookings. Your upcoming and past bookings are there, and you can cancel, reschedule, confirm that you are coming, or write a review from the same page."
       }
-    }
+    },
+    "didYouMean": "Did you mean one of these?",
+    "about": "About this platform"
   },
   "flow": {
     "q": {
@@ -182,8 +184,15 @@
       "confirmed": "{{shop}}, {{when}}. You pay at the shop.",
       "pending": "{{shop}}, {{when}}. It will wait until the shop accepts it.",
       "receipt": "View receipt",
-      "again": "Start over"
+      "again": "Book another",
+      "ask": "Ask a question"
     },
     "progress": "Step {{current}} of {{total}}"
+  },
+  "hello": {
+    "morning": "Good morning!",
+    "afternoon": "Good afternoon!",
+    "evening": "Good evening!",
+    "other": "Hello!"
   }
 }

@@ -16,6 +16,17 @@ export default function ChatWidget() {
   return <Widget />
 }
 
+// The hour in Dhaka, whatever the visitor's clock says, as a greeting key.
+function helloKey(): 'morning' | 'afternoon' | 'evening' | 'other' {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: 'numeric', hourCycle: 'h23' }).format(new Date()),
+  )
+  if (hour >= 5 && hour < 12) return 'morning'
+  if (hour >= 12 && hour < 17) return 'afternoon'
+  if (hour >= 17 && hour < 21) return 'evening'
+  return 'other'
+}
+
 function Widget() {
   const { t } = useTranslation('assistant')
   const { state, go, restart, answer, jump, back, pickTime, finish } = useAssistant()
@@ -64,7 +75,9 @@ function Widget() {
           <div className={styles.messages} aria-live="polite">
             {state.view === 'home' ? (
               <>
-                <MessageBubble>{t('greeting')}</MessageBubble>
+                <MessageBubble>
+                  <strong>{t(`hello.${helloKey()}`)}</strong> {t('greeting')}
+                </MessageBubble>
                 <div className={styles.choices}>
                   <Button variant="secondary" onClick={() => go('find')}>
                     {t('find')}
@@ -82,11 +95,15 @@ function Widget() {
                 back={back}
                 pickTime={pickTime}
                 finish={finish}
-                restart={restart}
+                restart={() => {
+                  restart()
+                  go('find')
+                }}
+                onAsk={() => go('faq')}
                 onNavigate={close}
               />
             ) : state.view === 'faq' ? (
-              <FaqFlow />
+              <FaqFlow onNavigate={close} />
             ) : null}
           </div>
         </div>

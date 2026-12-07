@@ -56,6 +56,31 @@
   cursor: not-allowed;
 }
 
+/* A short highlight under the finger or the click. */
+.chip,
+.slotButton {
+  transition: transform 80ms ease-out, background-color 80ms ease-out, border-color 80ms ease-out;
+}
+
+.chip:active:not(:disabled),
+.slotButton:active {
+  transform: scale(0.96);
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .slotButton {
+    transition: none;
+  }
+
+  .chip:active:not(:disabled),
+  .slotButton:active {
+    transform: none;
+  }
+}
+
 .chip:focus-visible,
 .slotButton:focus-visible,
 .viewShop:focus-visible {

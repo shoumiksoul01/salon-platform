@@ -17,6 +17,12 @@
   text-align: start;
 }
 
+.link {
+  align-self: flex-start;
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+}
+
 .form {
   display: flex;
   align-items: stretch;

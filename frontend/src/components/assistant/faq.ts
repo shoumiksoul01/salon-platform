@@ -127,6 +127,39 @@ const PREPARED: { topic: FaqTopic; word: string; latin: boolean; whole: boolean 
 
 const MAX_QUESTION_LENGTH = 200
 
+// When nothing matched: topics that have a keyword word starting like a typed word (the first
+// four letters are the same, both words 5 letters or more). This catches typing mistakes such as
+// "cancle" or "paymnet". Only used for "Did you mean", never as an answer.
+// A typed word counts once for a topic. Little question words, and word starts that belong to
+// three or more topics (such as "book"), say nothing about the topic and are skipped.
+const SKIP_WORDS = new Set(['where', 'there', 'which', 'would', 'could', 'should', 'about', 'these', 'those', 'their', 'other'])
+
+const TOPICS_BY_START = new Map<string, Set<FaqTopic>>()
+for (const { topic, word, latin } of PREPARED) {
+  if (!latin) continue
+  for (const part of word.split(' ')) {
+    if (part.length < 5) continue
+    const start = part.slice(0, 4)
+    TOPICS_BY_START.set(start, (TOPICS_BY_START.get(start) ?? new Set<FaqTopic>()).add(topic))
+  }
+}
+
+export function nearTopics(question: string, max = 3): FaqTopic[] {
+  const typed = normalizeQuestion(question.slice(0, MAX_QUESTION_LENGTH))
+    .split(' ')
+    .filter((word) => word.length >= 5 && HAS_LATIN.test(word) && !SKIP_WORDS.has(word))
+
+  const hits = new Map<FaqTopic, number>()
+  for (const word of typed) {
+    const topics = TOPICS_BY_START.get(word.slice(0, 4))
+    if (!topics || topics.size >= 3) continue
+    for (const topic of topics) hits.set(topic, (hits.get(topic) ?? 0) + 1)
+  }
+  return FAQ_TOPICS.filter((topic) => hits.has(topic))
+    .sort((a, b) => (hits.get(b) ?? 0) - (hits.get(a) ?? 0))
+    .slice(0, max)
+}
+
 // The best topic for a typed question, or null when nothing fits well enough.
 // Score = how many different keywords were found. The longest matched keyword text breaks a tie
 // (a longer phrase is more specific); after that the order of FAQ_TOPICS decides, so the
