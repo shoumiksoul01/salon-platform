@@ -98,15 +98,15 @@ export default function FindFlow({ state, answer, jump, back, onNavigate }: Find
 
   const serviceLabel = (word: string) => {
     const chip = SERVICE_CHIPS.find((c) => c.word === word)
-    return chip ? t(`find.services.${chip.id}`) : word
+    return chip ? t(`flow.services.${chip.id}`) : word
   }
   const dayLabel = (day: string) => {
-    if (day === dhakaDay(0)) return t('find.today')
-    if (day === dhakaDay(1)) return t('find.tomorrow')
+    if (day === dhakaDay(0)) return t('flow.today')
+    if (day === dhakaDay(1)) return t('flow.tomorrow')
     return format.day(day)
   }
   const budgetLabel = (poisha: number) =>
-    poisha === 0 ? t('find.budgets.none') : t('find.budgets.under', { amount: format.money(poisha) })
+    poisha === 0 ? t('flow.budgets.none') : t('flow.budgets.under', { amount: format.money(poisha) })
 
   // What the customer answered, as the text of their reply.
   function describe(question: FindStep): string {
@@ -114,17 +114,17 @@ export default function FindFlow({ state, answer, jump, back, onNavigate }: Find
       case 'service':
         return answers.services.map(serviceLabel).join(', ')
       case 'gender':
-        return answers.gender ? t(`find.genders.${answers.gender}`) : ''
+        return answers.gender ? t(`flow.genders.${answers.gender}`) : ''
       case 'place':
-        if (answers.place === 'location') return t('find.places.location')
+        if (answers.place === 'location') return t('flow.places.location')
         if (answers.place === 'area') return answers.area ?? ''
-        return t('find.places.anywhere')
+        return t('flow.places.anywhere')
       case 'budget':
         return budgetLabel(answers.maxTotalPoisha ?? 0)
       case 'date':
         return answers.date ? dayLabel(answers.date) : ''
       case 'part':
-        return answers.partOfDay ? t(`find.parts.${answers.partOfDay}`) : ''
+        return answers.partOfDay ? t(`flow.parts.${answers.partOfDay}`) : ''
       default:
         return ''
     }
@@ -155,7 +155,7 @@ export default function FindFlow({ state, answer, jump, back, onNavigate }: Find
               aria-pressed={answers.gender === gender}
               onClick={() => answer({ gender }, 'place')}
             >
-              {t(`find.genders.${gender}`)}
+              {t(`flow.genders.${gender}`)}
             </button>
           ))}
         </div>
@@ -201,7 +201,7 @@ export default function FindFlow({ state, answer, jump, back, onNavigate }: Find
               aria-pressed={answers.partOfDay === part}
               onClick={() => answer({ partOfDay: part }, 'results')}
             >
-              {t(`find.parts.${part}`)}
+              {t(`flow.parts.${part}`)}
             </button>
           ))}
         </div>
@@ -216,20 +216,20 @@ export default function FindFlow({ state, answer, jump, back, onNavigate }: Find
     <>
       {earlier.map((question) => (
         <div key={question} className={styles.exchange}>
-          <MessageBubble>{t(`find.q.${question}`)}</MessageBubble>
+          <MessageBubble>{t(`flow.q.${question}`)}</MessageBubble>
           <MessageBubble from="user">{describe(question)}</MessageBubble>
         </div>
       ))}
 
       <div ref={questionRef} tabIndex={-1} className={styles.question}>
-        <MessageBubble>{t(`find.q.${step}`)}</MessageBubble>
+        <MessageBubble>{t(`flow.q.${step}`)}</MessageBubble>
       </div>
 
       {controls}
 
       <div>
         <Button variant="ghost" onClick={back}>
-          {t('find.back')}
+          {t('flow.back')}
         </Button>
       </div>
     </>
@@ -274,7 +274,7 @@ function ServiceStep({ initial, label, onDone }: ServiceStepProps) {
 
   return (
     <div className={styles.step}>
-      <p className={styles.hint}>{t('find.serviceHint', { max: MAX_SERVICES })}</p>
+      <p className={styles.hint}>{t('flow.serviceHint', { max: MAX_SERVICES })}</p>
       <div className={styles.chips}>
         {words.map((word) => {
           const on = picked.includes(word)
@@ -298,15 +298,15 @@ function ServiceStep({ initial, label, onDone }: ServiceStepProps) {
           maxLength={60}
           disabled={full}
           onChange={(event) => setTyped(event.target.value)}
-          aria-label={t('find.typeService')}
-          placeholder={t('find.typeService')}
+          aria-label={t('flow.typeService')}
+          placeholder={t('flow.typeService')}
         />
         <Button type="submit" variant="secondary" disabled={full || typed.trim() === ''}>
-          {t('find.add')}
+          {t('flow.add')}
         </Button>
       </form>
       <Button disabled={picked.length === 0} onClick={() => onDone(picked)}>
-        {t('find.next')}
+        {t('flow.next')}
       </Button>
     </div>
   )
@@ -361,11 +361,11 @@ function PlaceStep({ selected, answer }: PlaceStepProps) {
   return (
     <div className={styles.step}>
       <Button variant="secondary" loading={location === 'asking'} onClick={askLocation}>
-        {t('find.places.location')}
+        {t('flow.places.location')}
       </Button>
       {location === 'failed' && (
         <p className={styles.note} role="status">
-          {t('find.locationFailed')}
+          {t('flow.locationFailed')}
         </p>
       )}
       <div className={styles.chips}>
@@ -386,7 +386,7 @@ function PlaceStep({ selected, answer }: PlaceStepProps) {
           aria-pressed={selected.place === 'anywhere'}
           onClick={() => answer({ place: 'anywhere', ...NO_PLACE }, 'budget')}
         >
-          {t('find.places.anywhere')}
+          {t('flow.places.anywhere')}
         </button>
       </div>
     </div>
@@ -438,11 +438,11 @@ function BudgetStep({ selected, label, onPick }: BudgetStepProps) {
           max={MAX_BUDGET_TAKA}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
-          aria-label={t('find.typeBudget')}
-          placeholder={t('find.typeBudget')}
+          aria-label={t('flow.typeBudget')}
+          placeholder={t('flow.typeBudget')}
         />
         <Button type="submit" variant="secondary" disabled={!typedOk}>
-          {t('find.set')}
+          {t('flow.set')}
         </Button>
       </form>
     </div>
@@ -498,8 +498,8 @@ function ResultsStep({ answers, answer, jump, onNavigate }: ResultsStepProps) {
   if (outcome === null || outcome.request !== request) {
     return (
       <>
-        <MessageBubble>{t('find.loading')}</MessageBubble>
-        {slowFor === request && <MessageBubble>{t('find.waking')}</MessageBubble>}
+        <MessageBubble>{t('flow.loading')}</MessageBubble>
+        {slowFor === request && <MessageBubble>{t('flow.waking')}</MessageBubble>}
       </>
     )
   }
@@ -507,10 +507,10 @@ function ResultsStep({ answers, answer, jump, onNavigate }: ResultsStepProps) {
   if (outcome.data === null) {
     return (
       <>
-        <MessageBubble>{t('find.error')}</MessageBubble>
+        <MessageBubble>{t('flow.error')}</MessageBubble>
         <div>
           <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>
-            {t('find.retry')}
+            {t('flow.retry')}
           </Button>
         </div>
       </>
@@ -522,7 +522,7 @@ function ResultsStep({ answers, answer, jump, onNavigate }: ResultsStepProps) {
   if (items.length > 0) {
     return (
       <>
-        <MessageBubble>{t('find.resultsIntro', { shops: items.length })}</MessageBubble>
+        <MessageBubble>{t('flow.resultsIntro', { shops: items.length })}</MessageBubble>
         {items.map((item) => (
           <SuggestionCard
             key={item.shop.id}
@@ -534,10 +534,10 @@ function ResultsStep({ answers, answer, jump, onNavigate }: ResultsStepProps) {
         ))}
         <div className={styles.chips}>
           <Button variant="secondary" onClick={() => jump('date')}>
-            {t('find.fix.anotherDay')}
+            {t('flow.fix.anotherDay')}
           </Button>
           <Button variant="secondary" onClick={() => jump('budget')}>
-            {t('find.fix.changeBudget')}
+            {t('flow.fix.changeBudget')}
           </Button>
         </div>
       </>
@@ -548,41 +548,41 @@ function ResultsStep({ answers, answer, jump, onNavigate }: ResultsStepProps) {
   const why = reason ?? 'no_service_match'
   return (
     <>
-      <MessageBubble>{t(`find.reasons.${why}`)}</MessageBubble>
+      <MessageBubble>{t(`flow.reasons.${why}`)}</MessageBubble>
       <div className={styles.chips}>
         {why === 'no_service_match' && (
           <Button variant="secondary" onClick={() => jump('service')}>
-            {t('find.fix.changeService')}
+            {t('flow.fix.changeService')}
           </Button>
         )}
         {why === 'no_shop_in_area' && (
           <>
             <Button variant="secondary" onClick={() => jump('place')}>
-              {t('find.fix.anotherArea')}
+              {t('flow.fix.anotherArea')}
             </Button>
             <Button variant="secondary" onClick={() => answer({ place: 'anywhere', ...NO_PLACE }, 'results')}>
-              {t('find.places.anywhere')}
+              {t('flow.places.anywhere')}
             </Button>
           </>
         )}
         {why === 'over_budget' && (
           <>
             <Button variant="secondary" onClick={() => jump('budget')}>
-              {t('find.fix.changeBudget')}
+              {t('flow.fix.changeBudget')}
             </Button>
             <Button variant="secondary" onClick={() => answer({ maxTotalPoisha: 0 }, 'results')}>
-              {t('find.budgets.none')}
+              {t('flow.budgets.none')}
             </Button>
           </>
         )}
         {why === 'no_free_slot' && (
           <>
             <Button variant="secondary" onClick={() => jump('date')}>
-              {t('find.fix.anotherDay')}
+              {t('flow.fix.anotherDay')}
             </Button>
             {answers.partOfDay !== 'any' && (
               <Button variant="secondary" onClick={() => answer({ partOfDay: 'any' }, 'results')}>
-                {t('find.parts.any')}
+                {t('flow.parts.any')}
               </Button>
             )}
           </>

@@ -35,9 +35,9 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
         <p className={styles.meta}>
           {[
             shop.area,
-            showDistance ? t('find.card.distance', { km: number.format(shop.distance_km) }) : null,
+            showDistance ? t('flow.card.distance', { km: number.format(shop.distance_km) }) : null,
             shop.review_count > 0
-              ? t('find.card.rating', { rating: number.format(shop.rating_average), reviews: shop.review_count })
+              ? t('flow.card.rating', { rating: number.format(shop.rating_average), reviews: shop.review_count })
               : null,
           ]
             .filter(Boolean)
@@ -47,10 +47,10 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
         <div className={styles.badges}>
           {shop.is_open_now && (
             <Badge variant="success">
-              {shop.closes_at ? t('find.card.openUntil', { time: shop.closes_at }) : t('find.card.open')}
+              {shop.closes_at ? t('flow.card.openUntil', { time: shop.closes_at }) : t('flow.card.open')}
             </Badge>
           )}
-          {item.has_offer && <Badge variant="info">{t('find.card.offer')}</Badge>}
+          {item.has_offer && <Badge variant="info">{t('flow.card.offer')}</Badge>}
         </div>
 
         <ul className={styles.serviceList}>
@@ -62,11 +62,11 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
           ))}
         </ul>
         <p className={styles.total}>
-          <span>{t('find.card.total')}</span>
+          <span>{t('flow.card.total')}</span>
           <strong>{format.money(item.total_poisha)}</strong>
         </p>
 
-        <p className={styles.slotsLabel}>{t('find.card.freeTimes', { day: format.day(day) })}</p>
+        <p className={styles.slotsLabel}>{t('flow.card.freeTimes', { day: format.day(day) })}</p>
         <ul className={styles.slots}>
           {item.slots.map((slot) => (
             <li key={slot.starts_at}>
@@ -82,7 +82,7 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
         </ul>
 
         <Link className={styles.viewShop} to={`/shops/${shop.id}`} onClick={onNavigate}>
-          {t('find.card.viewShop')}
+          {t('flow.card.viewShop')}
         </Link>
       </div>
     </article>

@@ -4,7 +4,10 @@
   "close": "Close",
   "restart": "Start over",
   "greeting": "Hi! I can help you find a salon and book a time, or answer a question. What would you like to do?",
-  "find": {
+  "find": "Find and book a salon",
+  "faq": "Ask a question",
+  "soon": "This part is not ready yet.",
+  "flow": {
     "q": {
       "service": "What do you need?",
       "gender": "Who is it for?",
@@ -81,7 +84,5 @@
       "changeService": "Change service",
       "anotherArea": "Choose another area"
     }
-  },
-  "faq": "Ask a question",
-  "soon": "This part is not ready yet."
+  }
 }
