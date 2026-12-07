@@ -26,6 +26,22 @@ Register with email code, login, reset password, route guards for the four roles
 - The Supabase project pauses after a week without use.
 - Everything runs at zero cost.
 
+## Decisions (7 December 2026)
+
+- **Staff invite (FR-01.5):** kept as built. The owner adds a staff member with an email; the staff member gets the "Reset password" email with a 6-digit code, opens `/reset-password`, enters the email and the code, and sets a password. Checked on the real Supabase on 7 December.
+- **Deactivated staff:** no `staff.is_active` check was added to the token check, so a deactivated staff member's session can keep working for up to an hour (the token lifetime). Accepted as a known limit.
+- **Reviewer name:** shop details show the reviewer's full name.
+- **Schema:** accepted as built: `staff.email`; per-shop booking defaults (deposit 30%, cancellation window 4 hours, confirmation request 2 hours); `payments.refunded_poisha` with a `refunds` table; `profiles.preferred_language`.
+
+## Known limits
+
+- A pending booking whose payment hold has expired stays `pending` until the next booking attempt for that staff member cancels it.
+- For "anyone available" the first free person by name is chosen.
+- Queue waiting times ignore breaks, time off and working hours. Marking a booking as arrived on the bookings page does not add the person to the queue.
+- No notification yet for the arrive, start, complete and no-show steps; the staff member is not told when a booking is moved or cancelled.
+- Service pictures that are uploaded but never saved stay in storage; the header can show the old name until the page is reloaded after a profile change.
+- Secrets that were shared in chats and screenshots during development were not rotated (accepted risk; the database holds test data only).
+
 ## Test data
 
 The database is the shared dev project. Delete test accounts and test shops before the demo.
