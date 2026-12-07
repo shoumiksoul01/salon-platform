@@ -107,8 +107,13 @@ def remove(conn, shop_id) -> None:
     print(f"Removed {len(deleted)} demo bookings with their reviews, report, complaint and payments.")
 
 
+def say(text: str) -> None:
+    print(text, flush=True)
+
+
 def add(conn, shop: dict) -> None:
     shop_id = shop["id"]
+    say("Working. The database is far away, so this takes one to two minutes. Please wait, do not press Ctrl+C.")
 
     # The shop: approved, with a map pin and every payment mode, only where blank.
     conn.execute(
@@ -137,6 +142,8 @@ def add(conn, shop: dict) -> None:
             "values (%s, %s, '10:00', '20:00', %s) on conflict do nothing",
             (shop_id, day, day == 5),  # Friday (5) closed
         )
+
+    say("Shop details and opening hours done.")
 
     # Staff: at least two active members; new ones have no login.
     staff = conn.execute(
@@ -192,6 +199,8 @@ def add(conn, shop: dict) -> None:
                     (sid, day, day == 5),
                 )
 
+    say("Staff and services done.")
+
     # One offer on the first two services.
     title = "Weekend Special: 15% off"
     offer = conn.execute("select id from offers where shop_id = %s and title = %s", (shop_id, title)).fetchone()
@@ -208,6 +217,7 @@ def add(conn, shop: dict) -> None:
                 (offer["id"], service["id"]),
             )
 
+    say("Offer done. Adding bookings and reviews...")
     customers = conn.execute(
         "select id from profiles where role = 'customer' order by created_at limit 3"
     ).fetchall()
@@ -281,6 +291,7 @@ def add(conn, shop: dict) -> None:
         if make_booking(20 + k, day, hour, picks, staff_n, "confirmed", cust_n, mode=mode):
             added += 1
 
+    say("Bookings and reviews done. Saving...")
     refresh_rating(conn, shop_id)
 
     # One report from the owner on the 3-star review, one complaint from a customer about that visit.
