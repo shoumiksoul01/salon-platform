@@ -1,0 +1,31 @@
+# What is real and what is simulated
+
+One page for the report and the demo. Status as of 7 December 2026, checked against the deployed app (Cloudflare frontend, Render API, Supabase database).
+
+## Simulated or partial
+
+| Part | What happens | Why |
+|---|---|---|
+| Online payment (deposit and full), FR-07.1 and FR-07.2 | A sandbox call (`POST /bookings/{id}/pay`) confirms the booking and writes a payment row. No money moves and no gateway (bKash, Nagad, card) is called. The sandbox payment always succeeds. | A real SSLCommerz integration was cut for time. |
+| Refunds, FR-07.3 | A refund is a record in the database (when a booking is rejected, cancelled by the shop or released by the system). No money is returned. | Follows from the payment above. |
+| SMS | Messages are written to the server log only. | No SMS provider. |
+| Notification emails | Real only if `EMAIL_BACKEND=smtp` and the SMTP values are set on the server; otherwise they are written to the log. Sign-up and reset codes are real (Supabase through Brevo). | Depends on the Brevo sender setup. |
+| Commission and plans, FR-10.3 | The admin can create plans, and a plan is recorded on a shop. No commission or fee is taken from any money. There is no admin button to give a shop a plan (only `PUT /admin/shops/{id}/plan`). | Needs real payments first. |
+| Repeated no-shows | A warning count is kept. The customer is not restricted. | Left out for time. |
+| Profile (C-05) | No profile photo and no in-app password change. Password reset by email works. | Left out for time. |
+| Live queue updates | The queue pages ask the server again every 10 seconds. There is no push or realtime channel. | Simpler and free. |
+| Smart features in `ml/` | Not built (recommender, sentiment, no-show prediction, chatbot). | Optional extras. |
+
+## Real
+
+Register with email code, login, reset password, route guards for the four roles; profile and language; shop setup with licence upload and map pin; services, offers, photos and virtual tour; staff with their own logins and availability; discovery (nearby, search, filters, shop details); slot booking with the database blocking double booking; pay at shop; receipt; owner and staff actions (accept, reject, arrive, start, complete, no-show); customer cancel and reschedule; arrival request and confirmation; the two scheduled jobs (GitHub Actions calls the API every 10 minutes); live queue for owner, staff and customer; reviews and owner replies; reports and complaints with admin moderation and an audit log; owner and admin dashboards; CSV report; in-app notifications for every role.
+
+## Free-tier behaviour to mention
+
+- The Render server sleeps when idle. The first request after a quiet time takes about 50 seconds.
+- The Supabase project pauses after a week without use.
+- Everything runs at zero cost.
+
+## Test data
+
+The database is the shared dev project. Delete test accounts and test shops before the demo.
