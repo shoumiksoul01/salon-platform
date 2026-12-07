@@ -106,7 +106,7 @@ Needs the 20 demo shops (`seed_shops.py`) and the customer login. The round gold
 - [ ] A shop that does not allow pay at shop shows a button to the shop page instead of a confirm button.
 - [ ] Ask a question: press each of the 15 buttons and read the answer in English. Type "how do I cancel" and "deposit"; the right answer comes. Type nonsense; the chat says it has no answer and shows the buttons again.
 - [ ] Switch to Bengali and repeat a few: press a button, and type Bengali words such as "বাতিল" and "রিভিউ". The panel, the buttons and the answers are all Bengali.
-- [ ] Layout: at 360 px width the panel fits the screen, sits above the phone bottom bar, and the cards do not shrink. On a desktop it does not cover the whole page. Tab reaches every button in a sensible order.
+- [ ] Layout: at 360 px width the chat fills the whole screen (the round button is hidden while it is open, Close works), and the cards do not shrink. On a desktop it is a panel at the bottom right. The questions show "Step 1 of 5" to "Step 5 of 5" with a thin gold bar, the assistant's messages have a small round icon, and three dots move while it looks for shops. On a desktop it does not cover the whole page. Tab reaches every button in a sensible order.
 - [ ] Restart: the restart button is visible at every step and starts again from the two buttons. Reload the page in the middle of the flow: the chat comes back where it was (same tab).
 - [ ] Kill switch: build the frontend with `VITE_ASSISTANT=off` (Cloudflare setting, then a new build). The round button is gone on every page, and the rest of the site works as before.
 

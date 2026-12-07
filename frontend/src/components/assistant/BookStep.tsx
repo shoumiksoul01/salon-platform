@@ -7,7 +7,7 @@ import { CheckoutError, confirmBooking } from '../../api/checkout'
 import { useAuth } from '../../auth/useAuth'
 import { useBookingFormat } from '../../hooks/useBookingFormat'
 import { Badge, Button } from '../ui'
-import MessageBubble from './MessageBubble'
+import MessageBubble, { TypingDots } from './MessageBubble'
 import type { BookedInfo, BookingChoice } from './useAssistant'
 import type { FindStep } from './useAssistant'
 import styles from './FindFlow.module.css'
@@ -84,7 +84,11 @@ export default function BookStep({ booking, jump, finish, onNavigate }: BookStep
   }
 
   if (outcome === null || outcome.request !== request) {
-    return <MessageBubble>{t('flow.book.loading')}</MessageBubble>
+    return (
+      <MessageBubble>
+        {t('flow.book.loading')} <TypingDots />
+      </MessageBubble>
+    )
   }
 
   if (outcome.data === 'failed') {

@@ -183,6 +183,7 @@
       "pending": "{{shop}}, {{when}}. It will wait until the shop accepts it.",
       "receipt": "View receipt",
       "again": "Start over"
-    }
+    },
+    "progress": "Step {{current}} of {{total}}"
   }
 }

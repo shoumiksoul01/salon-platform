@@ -7,7 +7,7 @@ import { searchShops } from '../../api/shops'
 import { useBookingFormat } from '../../hooks/useBookingFormat'
 import { Button, Input } from '../ui'
 import BookStep, { DoneStep } from './BookStep'
-import MessageBubble from './MessageBubble'
+import MessageBubble, { TypingDots } from './MessageBubble'
 import SuggestionCard from './SuggestionCard'
 import { FIND_STEPS, MAX_DAYS_AHEAD, MAX_SERVICES, dhakaDay, roundCoordinate } from './useAssistant'
 import type { FindAnswers, FindStep, useAssistant } from './useAssistant'
@@ -87,6 +87,30 @@ function toParams(answers: FindAnswers): SuggestionParams {
 }
 
 const NO_PLACE = { area: undefined, lat: undefined, lng: undefined }
+
+// Which question the customer is on, out of five ("when" is two buttons: the day, then the time).
+const PROGRESS: Partial<Record<FindStep, number>> = { service: 1, gender: 2, place: 3, budget: 4, date: 5, part: 5 }
+const PROGRESS_TOTAL = 5
+
+function Progress({ current }: { current: number }) {
+  const { t } = useTranslation('assistant')
+  const text = t('flow.progress', { current, total: PROGRESS_TOTAL })
+  return (
+    <div
+      className={styles.progress}
+      role="progressbar"
+      aria-label={text}
+      aria-valuemin={1}
+      aria-valuemax={PROGRESS_TOTAL}
+      aria-valuenow={current}
+    >
+      <span className={styles.progressText}>{text}</span>
+      <span className={styles.progressTrack} aria-hidden="true">
+        <span className={styles.progressFill} style={{ width: `${(current / PROGRESS_TOTAL) * 100}%` }} />
+      </span>
+    </div>
+  )
+}
 
 export default function FindFlow({ state, answer, jump, back, pickTime, finish, restart, onNavigate }: FindFlowProps) {
   const { t } = useTranslation('assistant')
@@ -232,8 +256,12 @@ export default function FindFlow({ state, answer, jump, back, pickTime, finish, 
       break
   }
 
+  const progress = PROGRESS[step]
+
   return (
     <>
+      {progress !== undefined && <Progress current={progress} />}
+
       {earlier.map((question) => (
         <div key={question} className={styles.exchange}>
           <MessageBubble>{t(`flow.q.${question}`)}</MessageBubble>
@@ -519,7 +547,9 @@ function ResultsStep({ answers, answer, jump, pickTime, onNavigate }: ResultsSte
   if (outcome === null || outcome.request !== request) {
     return (
       <>
-        <MessageBubble>{t('flow.loading')}</MessageBubble>
+        <MessageBubble>
+          {t('flow.loading')} <TypingDots />
+        </MessageBubble>
         {slowFor === request && <MessageBubble>{t('flow.waking')}</MessageBubble>}
       </>
     )
