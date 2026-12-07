@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +28,18 @@ export default function PublicLayout() {
   const navigate = useNavigate()
   const { status, user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  // The header gets smaller and a little see-through once the page has moved.
+  useEffect(() => {
+    function onScroll() {
+      // Two limits, so the header does not flicker when the page stops near the edge.
+      setScrolled((was) => (was ? window.scrollY > 8 : window.scrollY > 48))
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // On the Home page the header sits on top of the hero video.
   const overHero = pathname === '/'
@@ -35,6 +47,7 @@ export default function PublicLayout() {
     styles.header,
     overHero ? styles.headerOverHero : '',
     overHero && menuOpen ? styles.headerOpen : '',
+    !overHero && scrolled ? styles.headerScrolled : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -128,38 +141,60 @@ export default function PublicLayout() {
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerTop}>
-            <div>
+            <div className={styles.footerAbout}>
               <p className={styles.footerBrand}>{t('common:appName')}</p>
               <p className={styles.tagline}>{t('layout.tagline')}</p>
             </div>
-            <nav aria-label={t('layout.footerNav')}>
-              <ul className={styles.footerLinks}>
-                <li>
-                  <Link to="/shops" className={styles.footerLink}>
-                    {t('layout.findShops')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/for-shops" className={styles.footerLink}>
-                    {t('layout.forShops')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/about" className={styles.footerLink}>
-                    {t('layout.about')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/terms" className={styles.footerLink}>
-                    {t('layout.terms')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/privacy" className={styles.footerLink}>
-                    {t('layout.privacy')}
-                  </Link>
-                </li>
-              </ul>
+            <nav aria-label={t('layout.footerNav')} className={styles.footerCols}>
+              <div>
+                <h2 className={styles.footerHeading}>{t('layout.footerExplore')}</h2>
+                <ul className={styles.footerLinks}>
+                  <li>
+                    <Link to="/shops" className={styles.footerLink}>
+                      {t('layout.findShops')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/for-shops" className={styles.footerLink}>
+                      {t('layout.forShops')}
+                    </Link>
+                  </li>
+                  {status === 'signedOut' && (
+                    <>
+                      <li>
+                        <Link to="/login" className={styles.footerLink}>
+                          {t('layout.login')}
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/register" className={styles.footerLink}>
+                          {t('header:signUp')}
+                        </Link>
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+              <div>
+                <h2 className={styles.footerHeading}>{t('layout.footerCompany')}</h2>
+                <ul className={styles.footerLinks}>
+                  <li>
+                    <Link to="/about" className={styles.footerLink}>
+                      {t('layout.about')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/terms" className={styles.footerLink}>
+                      {t('layout.terms')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/privacy" className={styles.footerLink}>
+                      {t('layout.privacy')}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </nav>
           </div>
           <p className={styles.copyright}>{t('layout.rights', { year: CURRENT_YEAR })}</p>

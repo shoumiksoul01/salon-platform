@@ -47,7 +47,21 @@
   background: var(--color-bg);
 }
 
+/* After scrolling: a slimmer bar that lets the page show through a little. */
+.headerScrolled {
+  background: rgb(10 10 10 / 0.82);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+.headerScrolled .bar {
+  padding-block: 0;
+}
+.headerScrolled .brand {
+  font-size: var(--text-lg);
+}
+
 .bar {
+  transition: padding var(--duration-base) var(--ease-out);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -218,10 +232,23 @@
   max-width: 28rem;
 }
 
+.footerCols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.footerHeading {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+}
+
 .footerLinks {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -232,10 +259,11 @@
   align-items: center;
   min-height: var(--tap-min);
   color: var(--color-text-muted);
-  text-decoration: underline;
+  text-decoration: none;
 }
 .footerLink:hover {
   color: var(--color-primary);
+  text-decoration: underline;
 }
 
 .copyright {
@@ -249,6 +277,10 @@
     flex-direction: row;
     align-items: flex-start;
     justify-content: space-between;
+    gap: var(--space-12);
+  }
+  .footerCols {
+    gap: var(--space-12);
   }
 }
 
@@ -270,5 +302,10 @@
     flex-direction: row;
     align-items: center;
     gap: var(--space-4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
   }
 }
