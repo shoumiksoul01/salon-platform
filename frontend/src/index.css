@@ -45,3 +45,32 @@ video {
   max-width: 100%;
   height: auto;
 }
+
+/* The mouse pointer is a pair of scissors: slightly open on the page, snapped shut over
+   anything you can click. The point of the blades is the click point. Text boxes keep their
+   normal text cursor, and disabled buttons keep "not allowed". Touch screens have no pointer. */
+:root {
+  --cursor-scissors: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='translate(16 16) scale(0.82) translate(-16 -16)'%3E%3Cg transform='rotate(-135 16 16)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke=%22%230a0a0a%22 stroke-width=%224.6%22%3E%3Cpath d=%22M30 12.0 L14 16 L5 23%22/%3E%3Cpath d=%22M30 20.0 L14 16 L5 9%22/%3E%3Ccircle cx=%225%22 cy=%229%22 r=%223.2%22/%3E%3Ccircle cx=%225%22 cy=%2223%22 r=%223.2%22/%3E%3C/g%3E%3Cg stroke=%22%23f1c15a%22 stroke-width=%222.2%22%3E%3Cpath d=%22M30 12.0 L14 16 L5 23%22/%3E%3Cpath d=%22M30 20.0 L14 16 L5 9%22/%3E%3Ccircle cx=%225%22 cy=%229%22 r=%223.2%22/%3E%3Ccircle cx=%225%22 cy=%2223%22 r=%223.2%22/%3E%3C/g%3E%3Ccircle cx=%2214%22 cy=%2216%22 r=%221.5%22 fill=%22%230a0a0a%22 stroke=%22none%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 8 8, auto;
+  --cursor-scissors-snip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='translate(16 16) scale(0.82) translate(-16 -16)'%3E%3Cg transform='rotate(-135 16 16)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke=%22%230a0a0a%22 stroke-width=%224.6%22%3E%3Cpath d=%22M30 15.1 L14 16 L5 23%22/%3E%3Cpath d=%22M30 16.9 L14 16 L5 9%22/%3E%3Ccircle cx=%225%22 cy=%229%22 r=%223.2%22/%3E%3Ccircle cx=%225%22 cy=%2223%22 r=%223.2%22/%3E%3C/g%3E%3Cg stroke=%22%23f1c15a%22 stroke-width=%222.2%22%3E%3Cpath d=%22M30 15.1 L14 16 L5 23%22/%3E%3Cpath d=%22M30 16.9 L14 16 L5 9%22/%3E%3Ccircle cx=%225%22 cy=%229%22 r=%223.2%22/%3E%3Ccircle cx=%225%22 cy=%2223%22 r=%223.2%22/%3E%3C/g%3E%3Ccircle cx=%2214%22 cy=%2216%22 r=%221.5%22 fill=%22%230a0a0a%22 stroke=%22none%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 8 8, pointer;
+}
+
+html {
+  cursor: var(--cursor-scissors);
+}
+
+a[href],
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+summary,
+select,
+label,
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+input[type='range'] {
+  cursor: var(--cursor-scissors-snip) !important;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
