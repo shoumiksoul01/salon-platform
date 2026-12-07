@@ -415,3 +415,65 @@
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }
+
+/* The top of the shop page: the cover photo behind the name, with a dark fade so the text
+   stays easy to read. Shops without a photo get the gold glow and a faint scissors pattern. */
+.header {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.header:not(.hero)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pattern-scissors) 0 0 / 80px 80px;
+  opacity: 0.7;
+  -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000);
+  mask-image: linear-gradient(90deg, transparent 35%, #000);
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 20rem;
+  padding-top: var(--space-16);
+}
+.heroImage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.heroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgb(10 10 10 / 0.2) 0%,
+    rgb(10 10 10 / 0.55) 45%,
+    rgb(10 10 10 / 0.94) 100%
+  );
+}
+.hero .chip,
+.hero .chipOpen,
+.hero .chipClosed {
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(10 10 10 / 0.55);
+  backdrop-filter: blur(8px);
+}
+.hero .description {
+  color: var(--color-text);
+}
+@media (min-width: 768px) {
+  .hero {
+    min-height: 24rem;
+  }
+}
+.hero .bookButton {
+  align-self: flex-start;
+}

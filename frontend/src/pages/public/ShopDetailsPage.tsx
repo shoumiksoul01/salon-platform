@@ -153,7 +153,13 @@ function Details({ shopId }: { shopId: string }) {
         {t('back')}
       </Link>
 
-      <header className={styles.header}>
+      <header className={shop.cover_image_url ? `${styles.header} ${styles.hero}` : styles.header}>
+        {shop.cover_image_url && (
+          <>
+            <img className={styles.heroImage} src={shop.cover_image_url} alt="" />
+            <div className={styles.heroShade} aria-hidden="true" />
+          </>
+        )}
         <div className={styles.titleRow}>
           <h1 className={styles.title}>{shop.name}</h1>
           <Badge variant={genderVariant(shop.gender_category)}>

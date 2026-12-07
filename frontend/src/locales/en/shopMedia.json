@@ -8,7 +8,8 @@
     "previous": "Previous photo",
     "next": "Next photo",
     "position": "Photo {{current}} of {{total}}",
-    "show": "Show photo {{number}}"
+    "show": "Show photo {{number}}",
+    "open": "Open this photo in full size"
   },
   "tour": {
     "title": "Virtual tour",

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Skeleton } from '../../components/ui'
+import { Button, Modal, Skeleton } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
 import { getShopMedia } from '../../api/shopMedia'
 import type { ShopImage } from '../../mocks/shopMedia'
@@ -12,6 +12,7 @@ function Gallery({ images }: { images: ShopImage[] }) {
   const { t, i18n } = useTranslation('shopMedia')
   const number = new Intl.NumberFormat(localeFor(i18n.language))
   const [index, setIndex] = useState(0)
+  const [viewerOpen, setViewerOpen] = useState(false)
   const current = images[index]
 
   function go(step: number) {
@@ -21,7 +22,14 @@ function Gallery({ images }: { images: ShopImage[] }) {
   return (
     <div role="group" aria-label={t('gallery.label')}>
       <div className={styles.stage}>
-        <img className={styles.image} src={current.url} alt={current.alt_text} />
+        <button
+          type="button"
+          className={styles.stageButton}
+          aria-label={t('gallery.open')}
+          onClick={() => setViewerOpen(true)}
+        >
+          <img className={styles.image} src={current.url} alt={current.alt_text} />
+        </button>
         {images.length > 1 && (
           <>
             <button
@@ -43,6 +51,32 @@ function Gallery({ images }: { images: ShopImage[] }) {
           </>
         )}
       </div>
+      <Modal
+        open={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        title={t('gallery.label')}
+        closeLabel={t('common:actions.close')}
+        footer={
+          images.length > 1 ? (
+            <>
+              <Button variant="secondary" onClick={() => go(-1)}>
+                {t('gallery.previous')}
+              </Button>
+              <Button variant="secondary" onClick={() => go(1)}>
+                {t('gallery.next')}
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        <img className={styles.viewerImage} src={current.url} alt={current.alt_text} />
+        <p className={styles.position}>
+          {t('gallery.position', {
+            current: number.format(index + 1),
+            total: number.format(images.length),
+          })}
+        </p>
+      </Modal>
       <p className={styles.position} aria-live="polite">
         {t('gallery.position', {
           current: number.format(index + 1),
