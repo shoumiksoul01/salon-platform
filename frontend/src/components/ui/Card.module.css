@@ -12,10 +12,52 @@
 }
 
 .interactive {
+  position: relative;
   transition: box-shadow var(--duration-fast) var(--ease-out);
 }
 .interactive:hover {
   box-shadow: var(--shadow-md);
+}
+
+/* A soft gold light under the mouse, plus a thin gold glow on the card edge.
+   Only on devices that really hover, and not for people who prefer less motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .interactive::before,
+  .interactive::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+  .interactive::before {
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(217 164 65 / 0.2),
+      transparent 65%
+    );
+  }
+  .interactive::after {
+    padding: 1px;
+    background: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(241 193 90 / 1),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .interactive:hover::before,
+  .interactive:hover::after {
+    opacity: 1;
+  }
 }
 
 @media (min-width: 768px) {

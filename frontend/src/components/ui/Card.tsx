@@ -1,4 +1,4 @@
-import type { ElementType, HTMLAttributes } from 'react'
+import type { ElementType, HTMLAttributes, PointerEvent } from 'react'
 import styles from './Card.module.css'
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
@@ -15,6 +15,7 @@ export default function Card({
   interactive = false,
   className,
   children,
+  onPointerMove,
   ...rest
 }: CardProps) {
   const Tag: ElementType = as
@@ -27,8 +28,18 @@ export default function Card({
     .filter(Boolean)
     .join(' ')
 
+  // Interactive cards get a soft gold light that follows the mouse (see Card.module.css).
+  // Touch has no hover, so only a mouse moves it.
+  function handlePointerMove(event: PointerEvent<HTMLElement>) {
+    onPointerMove?.(event)
+    if (!interactive || event.pointerType !== 'mouse') return
+    const box = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty('--mx', `${event.clientX - box.left}px`)
+    event.currentTarget.style.setProperty('--my', `${event.clientY - box.top}px`)
+  }
+
   return (
-    <Tag className={classes} {...rest}>
+    <Tag className={classes} onPointerMove={handlePointerMove} {...rest}>
       {children}
     </Tag>
   )
