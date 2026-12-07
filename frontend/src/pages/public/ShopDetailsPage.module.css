@@ -441,6 +441,7 @@
   padding-top: var(--space-16);
 }
 .heroImage {
+  view-transition-name: shop-cover; /* the clicked card's photo grows into this one */
   position: absolute;
   inset: 0;
   z-index: -2;

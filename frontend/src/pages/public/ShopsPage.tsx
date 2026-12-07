@@ -17,6 +17,7 @@ import { useAsync } from '../../hooks/useAsync'
 import { searchShops, type ShopFilters, type ShopResult } from '../../api/shops'
 import ShopsMap from './ShopsMap'
 import { genderVariant } from './genderBadge'
+import { markCoverForTransition } from './coverTransition'
 import styles from './ShopsPage.module.css'
 
 const GENDERS = ['men', 'women', 'unisex'] as const
@@ -166,18 +167,29 @@ function ShopResultCard({ shop }: { shop: ShopResult }) {
 
   return (
     <li className={styles.item}>
-      <Card interactive className={styles.cardBox}>
+      <Card interactive data-shop-card className={styles.cardBox}>
         {shop.cover_image_url ? (
-          <img className={styles.cover} src={shop.cover_image_url} alt="" loading="lazy" />
+          <img
+            className={styles.cover}
+            src={shop.cover_image_url}
+            alt=""
+            loading="lazy"
+            data-shop-cover
+          />
         ) : (
           // No photo: a gold block with the first letter, so every card has the same shape.
-          <div className={styles.coverPlaceholder} aria-hidden="true">
+          <div className={styles.coverPlaceholder} aria-hidden="true" data-shop-cover>
             {shop.name.trim().charAt(0).toUpperCase()}
           </div>
         )}
         <div className={styles.cardTop}>
           <h3 className={styles.cardTitle}>
-            <Link className={styles.stretch} to={`/shops/${shop.id}`}>
+            <Link
+              className={styles.stretch}
+              to={`/shops/${shop.id}`}
+              viewTransition
+              onClick={markCoverForTransition}
+            >
               {shop.name}
             </Link>
           </h3>

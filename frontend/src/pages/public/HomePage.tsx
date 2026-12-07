@@ -15,6 +15,7 @@ import {
 import StarRating from '../../components/StarRating'
 import ServiceIcon from '../../components/ServiceIcon'
 import { genderVariant } from './genderBadge'
+import { markCoverForTransition } from './coverTransition'
 import styles from './HomePage.module.css'
 
 // Files in frontend/public/hero/ (the video is added in its own commit).
@@ -94,18 +95,29 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
 
   return (
     <li className={styles.item}>
-      <Card interactive className={styles.cardBox}>
+      <Card interactive data-shop-card className={styles.cardBox}>
         {shop.cover_image_url ? (
-          <img className={styles.shopCover} src={shop.cover_image_url} alt="" loading="lazy" />
+          <img
+            className={styles.shopCover}
+            src={shop.cover_image_url}
+            alt=""
+            loading="lazy"
+            data-shop-cover
+          />
         ) : (
           // No photo: a gold block with the first letter, so every card has the same shape.
-          <div className={styles.shopCoverPlaceholder} aria-hidden="true">
+          <div className={styles.shopCoverPlaceholder} aria-hidden="true" data-shop-cover>
             {shop.name.trim().charAt(0).toUpperCase()}
           </div>
         )}
         <div className={styles.cardTop}>
           <h3 className={styles.cardTitle}>
-            <Link className={styles.stretch} to={`/shops/${shop.id}`}>
+            <Link
+              className={styles.stretch}
+              to={`/shops/${shop.id}`}
+              viewTransition
+              onClick={markCoverForTransition}
+            >
               {shop.name}
             </Link>
           </h3>
