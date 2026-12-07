@@ -194,5 +194,6 @@
     "afternoon": "Good afternoon!",
     "evening": "Good evening!",
     "other": "Hello!"
-  }
+  },
+  "footer": "Rule-based assistant, no AI model. Prices and times come from the shops."
 }

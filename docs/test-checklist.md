@@ -111,6 +111,9 @@ Needs the 20 demo shops (`seed_shops.py`) and the customer login. The round gold
 - [ ] Areas: pick Gulshan once, press Restart, go to the area question again. Gulshan is the first button.
 - [ ] Switch to Bengali and repeat a few: press a button, and type Bengali words such as "বাতিল" and "রিভিউ". The panel, the buttons and the answers are all Bengali.
 - [ ] Layout: at 360 px width the chat fills the whole screen (the round button is hidden while it is open, Close works), and the cards do not shrink. On a desktop it is a panel at the bottom right. The questions show "Step 1 of 5" to "Step 5 of 5" with a thin gold bar, the assistant's messages have a small round icon, and three dots move while it looks for shops. On a desktop it does not cover the whole page. Tab reaches every button in a sensible order.
+- [ ] Shops without a photo (15 of the 20 demo shops): the card has a gold block with the shop's first letter instead of a photo.
+- [ ] Scrolling: the step bar stays at the top and the Back button stays at the bottom with a soft fade above it. In the FAQ the question box stays at the bottom. A new answer or the shop cards scroll into view by themselves. A small line at the bottom says the assistant is rule-based, with no AI model.
+- [ ] Touch: buttons are easy to tap on a phone, and a chosen button shows a check mark next to its text.
 - [ ] Restart: the restart button is visible at every step and starts again from the two buttons. Reload the page in the middle of the flow: the chat comes back where it was (same tab).
 - [ ] Kill switch: build the frontend with `VITE_ASSISTANT=off` (Cloudflare setting, then a new build). The round button is gone on every page, and the rest of the site works as before.
 

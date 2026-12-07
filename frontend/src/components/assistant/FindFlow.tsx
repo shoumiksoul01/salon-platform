@@ -8,6 +8,7 @@ import { useBookingFormat } from '../../hooks/useBookingFormat'
 import { Button, Input } from '../ui'
 import BookStep, { DoneStep } from './BookStep'
 import MessageBubble, { TypingDots } from './MessageBubble'
+import { scrollToAnchor } from './scroll'
 import SuggestionCard from './SuggestionCard'
 import { FIND_STEPS, MAX_DAYS_AHEAD, MAX_SERVICES, dhakaDay, roundCoordinate } from './useAssistant'
 import type { FindAnswers, FindStep, useAssistant } from './useAssistant'
@@ -293,7 +294,7 @@ export default function FindFlow({ state, answer, jump, back, pickTime, finish, 
 
       {controls}
 
-      <div>
+      <div className={styles.backBar}>
         <Button variant="ghost" onClick={back}>
           {t('flow.back')}
         </Button>
@@ -540,6 +541,7 @@ function ResultsStep({ answers, answer, jump, pickTime, onNavigate }: ResultsSte
   const [attempt, setAttempt] = useState(0)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [slowFor, setSlowFor] = useState<object | null>(null)
+  const anchorRef = useRef<HTMLDivElement>(null)
 
   // One object per question to the server, so a late answer to an old question is ignored.
   const request = useMemo(() => ({ params: toParams(answers), attempt }), [answers, attempt])
@@ -563,6 +565,12 @@ function ResultsStep({ answers, answer, jump, pickTime, onNavigate }: ResultsSte
       clearTimeout(timer)
     }
   }, [request])
+
+  // The answer appears below the question: scroll so its first message is in view.
+  const answered = outcome !== null && outcome.request === request && outcome.data !== null
+  useEffect(() => {
+    if (answered) scrollToAnchor(anchorRef.current)
+  }, [answered, request])
 
   const day = answers.date ?? dhakaDay(0)
 
@@ -595,6 +603,7 @@ function ResultsStep({ answers, answer, jump, pickTime, onNavigate }: ResultsSte
   if (items.length > 0) {
     return (
       <>
+        <div ref={anchorRef} className={styles.anchor} aria-hidden="true" />
         <MessageBubble>{t('flow.resultsIntro', { shops: items.length })}</MessageBubble>
         {items.map((item) => (
           <SuggestionCard
@@ -630,6 +639,7 @@ function ResultsStep({ answers, answer, jump, pickTime, onNavigate }: ResultsSte
   const why = reason ?? 'no_service_match'
   return (
     <>
+      <div ref={anchorRef} className={styles.anchor} aria-hidden="true" />
       <MessageBubble>{t(`flow.reasons.${why}`)}</MessageBubble>
       <div className={styles.chips}>
         {why === 'no_service_match' && (

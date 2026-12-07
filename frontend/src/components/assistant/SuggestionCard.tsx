@@ -29,8 +29,13 @@ export default function SuggestionCard({ item, day, showDistance, onNavigate, on
 
   return (
     <article className={styles.card} aria-label={shop.name}>
-      {shop.cover_image_url && (
+      {shop.cover_image_url ? (
         <img className={styles.cover} src={shop.cover_image_url} alt="" loading="lazy" />
+      ) : (
+        // No photo: a gold block with the first letter, so every card has the same shape.
+        <div className={styles.coverPlaceholder} aria-hidden="true">
+          {shop.name.trim().charAt(0).toUpperCase()}
+        </div>
       )}
       <div className={styles.cardBody}>
         <h3 className={styles.cardTitle}>{shop.name}</h3>

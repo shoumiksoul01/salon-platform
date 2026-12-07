@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { Button, Input } from '../ui'
 import { FAQ_TOPICS, matchFaq, nearTopics } from './faq'
 import type { FaqTopic } from './faq'
 import MessageBubble from './MessageBubble'
+import { scrollToAnchor } from './scroll'
 import styles from './FaqFlow.module.css'
 
 // FAQ answers are verified, fixed locale text. This flow does not call the server.
@@ -20,6 +21,12 @@ export default function FaqFlow({ onNavigate }: FaqFlowProps) {
   const [activeTopic, setActiveTopic] = useState<FaqTopic | null>(null)
   const [noMatch, setNoMatch] = useState(false)
   const [near, setNear] = useState<FaqTopic[]>([])
+  const anchorRef = useRef<HTMLDivElement>(null)
+
+  // A new question and its answer scroll into view.
+  useEffect(() => {
+    if (lastQuestion) scrollToAnchor(anchorRef.current)
+  }, [lastQuestion, activeTopic, noMatch])
 
   function chooseTopic(topic: FaqTopic) {
     setLastQuestion(t(`qa.topics.${topic}.q`))
@@ -45,6 +52,7 @@ export default function FaqFlow({ onNavigate }: FaqFlowProps) {
     <section className={styles.root} aria-label={t('faq')}>
       <MessageBubble>{t('qa.intro')}</MessageBubble>
 
+      <div ref={anchorRef} className={styles.anchor} aria-hidden="true" />
       {lastQuestion && <MessageBubble from="user">{lastQuestion}</MessageBubble>}
       {activeTopic && <MessageBubble>{t(`qa.topics.${activeTopic}.a`)}</MessageBubble>}
       {noMatch && <MessageBubble>{t('qa.noMatch')}</MessageBubble>}

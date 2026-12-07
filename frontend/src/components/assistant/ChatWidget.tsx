@@ -106,6 +106,8 @@ function Widget() {
               <FaqFlow onNavigate={close} />
             ) : null}
           </div>
+
+          <p className={styles.footer}>{t('footer')}</p>
         </div>
       )}
 
