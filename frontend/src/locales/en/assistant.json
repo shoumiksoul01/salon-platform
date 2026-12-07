@@ -7,6 +7,63 @@
   "find": "Find and book a salon",
   "faq": "Ask a question",
   "soon": "This part is not ready yet.",
+  "qa": {
+    "intro": "Pick a question, or type your own.",
+    "placeholder": "Type your question",
+    "ask": "Ask",
+    "more": "Anything else? Pick another question or type it.",
+    "noMatch": "I don't have an answer for that. Please pick one of these questions.",
+    "topics": {
+      "howToBook": {
+        "q": "How do I book?",
+        "a": "Open Find shops (or press \"Find and book a salon\" here), choose your services, pick a free time, check the summary and confirm. You need a customer account to book, and you can sign up with your email."
+      },
+      "payment": {
+        "q": "How can I pay?",
+        "a": "Pay at the shop is the real option: you pay at the shop and no money is taken online. Deposit and full online payments are a demonstration only, so no money moves. Each shop decides which payment choices it offers."
+      },
+      "deposit": {
+        "q": "What is a deposit?",
+        "a": "A deposit is a part of the price paid in advance. It is usually 30% of the total, but each shop sets its own. In this project deposits are a demonstration, so no money is taken."
+      },
+      "cancel": {
+        "q": "Can I cancel or change my booking?",
+        "a": "Yes. Open My bookings and choose Cancel booking or Reschedule. Each shop sets a window, usually until 4 hours before the start. After that you cannot change it online. If you cancel in time, what you paid is marked as refunded in our records. No real money moves in this demonstration."
+      },
+      "noShow": {
+        "q": "What is a no-show?",
+        "a": "A no-show is a confirmed booking where the customer did not arrive. The shop can mark it after the start time, and the system marks it 30 minutes after the start if nobody arrived. Nothing is refunded, so a deposit stays with the shop. The shop sees how many earlier no-shows you have as a warning. Nothing stops you from booking again."
+      },
+      "queue": {
+        "q": "How does the live queue work?",
+        "a": "When you arrive, the shop checks you in and you join the line. Open Live queue to see your place and the estimated wait. The page updates every 10 seconds. You also get a message when you are number 1 or 2 in the line."
+      },
+      "confirmArrival": {
+        "q": "What does \"are you coming?\" mean?",
+        "a": "Before your visit the shop may ask you to confirm that you are coming. Open My bookings and press \"Confirm I'm coming\". If the shop asked and you do not answer, the booking is released and cancelled when it is 30 minutes from starting, so someone else can use the time. Anything you paid is marked as refunded."
+      },
+      "reviews": {
+        "q": "How do I write a review?",
+        "a": "After a visit is completed, open My bookings and press \"Write a review\". You give a star rating and a comment, once for each visit. The shop can reply to your review."
+      },
+      "complaints": {
+        "q": "How do I file a complaint?",
+        "a": "Open My bookings and press \"File a complaint\" on a finished, cancelled or no-show booking. Describe what happened (up to 500 characters). It goes to the admin team, who look at it and decide."
+      },
+      "notifications": {
+        "q": "Notifications and language",
+        "a": "News about your bookings appears on the Notifications page, and is also sent by email. Open Profile and language to switch between English and Bengali. We remember your choice."
+      },
+      "owners": {
+        "q": "I own a salon. How do I list it?",
+        "a": "Press \"List your business\" and create a shop owner account. Add your trade licence, your shop address with a pin on the map, and some photos. Our team reviews your shop and approves it, or tells you what to fix. Customers can book once it is approved."
+      },
+      "demo": {
+        "q": "Is this real?",
+        "a": "This is a student project. The listed shops are demonstration entries and are not connected to the real salons. Their services and prices are samples, and they have no reviews. Online payments are simulated, and SMS messages are only written to a log."
+      }
+    }
+  },
   "flow": {
     "q": {
       "service": "What do you need?",
