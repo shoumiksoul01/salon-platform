@@ -104,7 +104,7 @@ Needs the 20 demo shops (`seed_shops.py`) and the customer login. The round gold
 - [ ] Press "Confirm booking". "Booked" appears with a link to the receipt, and the receipt page opens. The booking is in the customer's list, and in the owner's bookings list (confirmed, or pending when the shop approves bookings). The saved conversation is cleared.
 - [ ] `slot_taken`: open the same chat in two browsers, tap the same time in both, confirm in the first, then in the second. The second says the time was just taken and shows the other times.
 - [ ] A shop that does not allow pay at shop shows a button to the shop page instead of a confirm button.
-- [ ] Ask a question: press each of the 12 buttons and read the answer in English. Type "how do I cancel" and "deposit"; the right answer comes. Type nonsense; the chat says it has no answer and shows the buttons again.
+- [ ] Ask a question: press each of the 15 buttons and read the answer in English. Type "how do I cancel" and "deposit"; the right answer comes. Type nonsense; the chat says it has no answer and shows the buttons again.
 - [ ] Switch to Bengali and repeat a few: press a button, and type Bengali words such as "বাতিল" and "রিভিউ". The panel, the buttons and the answers are all Bengali.
 - [ ] Layout: at 360 px width the panel fits the screen, sits above the phone bottom bar, and the cards do not shrink. On a desktop it does not cover the whole page. Tab reaches every button in a sensible order.
 - [ ] Restart: the restart button is visible at every step and starts again from the two buttons. Reload the page in the middle of the flow: the chat comes back where it was (same tab).

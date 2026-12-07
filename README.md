@@ -41,7 +41,7 @@ It is our final-year project (B.Sc. Software Engineering, Daffodil International
 | **Reviews** | Star ratings after a completed visit, with replies from the shop |
 | **Owner tools** | Shop profile and documents, services, offers, staff schedules, dashboard and downloadable reports |
 | **Admin tools** | Shop approval and suspension, review and dispute moderation with an audit log, commission plans, platform analytics |
-| **Smart booking assistant** | A chat window on the public and customer pages. It asks a few fixed questions (service, for whom, where, budget, day and time), shows the 3 best shops with free times, and books a pay-at-shop slot after a confirmation step. It also answers 12 common questions in English and Bengali. Rule-based, no AI model (see [docs/assistant.md](docs/assistant.md)) |
+| **Smart booking assistant** | A chat window on the public and customer pages. It asks a few fixed questions (service, for whom, where, budget, day and time), shows the 3 best shops with free times, and books a pay-at-shop slot after a confirmation step. It also answers 15 common questions in English and Bengali. Rule-based, no AI model (see [docs/assistant.md](docs/assistant.md)) |
 | **Language** | Full English and Bengali interface, saved per user |
 
 ## Project status

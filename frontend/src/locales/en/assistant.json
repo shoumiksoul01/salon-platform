@@ -60,6 +60,18 @@
       "demo": {
         "q": "Is this real?",
         "a": "This is a student project. The listed shops are demonstration entries and are not connected to the real salons. Their services and prices are samples, and they have no reviews. Online payments are simulated, and SMS messages are only written to a log."
+      },
+      "hours": {
+        "q": "When are shops open?",
+        "a": "Each shop sets its own opening hours. Open the shop's page to see them, and look for the \"Open now\" label in the shop list (you can also filter by open now). When you book, only times inside the shop's hours are offered."
+      },
+      "prices": {
+        "q": "How much does it cost?",
+        "a": "Each shop sets its own prices. Open a shop's page to see every service with its price and any running offers; the shop list shows a \"from\" price. The booking summary shows the total, with the best offer applied, before you confirm."
+      },
+      "myBookings": {
+        "q": "Where are my bookings?",
+        "a": "Log in with your customer account and open My bookings. Your upcoming and past bookings are there, and you can cancel, reschedule, confirm that you are coming, or write a review from the same page."
       }
     }
   },

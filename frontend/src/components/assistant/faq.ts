@@ -17,6 +17,9 @@ export const FAQ_TOPICS = [
   'notifications',
   'owners',
   'demo',
+  'hours',
+  'prices',
+  'myBookings',
 ] as const
 export type FaqTopic = (typeof FAQ_TOPICS)[number]
 
@@ -41,7 +44,7 @@ const KEYWORDS: Record<FaqTopic, string[]> = {
     'ডিপোজিট', 'অগ্রিম', 'অ্যাডভান্স', 'আগাম', 'শতাংশ',
   ],
   cancel: [
-    'cancel', 'cancellation', 'reschedule', 'change my booking', 'change the time', 'change time',
+    'cancel', 'cancel my', 'cancel a booking', 'cancel the booking', 'cancellation', 'reschedule', 'reschedule my', 'change my booking', 'change the time', 'change time',
     'move my booking', 'refund', 'postpone', 'change my appointment',
     'বাতিল', 'ক্যানসেল', 'ক্যান্সেল', 'সময় বদল', 'সময় পরিবর্তন', 'রিশিডিউল', 'ফেরত', 'রিফান্ড',
   ],
@@ -75,6 +78,22 @@ const KEYWORDS: Record<FaqTopic, string[]> = {
     'owner', 'list my', 'list your business', 'my shop', 'my salon', 'add my salon', 'add my shop', 'register my',
     'licence', 'license', 'trade licence', 'business', 'for shops', 'approve', 'approval',
     'মালিক', 'আমার দোকান', 'আমার সেলুন', 'আমার পার্লার', 'ব্যবসা', 'লাইসেন্স', 'ট্রেড লাইসেন্স', 'অনুমোদন', 'দোকান যুক্ত',
+  ],
+  hours: [
+    'opening hours', 'opening time', 'open hours', 'working hours', 'closing time', 'open now', 'open on',
+    'what time do you open', 'what time does it open', 'opens', 'close', 'timing', 'timings', 'hours',
+    'খোলা', 'খোলার', 'কখন বন্ধ', 'বন্ধের সময়', 'সময়সূচি',
+  ],
+  prices: [
+    'price', 'prices', 'pricing', 'cost', 'costs', 'charge', 'charges', 'how much does', 'how much is a',
+    'how much for', 'cheapest', 'cheap',
+    'দাম', 'মূল্য', 'খরচ', 'কত টাকা', 'সস্তা',
+  ],
+  myBookings: [
+    'my bookings', 'where is my booking', 'where are my bookings', 'find my booking', 'see my booking',
+    'view my booking', 'check my booking', 'booking history', 'past bookings', 'upcoming bookings',
+    'booking list', 'my appointments',
+    'বুকিং তালিকা', 'আগের বুকিং', 'আমার বুকিংগুলো', 'বুকিং কোথায়', 'বুকিং দেখব', 'বুকিং দেখতে', 'আসন্ন বুকিং',
   ],
   demo: [
     'demo', 'real', 'fake', 'test data', 'sample', 'simulated', 'simulation', 'sandbox', 'project', 'is this real',
