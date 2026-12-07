@@ -15,6 +15,7 @@ import {
   Tabs,
   useToast,
 } from '../../components/ui'
+import StarRating from '../../components/StarRating'
 import { useAsync } from '../../hooks/useAsync'
 import { useBookingFormat } from '../../hooks/useBookingFormat'
 import {
@@ -83,10 +84,7 @@ function Stars({ rating }: { rating: number }) {
   const { t } = useTranslation('ownerReviews')
   return (
     <span className={styles.stars}>
-      <span aria-hidden="true">
-        <span className={styles.starOn}>{'★'.repeat(rating)}</span>
-        <span className={styles.starOff}>{'★'.repeat(5 - rating)}</span>
-      </span>
+      <StarRating value={rating} size={14} />
       <span className={styles.srOnly}>{t('stars', { rating })}</span>
     </span>
   )

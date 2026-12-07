@@ -12,6 +12,7 @@ import {
   type FeaturedOffer,
   type NearbyShop,
 } from '../../api/shops'
+import StarRating from '../../components/StarRating'
 import ServiceIcon from '../../components/ServiceIcon'
 import { genderVariant } from './genderBadge'
 import styles from './HomePage.module.css'
@@ -119,7 +120,7 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
           {shop.review_count > 0 ? (
             <span className={`${styles.chip} ${styles.chipRating}`}>
               <span role="img" aria-label={t('ratingLabel', { rating })}>
-                ★ {rating}
+                <StarRating value={shop.rating_average} size={12} /> {rating}
               </span>
               <span className={styles.chipMuted}>({t('reviews', { count: shop.review_count })})</span>
             </span>

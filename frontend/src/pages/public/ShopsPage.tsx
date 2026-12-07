@@ -12,6 +12,7 @@ import {
   Skeleton,
   ScissorsLoader,
 } from '../../components/ui'
+import StarRating from '../../components/StarRating'
 import { useAsync } from '../../hooks/useAsync'
 import { searchShops, type ShopFilters, type ShopResult } from '../../api/shops'
 import ShopsMap from './ShopsMap'
@@ -191,8 +192,7 @@ function ShopResultCard({ shop }: { shop: ShopResult }) {
           {shop.review_count > 0 ? (
             <span>
               <span className={styles.rating} role="img" aria-label={t('card.ratingLabel', { rating })}>
-                {'\u2605 '}
-                {rating}
+                <StarRating value={shop.rating_average} size={12} /> {rating}
               </span>{' '}
               ({t('card.reviews', { count: shop.review_count })})
             </span>

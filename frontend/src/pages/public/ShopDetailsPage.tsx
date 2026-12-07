@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, ScissorsLoader, Skeleton } from '../..
 import { useAsync } from '../../hooks/useAsync'
 import { getShopDetails, type ShopDetails, type ShopOffer } from '../../api/shops'
 import ShopMedia from './ShopMedia'
+import StarRating from '../../components/StarRating'
 import ServiceIcon from '../../components/ServiceIcon'
 import { genderVariant } from './genderBadge'
 import styles from './ShopDetailsPage.module.css'
@@ -173,8 +174,7 @@ function Details({ shopId }: { shopId: string }) {
                 role="img"
                 aria-label={t('shops:card.ratingLabel', { rating })}
               >
-                {'\u2605 '}
-                {rating}
+                <StarRating value={shop.rating_average} size={14} /> {rating}
               </span>
               <span className={styles.chipMuted}>
                 ({t('shops:card.reviews', { count: shop.review_count })})
@@ -298,7 +298,7 @@ function Details({ shopId }: { shopId: string }) {
                             rating: oneDecimal.format(review.rating),
                           })}
                         >
-                          {'\u2605 '}
+                          <StarRating value={review.rating} size={14} />{' '}
                           {oneDecimal.format(review.rating)}
                         </span>
                       </div>
