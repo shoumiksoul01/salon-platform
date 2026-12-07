@@ -54,6 +54,7 @@ Totals: Shoumik 147 commits, Shomrat 78 commits (225 in all) as of 7 December 20
 | 2026-12-08 | Shoumik | Small gold mirror-and-scissors drawing on empty screens for customers | (this commit) |
 | 2026-12-08 | Shoumik | Home page sections fade up while scrolling (CSS only, off for reduced motion) | (this commit) |
 | 2026-12-08 | Shoumik | Header that slims and blurs after scrolling, footer in two columns with titles | (this commit) |
+| 2026-12-08 | Shoumik | Gold gradient bars, dashed grid and hover band on the admin dashboard charts | (this commit) |
 
 Notes for 24 November: register, OTP and login now run against Supabase and are no longer mock. The first signup timed out (504) because the email send to Brevo was slow, and it was fixed by changing the SMTP port. Supabase first sent 8-digit codes, so the OTP length was set to 6. Commit `c1b11e0` (README with team contributions and project journal) also landed between the 23 and 24 November work; its exact day was not checked. The first three Supabase commits are listed under 24 November, but their exact day was not verified, so correct this row with `git log --format="%h %ad %s" --date=short` if needed. Next: session and log out, reset password with Supabase, route guards.
 

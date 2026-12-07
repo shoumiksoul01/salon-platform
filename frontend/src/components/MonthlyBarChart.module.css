@@ -3,6 +3,11 @@
   height: 16rem;
 }
 
+/* A soft gold glow under the bars. */
+.chart :global(.recharts-bar-rectangle) {
+  filter: drop-shadow(0 4px 10px rgb(217 164 65 / 0.22));
+}
+
 .tipLabel {
   margin: 0;
   font-size: var(--text-sm);
