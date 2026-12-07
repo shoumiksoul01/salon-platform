@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, EmptyState, Input, Skeleton } from '../../components/ui'
+import { Badge, Button, Card, EmptyState, Input, ScissorsLoader, Skeleton } from '../../components/ui'
 import { ASSISTANT_OPEN_EVENT, isAssistantEnabled } from '../../components/assistant/enabled'
 import { saveDraft } from '../../booking/bookingDraft'
 import { useAsync } from '../../hooks/useAsync'
@@ -56,6 +56,9 @@ function LoadingGrid({ label }: { label: string }) {
       {[0, 1, 2].map((index) => (
         <Skeleton key={index} height="12rem" />
       ))}
+      <div className={styles.loaderRow}>
+        <ScissorsLoader />
+      </div>
     </div>
   )
 }

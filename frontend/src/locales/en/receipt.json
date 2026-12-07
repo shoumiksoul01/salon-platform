@@ -4,6 +4,7 @@
   "leadConfirmed": "Your time is reserved. Keep this receipt for your records.",
   "leadPending": "The shop confirms each booking by hand. You will get a message once it accepts.",
   "reference": "Booking number",
+  "showAtShop": "Show this number at the shop.",
   "detailsTitle": "Booking details",
   "staff": "Staff",
   "anyStaff": "Anyone available",

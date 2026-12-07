@@ -600,3 +600,8 @@
     transform: none;
   }
 }
+
+/* Spans every column of the loading grid. */
+.loaderRow {
+  grid-column: 1 / -1;
+}

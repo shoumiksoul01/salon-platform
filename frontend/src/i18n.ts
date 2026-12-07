@@ -1,5 +1,5 @@
 import i18n from 'i18next'
-import type { Resource } from 'i18next'
+import type { PostProcessorModule, Resource } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 export const SUPPORTED_LANGUAGES = ['en', 'bn'] as const
@@ -39,6 +39,26 @@ function getInitialLanguage(): Language {
   return navigator.language.toLowerCase().startsWith('bn') ? 'bn' : 'en'
 }
 
+// In Bengali, the numbers inside translated text (minutes, counts, prices) use Bangla digits:
+// 90 becomes ৯০. Dates and money that go through Intl with "bn-BD" already do this.
+// Keys that show an example the person has to type (a phone number, "800 or 799.50") keep
+// their digits, because the form only accepts 0-9.
+const BANGLA_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯']
+const KEEP_DIGITS_KEY = /(Hint|Invalid|Placeholder)$/
+
+const banglaDigits: PostProcessorModule = {
+  type: 'postProcessor',
+  name: 'banglaDigits',
+  process(value, key, options, translator) {
+    const language =
+      (options as { lng?: string } | undefined)?.lng ?? (translator as { language?: string })?.language
+    const lastKey = Array.isArray(key) ? key[key.length - 1] : key
+    if (typeof value !== 'string' || !language?.startsWith('bn')) return value
+    if (KEEP_DIGITS_KEY.test(String(lastKey))) return value
+    return value.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[Number(digit)])
+  },
+}
+
 // Call this from the language switcher. It also remembers the choice.
 export function setLanguage(language: Language) {
   try {
@@ -54,13 +74,14 @@ i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language
 })
 
-void i18n.use(initReactI18next).init({
+void i18n.use(banglaDigits).use(initReactI18next).init({
   resources,
   lng: getInitialLanguage(),
   fallbackLng: 'en',
   defaultNS: 'common',
   ns: Object.keys(resources.en ?? {}),
   interpolation: { escapeValue: false },
+  postProcess: ['banglaDigits'],
 })
 
 export default i18n

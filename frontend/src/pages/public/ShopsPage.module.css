@@ -209,3 +209,7 @@
   gap: var(--space-2);
   margin-bottom: var(--space-4);
 }
+/* Spans every column of the loading grid. */
+.loaderRow {
+  grid-column: 1 / -1;
+}

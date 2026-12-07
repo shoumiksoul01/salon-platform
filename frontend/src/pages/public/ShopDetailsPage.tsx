@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, EmptyState, Skeleton } from '../../components/ui'
+import { Badge, Button, Card, EmptyState, ScissorsLoader, Skeleton } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
 import { getShopDetails, type ShopDetails, type ShopOffer } from '../../api/shops'
 import ShopMedia from './ShopMedia'
@@ -73,6 +73,7 @@ function Details({ shopId }: { shopId: string }) {
           <Skeleton height="10rem" />
           <Skeleton height="10rem" />
         </div>
+        <ScissorsLoader />
       </div>
     )
   }

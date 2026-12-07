@@ -49,6 +49,9 @@ expected result. Write what you saw in the "Notes" line when it differs.
 
 - [ ] Home page: under the search box, the shortcut buttons (Haircut, Facial, Beard trim, Manicure, Mirpur, Dhanmondi, Gulshan, Banani) open the shop list with that search. "Not sure? Ask our assistant" opens the chat (it is not shown when `VITE_ASSISTANT=off`).
 - [ ] Home page: the shop cards show the cover photo, and a gold block with the first letter when the shop has none. "How it works" shows three steps, in English and Bengali.
+- [ ] Receipt (after any booking): the top is a ticket with a coloured header (green when confirmed, amber while waiting for the shop), the shop name, the time in large gold letters with the day under it, and a dashed tear line with a notch on each side. Under the line the booking number is shown large. Services and payment cards are below, as before. At 360 px width nothing is cut off. "Print receipt" still prints a clean page.
+- [ ] Bangla digits: switch to Bengali and open the receipt, My bookings and a shop page. Times, prices, durations ("৯০ মিনিট") and counts show Bangla digits. The booking number and the phone number keep Latin digits. The example texts in forms (phone number, price hint) still show 0-9 so people type the right characters. Switch back to English: all digits are 0-9.
+- [ ] Scissors loader: open the shops page, the home page or a shop page with the server asleep (or throttle the network to "Slow 3G" in the browser tools). The grey boxes show first. After about 3 seconds a pair of scissors snips with "Waking up the server..." under it. A fast load never shows the scissors. With "reduce motion" turned on in the system, the scissors stand still.
 
 ## 5. Handling bookings (FR-04, FR-05)
 

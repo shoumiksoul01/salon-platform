@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card } from '../../components/ui'
+import { Badge, Button, Card, ScissorsLoader } from '../../components/ui'
 import { getBookingReceipt } from '../../api/checkout'
 import type { BookingReceipt } from '../../api/checkout'
 import styles from './BookReceiptPage.module.css'
@@ -60,6 +60,7 @@ export default function BookReceiptPage() {
         <p className={styles.text} role="status">
           {t('common:states.loading')}
         </p>
+        <ScissorsLoader />
       </div>
     )
   }
@@ -95,9 +96,15 @@ export default function BookReceiptPage() {
   }
 
   const locale = i18n.language === 'bn' ? 'bn-BD' : 'en-GB'
-  const fullFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'full',
-    timeStyle: 'short',
+  const dayFormat = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Asia/Dhaka',
+  })
+  const timeFormat = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
     timeZone: 'Asia/Dhaka',
   })
   const money = new Intl.NumberFormat(locale === 'bn-BD' ? 'bn-BD' : 'en-BD', {
@@ -111,50 +118,60 @@ export default function BookReceiptPage() {
 
   return (
     <div className={styles.page}>
-      <div
-        className={isPending ? `${styles.banner} ${styles.bannerPending}` : styles.banner}
-        role="status"
-      >
-        <h1 className={styles.title}>{isPending ? t('titlePending') : t('titleConfirmed')}</h1>
-        <p className={styles.bannerText}>{isPending ? t('leadPending') : t('leadConfirmed')}</p>
-        <p className={styles.reference}>
-          <span>{t('reference')}</span>
-          <strong dir="ltr">{reference}</strong>
-        </p>
-      </div>
+      <section className={styles.ticket} aria-label={t('detailsTitle')}>
+        <div
+          className={isPending ? `${styles.ticketTop} ${styles.ticketTopPending}` : styles.ticketTop}
+          role="status"
+        >
+          <h1 className={styles.title}>{isPending ? t('titlePending') : t('titleConfirmed')}</h1>
+          <p className={styles.bannerText}>{isPending ? t('leadPending') : t('leadConfirmed')}</p>
+        </div>
 
-      <Card as="section">
-        <h2 className={styles.sectionTitle}>{receipt.shop_name}</h2>
-        {receipt.shop_address && <p className={styles.text}>{receipt.shop_address}</p>}
-        <dl className={styles.rows}>
-          <div className={styles.row}>
-            <dt>{t('when')}</dt>
-            <dd>{fullFormat.format(new Date(receipt.starts_at))}</dd>
-          </div>
-          <div className={styles.row}>
-            <dt>{t('staff')}</dt>
-            <dd>{receipt.staff_name ?? t('anyStaff')}</dd>
-          </div>
-          <div className={styles.row}>
-            <dt>{t('totalTime')}</dt>
-            <dd>{t('duration', { minutes: receipt.total_minutes })}</dd>
-          </div>
-          <div className={styles.row}>
-            <dt>{t('customer')}</dt>
-            <dd>{receipt.customer_name}</dd>
-          </div>
-          <div className={styles.row}>
-            <dt>{t('phone')}</dt>
-            <dd dir="ltr">{receipt.customer_phone}</dd>
-          </div>
-          <div className={styles.row}>
-            <dt>{t('bookingStatus')}</dt>
-            <dd>
-              <Badge variant={bookingVariant(receipt.status)}>{t(`status.${receipt.status}`)}</Badge>
-            </dd>
-          </div>
-        </dl>
-      </Card>
+        <div className={styles.ticketBody}>
+          <h2 className={styles.shopName}>{receipt.shop_name}</h2>
+          {receipt.shop_address && <p className={styles.text}>{receipt.shop_address}</p>}
+          <p className={styles.when}>
+            <time dateTime={receipt.starts_at}>
+              <span className={styles.whenTime}>{timeFormat.format(new Date(receipt.starts_at))}</span>
+              <span className={styles.whenDay}>{dayFormat.format(new Date(receipt.starts_at))}</span>
+            </time>
+          </p>
+          <dl className={styles.rows}>
+            <div className={styles.row}>
+              <dt>{t('staff')}</dt>
+              <dd>{receipt.staff_name ?? t('anyStaff')}</dd>
+            </div>
+            <div className={styles.row}>
+              <dt>{t('totalTime')}</dt>
+              <dd>{t('duration', { minutes: receipt.total_minutes })}</dd>
+            </div>
+            <div className={styles.row}>
+              <dt>{t('customer')}</dt>
+              <dd>{receipt.customer_name}</dd>
+            </div>
+            <div className={styles.row}>
+              <dt>{t('phone')}</dt>
+              <dd dir="ltr">{receipt.customer_phone}</dd>
+            </div>
+            <div className={styles.row}>
+              <dt>{t('bookingStatus')}</dt>
+              <dd>
+                <Badge variant={bookingVariant(receipt.status)}>{t(`status.${receipt.status}`)}</Badge>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className={styles.tear} aria-hidden="true" />
+
+        <div className={styles.stub}>
+          <p className={styles.stubLabel}>{t('reference')}</p>
+          <strong className={styles.code} dir="ltr">
+            {reference}
+          </strong>
+          <p className={styles.stubHint}>{t('showAtShop')}</p>
+        </div>
+      </section>
 
       <Card as="section">
         <h2 className={styles.sectionTitle}>{t('servicesTitle')}</h2>

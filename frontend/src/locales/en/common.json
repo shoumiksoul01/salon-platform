@@ -17,6 +17,7 @@
   },
   "states": {
     "loading": "Loading…",
+    "wakingUp": "Waking up the server… the first load can take up to a minute.",
     "empty": "Nothing here yet.",
     "error": "Something went wrong."
   }

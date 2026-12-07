@@ -27,33 +27,116 @@
   font-size: var(--text-xl);
 }
 
-.banner {
+/* The top of the receipt is a ticket: a coloured header, the booking details, a tear line
+   with two notches, and a stub with the booking number. */
+.ticket {
+  --notch: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.ticketTop {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-5) var(--space-4);
-  border: 1px solid var(--color-success);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-top: 4px solid var(--color-success);
   background: var(--color-success-soft);
 }
-.bannerPending {
-  border-color: var(--color-warning);
+.ticketTopPending {
+  border-top-color: var(--color-warning);
   background: var(--color-warning-soft);
 }
 .bannerText {
   margin: 0;
   color: var(--color-text);
 }
-.reference {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
+
+.ticketBody {
+  padding: var(--space-5) var(--space-4) var(--space-4);
 }
-.reference strong {
+.shopName {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xl);
+}
+
+/* The time is the biggest thing on the ticket. */
+.when {
+  margin: var(--space-4) 0 0;
+}
+.when time {
+  display: flex;
+  flex-direction: column;
+}
+.whenTime {
+  color: var(--color-primary);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+}
+.whenDay {
+  margin-top: var(--space-1);
   color: var(--color-text);
-  letter-spacing: 0.08em;
+  font-weight: var(--weight-semibold);
+}
+
+/* Two half circles in the page colour, with a dashed line between them. */
+.tear {
+  position: relative;
+  height: calc(var(--notch) * 2);
+  margin-inline: -1px;
+  background:
+    radial-gradient(
+      circle at 0 50%,
+      var(--color-bg) calc(var(--notch) - 2px),
+      var(--color-border) calc(var(--notch) - 1px),
+      var(--color-border) var(--notch),
+      transparent calc(var(--notch) + 1px)
+    ),
+    radial-gradient(
+      circle at 100% 50%,
+      var(--color-bg) calc(var(--notch) - 2px),
+      var(--color-border) calc(var(--notch) - 1px),
+      var(--color-border) var(--notch),
+      transparent calc(var(--notch) + 1px)
+    );
+}
+.tear::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(var(--notch) + var(--space-2));
+  top: 50%;
+  border-top: 2px dashed var(--color-border-strong);
+}
+
+.stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4) var(--space-5);
+  text-align: center;
+}
+.stubLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.code {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+.stubHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .rows {

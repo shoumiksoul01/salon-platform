@@ -11,6 +11,7 @@ import {
   Input,
   Select,
   Skeleton,
+  ScissorsLoader,
 } from '../../components/ui'
 import { useAsync } from '../../hooks/useAsync'
 import { searchShops, type ShopFilters, type ShopResult } from '../../api/shops'
@@ -177,6 +178,9 @@ function Results({ filters, view }: { filters: ShopFilters; view: ResultsView })
         {[0, 1, 2, 3].map((index) => (
           <Skeleton key={index} height="8rem" />
         ))}
+        <div className={styles.loaderRow}>
+          <ScissorsLoader />
+        </div>
       </div>
     )
   }
