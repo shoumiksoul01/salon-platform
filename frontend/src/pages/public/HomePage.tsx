@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Input, Skeleton } from '../../components/ui'
+import { ASSISTANT_OPEN_EVENT, isAssistantEnabled } from '../../components/assistant/enabled'
 import { saveDraft } from '../../booking/bookingDraft'
 import { useAsync } from '../../hooks/useAsync'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
@@ -28,6 +29,21 @@ const loadOffers = (): Promise<OfferView[]> =>
       days_left: Math.ceil((Date.parse(offer.ends_at) - Date.now()) / 86_400_000),
     })),
   )
+
+// One-click searches under the search box. `q` is what the shop search looks for (service names and
+// areas are stored in English); the label comes from the translations.
+const QUICK_SEARCHES = [
+  { id: 'haircut', q: 'haircut' },
+  { id: 'facial', q: 'facial' },
+  { id: 'beard', q: 'beard' },
+  { id: 'manicure', q: 'manicure' },
+  { id: 'mirpur', q: 'Mirpur' },
+  { id: 'dhanmondi', q: 'Dhanmondi' },
+  { id: 'gulshan', q: 'Gulshan' },
+  { id: 'banani', q: 'Banani' },
+] as const
+
+const HOW_STEPS = ['find', 'pick', 'visit'] as const
 
 const localeFor = (language: string) => (language.startsWith('bn') ? 'bn-BD' : 'en-GB')
 
@@ -73,6 +89,14 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
   return (
     <li className={styles.item}>
       <Card interactive className={styles.cardBox}>
+        {shop.cover_image_url ? (
+          <img className={styles.shopCover} src={shop.cover_image_url} alt="" loading="lazy" />
+        ) : (
+          // No photo: a gold block with the first letter, so every card has the same shape.
+          <div className={styles.shopCoverPlaceholder} aria-hidden="true">
+            {shop.name.trim().charAt(0).toUpperCase()}
+          </div>
+        )}
         <div className={styles.cardTop}>
           <h3 className={styles.cardTitle}>
             <Link className={styles.stretch} to={`/shops/${shop.id}`}>
@@ -119,6 +143,28 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
         </Link>
       </Card>
     </li>
+  )
+}
+
+function HowItWorks() {
+  const { t } = useTranslation('home')
+  return (
+    <section className={styles.section} aria-labelledby="how-title">
+      <div className={styles.container}>
+        <h2 id="how-title" className={styles.sectionTitle}>
+          {t('how.title')}
+        </h2>
+        <p className={styles.sectionSubtitle}>{t('how.subtitle')}</p>
+        <ol className={styles.steps}>
+          {HOW_STEPS.map((step) => (
+            <li key={step} className={styles.step}>
+              <h3 className={styles.stepTitle}>{t(`how.${step}.title`)}</h3>
+              <p className={styles.stepBody}>{t(`how.${step}.body`)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   )
 }
 
@@ -329,9 +375,29 @@ function Hero() {
           </div>
           <Button type="submit">{t('hero.searchButton')}</Button>
         </form>
-        <Link className={styles.browse} to="/shops">
-          {t('hero.browseAll')}
-        </Link>
+        <ul className={styles.quick} aria-label={t('hero.popular')}>
+          {QUICK_SEARCHES.map((item) => (
+            <li key={item.id}>
+              <Link className={styles.quickLink} to={`/shops?q=${encodeURIComponent(item.q)}`}>
+                {t(`quick.${item.id}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.heroLinks}>
+          <Link className={styles.browse} to="/shops">
+            {t('hero.browseAll')}
+          </Link>
+          {isAssistantEnabled() && (
+            <button
+              type="button"
+              className={styles.assistantLink}
+              onClick={() => window.dispatchEvent(new Event(ASSISTANT_OPEN_EVENT))}
+            >
+              {t('hero.assistant')}
+            </button>
+          )}
+        </div>
       </div>
 
       {showVideo && (
@@ -355,6 +421,7 @@ export default function HomePage() {
     <>
       <Hero />
       <NearbySection />
+      <HowItWorks />
       <OffersSection />
     </>
   )

@@ -7,6 +7,9 @@
 // never shown on the live site. It is true now that the find, booking and question paths are done.
 const ASSISTANT_PUBLIC = true
 
+// The home page dispatches this on `window` to open the chat panel.
+export const ASSISTANT_OPEN_EVENT = 'assistant:open'
+
 export function isAssistantEnabled(): boolean {
   const setting = import.meta.env.VITE_ASSISTANT
   if (setting === 'off') return false

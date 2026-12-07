@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui'
-import { isAssistantEnabled } from './enabled'
+import { ASSISTANT_OPEN_EVENT, isAssistantEnabled } from './enabled'
 import FindFlow from './FindFlow'
 import FaqFlow from './FaqFlow'
 import MessageBubble from './MessageBubble'
@@ -33,6 +33,13 @@ function Widget() {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+
+  // Other parts of the site (the home page) can ask for the chat to open.
+  useEffect(() => {
+    const openChat = () => setOpen(true)
+    window.addEventListener(ASSISTANT_OPEN_EVENT, openChat)
+    return () => window.removeEventListener(ASSISTANT_OPEN_EVENT, openChat)
+  }, [])
 
   // Focus moves into the panel when it opens; closing returns it to the round button.
   useEffect(() => {

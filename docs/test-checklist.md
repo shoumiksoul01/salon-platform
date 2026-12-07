@@ -47,6 +47,9 @@ expected result. Write what you saw in the "Notes" line when it differs.
 - [ ] Try to book the same staff member at the same time in a second browser: the second customer gets "slot taken".
 - [ ] A shop that approves bookings keeps a new booking `pending` until the owner accepts it.
 
+- [ ] Home page: under the search box, the shortcut buttons (Haircut, Facial, Beard trim, Manicure, Mirpur, Dhanmondi, Gulshan, Banani) open the shop list with that search. "Not sure? Ask our assistant" opens the chat (it is not shown when `VITE_ASSISTANT=off`).
+- [ ] Home page: the shop cards show the cover photo, and a gold block with the first letter when the shop has none. "How it works" shows three steps, in English and Bengali.
+
 ## 5. Handling bookings (FR-04, FR-05)
 
 - [ ] The customer sees the booking under My bookings. The owner sees it under Bookings.

@@ -5,7 +5,9 @@
     "searchLabel": "Search shops or services",
     "searchPlaceholder": "For example haircut, facial or a shop name",
     "searchButton": "Search",
-    "browseAll": "Browse all shops"
+    "browseAll": "Browse all shops",
+    "popular": "Popular searches",
+    "assistant": "Not sure? Ask our assistant"
   },
   "nearby": {
     "title": "Shops near you",
@@ -45,5 +47,31 @@
   "reviews_one": "{{count}} review",
   "reviews_other": "{{count}} reviews",
   "noReviews": "No reviews yet",
-  "ratingLabel": "Rated {{rating}} out of 5"
+  "ratingLabel": "Rated {{rating}} out of 5",
+  "quick": {
+    "haircut": "Haircut",
+    "facial": "Facial",
+    "beard": "Beard trim",
+    "manicure": "Manicure",
+    "mirpur": "Mirpur",
+    "dhanmondi": "Dhanmondi",
+    "gulshan": "Gulshan",
+    "banani": "Banani"
+  },
+  "how": {
+    "title": "How it works",
+    "subtitle": "From search to your seat in three steps.",
+    "find": {
+      "title": "Find a shop",
+      "body": "Search by service, area or price, or ask the assistant to pick for you."
+    },
+    "pick": {
+      "title": "Pick a free time",
+      "body": "See real free times and the total price, with the best offer applied, before you confirm."
+    },
+    "visit": {
+      "title": "Visit and skip the wait",
+      "body": "You can pay at the shop. When you arrive, follow your place in the live queue."
+    }
+  }
 }
