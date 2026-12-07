@@ -6,6 +6,7 @@ import type { AssistantGender, PartOfDay, SuggestionParams, Suggestions } from '
 import { searchShops } from '../../api/shops'
 import { useBookingFormat } from '../../hooks/useBookingFormat'
 import { Button, Input } from '../ui'
+import ServiceIcon from '../ServiceIcon'
 import BookStep, { DoneStep } from './BookStep'
 import MessageBubble, { TypingDots } from './MessageBubble'
 import { scrollToAnchor } from './scroll'
@@ -354,6 +355,7 @@ function ServiceStep({ initial, label, onDone }: ServiceStepProps) {
               disabled={!on && full}
               onClick={() => toggle(word)}
             >
+              <ServiceIcon text={word} size={18} />
               {label(word)}
             </button>
           )

@@ -5,6 +5,7 @@ import { Badge, Button, Card } from '../../components/ui'
 import { getBookingOptions } from '../../api/bookFlow'
 import type { BookingOptions } from '../../api/bookFlow'
 import { loadDraft, saveDraft } from '../../booking/bookingDraft'
+import ServiceIcon from '../../components/ServiceIcon'
 import styles from './BookServicesPage.module.css'
 
 type LoadState = 'loading' | 'error' | 'missing' | 'ready'
@@ -160,6 +161,9 @@ export default function BookServicesPage() {
                         checked={on}
                         onChange={() => toggle(service.id)}
                       />
+                      <span className={styles.serviceIcon}>
+                        <ServiceIcon text={service.name} />
+                      </span>
                       <span className={styles.choiceMain}>
                         <span className={styles.choiceName}>{service.name}</span>
                         <span className={styles.choiceMeta}>

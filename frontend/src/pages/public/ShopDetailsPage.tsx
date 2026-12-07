@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, ScissorsLoader, Skeleton } from '../..
 import { useAsync } from '../../hooks/useAsync'
 import { getShopDetails, type ShopDetails, type ShopOffer } from '../../api/shops'
 import ShopMedia from './ShopMedia'
+import ServiceIcon from '../../components/ServiceIcon'
 import { genderVariant } from './genderBadge'
 import styles from './ShopDetailsPage.module.css'
 
@@ -208,13 +209,18 @@ function Details({ shopId }: { shopId: string }) {
                   <li key={service.id}>
                     <Card padded interactive className={styles.cardItem}>
                       <div className={styles.serviceRow}>
-                        <div>
-                          <h3 className={styles.itemTitle}>{service.name}</h3>
-                          <span className={styles.durationChip}>
-                            {t('services.duration', {
-                              minutes: number.format(service.duration_minutes),
-                            })}
+                        <div className={styles.serviceMain}>
+                          <span className={styles.serviceIcon}>
+                            <ServiceIcon text={service.name} />
                           </span>
+                          <div>
+                            <h3 className={styles.itemTitle}>{service.name}</h3>
+                            <span className={styles.durationChip}>
+                              {t('services.duration', {
+                                minutes: number.format(service.duration_minutes),
+                              })}
+                            </span>
+                          </div>
                         </div>
                         <div className={styles.price}>
                           {t('services.price', { amount: money(service.price_poisha) })}

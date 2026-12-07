@@ -12,6 +12,7 @@ import {
   type FeaturedOffer,
   type NearbyShop,
 } from '../../api/shops'
+import ServiceIcon from '../../components/ServiceIcon'
 import { genderVariant } from './genderBadge'
 import styles from './HomePage.module.css'
 
@@ -34,14 +35,14 @@ const loadOffers = (): Promise<OfferView[]> =>
 // One-click searches under the search box. `q` is what the shop search looks for (service names and
 // areas are stored in English); the label comes from the translations.
 const QUICK_SEARCHES = [
-  { id: 'haircut', q: 'haircut' },
-  { id: 'facial', q: 'facial' },
-  { id: 'beard', q: 'beard' },
-  { id: 'manicure', q: 'manicure' },
-  { id: 'mirpur', q: 'Mirpur' },
-  { id: 'dhanmondi', q: 'Dhanmondi' },
-  { id: 'gulshan', q: 'Gulshan' },
-  { id: 'banani', q: 'Banani' },
+  { id: 'haircut', q: 'haircut', icon: 'scissors' },
+  { id: 'facial', q: 'facial', icon: 'face' },
+  { id: 'beard', q: 'beard', icon: 'razor' },
+  { id: 'manicure', q: 'manicure', icon: 'nails' },
+  { id: 'mirpur', q: 'Mirpur', icon: 'pin' },
+  { id: 'dhanmondi', q: 'Dhanmondi', icon: 'pin' },
+  { id: 'gulshan', q: 'Gulshan', icon: 'pin' },
+  { id: 'banani', q: 'Banani', icon: 'pin' },
 ] as const
 
 const HOW_STEPS = ['find', 'pick', 'visit'] as const
@@ -385,6 +386,7 @@ function Hero() {
           {QUICK_SEARCHES.map((item) => (
             <li key={item.id}>
               <Link className={styles.quickLink} to={`/shops?q=${encodeURIComponent(item.q)}`}>
+                <ServiceIcon kind={item.icon} size={16} />
                 {t(`quick.${item.id}`)}
               </Link>
             </li>
