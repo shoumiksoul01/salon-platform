@@ -208,6 +208,7 @@
   border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
 }
 .cover {
+  max-width: none; /* the global img rule would cut off the edge-to-edge width */
   height: 11rem;
   object-fit: cover;
 }

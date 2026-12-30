@@ -258,6 +258,7 @@
 }
 
 .shopCover {
+  max-width: none; /* the global img rule would cut off the edge-to-edge width */
   height: 11rem;
   object-fit: cover;
 }
