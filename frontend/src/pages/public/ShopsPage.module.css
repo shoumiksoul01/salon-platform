@@ -208,8 +208,7 @@
   border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
 }
 .cover {
-  aspect-ratio: 16 / 9;
-  max-height: 11rem;
+  height: 11rem;
   object-fit: cover;
 }
 .coverPlaceholder {

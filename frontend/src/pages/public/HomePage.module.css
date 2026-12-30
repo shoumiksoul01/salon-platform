@@ -258,8 +258,7 @@
 }
 
 .shopCover {
-  aspect-ratio: 16 / 9;
-  max-height: 11rem;
+  height: 11rem;
   object-fit: cover;
 }
 
