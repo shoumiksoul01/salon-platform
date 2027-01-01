@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -35,6 +35,10 @@ export default function BookReviewPage() {
   const { shopId = '' } = useParams()
   const draft = useMemo(() => loadDraft(shopId), [shopId])
 
+  const [done, setDone] = useState(false)
+  const doneTimer = useRef(0)
+  // Leaving the page cancels the move to the receipt.
+  useEffect(() => () => window.clearTimeout(doneTimer.current), [])
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [reloadKey, setReloadKey] = useState(0)
   const [data, setData] = useState<ReviewOptions | null>(null)
@@ -190,7 +194,12 @@ export default function BookReviewPage() {
     })
       .then((receipt) => {
         clearDraft()
-        navigate(`/booking/${receipt.booking_id}/receipt`)
+        setDone(true)
+        // Long enough to see the tick.
+        doneTimer.current = window.setTimeout(
+          () => navigate(`/booking/${receipt.booking_id}/receipt`),
+          700,
+        )
       })
       .catch((caught: unknown) => {
         setSubmitError(caught instanceof CheckoutError ? caught.code : 'failed')
@@ -396,7 +405,7 @@ export default function BookReviewPage() {
                 </div>
               )}
             </dl>
-            <Button type="submit" fullWidth loading={submitting}>
+            <Button type="submit" fullWidth loading={submitting} success={done}>
               {confirmLabel}
             </Button>
             {submitError && (

@@ -7,12 +7,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   fullWidth?: boolean
   loading?: boolean
+  /** Shows a tick once the action has worked. */
+  success?: boolean
 }
 
 export default function Button({
   variant = 'primary',
   fullWidth = false,
   loading = false,
+  success = false,
   disabled,
   type = 'button',
   className,
@@ -27,11 +30,12 @@ export default function Button({
     <button
       type={type}
       className={classes}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      disabled={disabled || loading || success}
+      aria-busy={(loading && !success) || undefined}
       {...rest}
     >
-      {loading && <span className={styles.spinner} aria-hidden="true" />}
+      {success && <span aria-hidden="true">{'\u2713'}</span>}
+      {loading && !success && <span className={styles.spinner} aria-hidden="true" />}
       {children}
     </button>
   )
