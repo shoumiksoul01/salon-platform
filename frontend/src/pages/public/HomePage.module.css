@@ -647,3 +647,14 @@
     clip-path: inset(2.83%);
   }
 }
+
+/* The arrow on an offer ticket slides forward on hover. */
+.arrow {
+  display: inline-block;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ticket:hover .arrow {
+    translate: 4px 0;
+  }
+}

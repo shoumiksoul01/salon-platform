@@ -259,7 +259,7 @@ function OfferCard({ offer }: { offer: OfferView }) {
         <div className={styles.ticketBottom}>
           <span className={urgent ? styles.urgent : styles.timeLeft}>{timeLeft}</span>
           <span className={styles.bookNow} aria-hidden="true">
-            {t('featured.bookNow')} →
+            {t('featured.bookNow')} <span className={styles.arrow}>→</span>
           </span>
         </div>
       </Card>
