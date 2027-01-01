@@ -393,7 +393,21 @@ function Hero() {
               aria-label={t('hero.searchLabel')}
             />
           </div>
-          <Button type="submit">{t('hero.searchButton')}</Button>
+          <Button
+            type="submit"
+            onPointerMove={(event) => {
+              if (reduceMotion || event.pointerType !== 'mouse') return
+              const box = event.currentTarget.getBoundingClientRect()
+              const x = (event.clientX - box.left - box.width / 2) * 0.2
+              const y = (event.clientY - box.top - box.height / 2) * 0.3
+              event.currentTarget.style.translate = `${x}px ${y}px`
+            }}
+            onPointerLeave={(event) => {
+              event.currentTarget.style.translate = ''
+            }}
+          >
+            {t('hero.searchButton')}
+          </Button>
         </form>
         <ul className={styles.quick} aria-label={t('hero.popular')}>
           {QUICK_SEARCHES.map((item) => (
