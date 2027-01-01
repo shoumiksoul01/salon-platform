@@ -325,3 +325,16 @@
     transition: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .navOpen {
+    transform-origin: top right;
+    animation: unfold var(--duration-base) var(--ease-out);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}

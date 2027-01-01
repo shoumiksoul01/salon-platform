@@ -274,3 +274,17 @@
     transform: none;
   }
 }
+
+/* The chat grows out of its round button. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transform-origin: bottom right;
+    animation: grow var(--duration-base) var(--ease-out);
+  }
+}
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
