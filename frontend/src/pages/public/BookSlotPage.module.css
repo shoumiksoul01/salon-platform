@@ -190,3 +190,18 @@
     top: 5rem;
   }
 }
+/* A small squash and spring when a button is switched on. */
+@media (prefers-reduced-motion: no-preference) {
+  .day[aria-pressed='true'],
+  .slot[aria-pressed='true'] {
+    animation: squash 300ms var(--ease-out);
+  }
+}
+@keyframes squash {
+  35% {
+    transform: scale(1.08, 0.9);
+  }
+  70% {
+    transform: scale(0.96, 1.04);
+  }
+}
