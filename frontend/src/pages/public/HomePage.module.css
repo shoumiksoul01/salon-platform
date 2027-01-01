@@ -658,3 +658,22 @@
     translate: 4px 0;
   }
 }
+
+/* One streak of light crosses the Book button on hover. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bookPill {
+    overflow: hidden;
+  }
+  .bookPill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+    translate: -100% 0;
+    pointer-events: none;
+  }
+  .bookPill:hover::after {
+    translate: 100% 0;
+    transition: translate 600ms var(--ease-out);
+  }
+}
