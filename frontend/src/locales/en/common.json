@@ -13,7 +13,8 @@
     "next": "Next",
     "confirm": "Confirm",
     "close": "Close",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "holdTo": "Hold: {{action}}"
   },
   "states": {
     "loading": "Loading…",

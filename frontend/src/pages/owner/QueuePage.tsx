@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Button,
+  Button, HoldButton,
   Card,
   Checkbox,
   EmptyState,
@@ -461,9 +461,9 @@ function Content({ initial }: { initial: PageData }) {
             <Button variant="secondary" onClick={() => setRemoving(null)} disabled={busyId !== null}>
               {t('removeDialog.keep')}
             </Button>
-            <Button variant="danger" onClick={() => void confirmRemove()} loading={busyId !== null}>
-              {t('removeDialog.confirm')}
-            </Button>
+            <HoldButton variant="danger" onConfirm={() => void confirmRemove()} loading={busyId !== null}>
+              {t('common:actions.holdTo', { action: t('removeDialog.confirm') })}
+            </HoldButton>
           </>
         }
       >

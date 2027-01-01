@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge,
-  Button,
+  Button, HoldButton,
   Card,
   EmptyState,
   FormField,
@@ -496,9 +496,9 @@ function Content({ initial }: { initial: OwnerMedia }) {
               <Button variant="secondary" onClick={() => setDialog(null)} disabled={removing}>
                 {t('common:actions.cancel')}
               </Button>
-              <Button variant="danger" onClick={() => handleRemove(dialog.image)} loading={removing}>
-                {t('remove.confirm')}
-              </Button>
+              <HoldButton variant="danger" onConfirm={() => void handleRemove(dialog.image)} loading={removing}>
+                {t('common:actions.holdTo', { action: t('remove.confirm') })}
+              </HoldButton>
             </>
           }
         >
