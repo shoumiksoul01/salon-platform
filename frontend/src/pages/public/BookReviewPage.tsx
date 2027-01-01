@@ -8,6 +8,7 @@ import type { ReviewOptions } from '../../api/bookFlow'
 import { DEPOSIT_PERCENT, CheckoutError, amountDueNow, confirmBooking } from '../../api/checkout'
 import type { CheckoutErrorCode, OnlineMethod, PaymentMode } from '../../api/checkout'
 import { clearDraft, loadDraft } from '../../booking/bookingDraft'
+import BookingSkeleton from '../../components/BookingSkeleton'
 import styles from './BookReviewPage.module.css'
 
 type LoadState = 'loading' | 'error' | 'notFound' | 'ready'
@@ -91,9 +92,7 @@ export default function BookReviewPage() {
   if (loadState === 'loading') {
     return (
       <div className={styles.page}>
-        <p className={styles.text} role="status">
-          {t('common:states.loading')}
-        </p>
+        <BookingSkeleton label={t('common:states.loading')} />
       </div>
     )
   }
@@ -214,7 +213,7 @@ export default function BookReviewPage() {
         {data.shop_address ? `, ${data.shop_address}` : ''}
       </p>
 
-      <form className={styles.layout} onSubmit={handleSubmit} noValidate>
+      <form className={`${styles.layout} fade-in`} onSubmit={handleSubmit} noValidate>
         <div className={styles.column}>
           <Card as="section">
             <h2 className={styles.sectionTitle}>{t('review.detailsTitle')}</h2>

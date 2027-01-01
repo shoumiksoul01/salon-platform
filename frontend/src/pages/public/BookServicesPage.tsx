@@ -6,6 +6,7 @@ import { getBookingOptions } from '../../api/bookFlow'
 import type { BookingOptions } from '../../api/bookFlow'
 import { loadDraft, saveDraft } from '../../booking/bookingDraft'
 import ServiceIcon from '../../components/ServiceIcon'
+import BookingSkeleton from '../../components/BookingSkeleton'
 import styles from './BookServicesPage.module.css'
 
 type LoadState = 'loading' | 'error' | 'missing' | 'ready'
@@ -98,9 +99,7 @@ export default function BookServicesPage() {
   if (loadState === 'loading') {
     return (
       <div className={styles.page}>
-        <p className={styles.text} role="status">
-          {t('common:states.loading')}
-        </p>
+        <BookingSkeleton label={t('common:states.loading')} />
       </div>
     )
   }
@@ -141,7 +140,7 @@ export default function BookServicesPage() {
       <h1 className={styles.title}>{t('title')}</h1>
       <p className={styles.text}>{options.shop.name}</p>
 
-      <div className={styles.layout}>
+      <div className={`${styles.layout} fade-in`}>
         <div className={styles.column}>
           <Card as="section">
             <h2 className={styles.sectionTitle}>{t('servicesTitle')}</h2>

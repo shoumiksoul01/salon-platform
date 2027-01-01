@@ -99,3 +99,15 @@ button:disabled,
     animation: none !important;
   }
 }
+
+/* Content fades in where a skeleton was. */
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in {
+    animation: fade-in var(--duration-slow) var(--ease-out);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
