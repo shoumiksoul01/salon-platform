@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import styles from './Tabs.module.css'
 
@@ -23,6 +23,22 @@ export default function Tabs({ tabs, label, defaultTab, onChange }: TabsProps) {
 
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
 
+  // The pill sits behind the selected tab and glides when the selection changes.
+  const [pill, setPill] = useState({ left: 0, width: 0 })
+  const activeIndex = tabs.findIndex((tab) => tab.id === active?.id)
+
+  useLayoutEffect(() => {
+    const button = buttons.current[activeIndex]
+    if (!button) return
+    const measure = () => setPill({ left: button.offsetLeft, width: button.offsetWidth })
+    measure()
+    // Labels change width with the language and with counts.
+    const observer = new ResizeObserver(measure)
+    observer.observe(button)
+    if (button.parentElement) observer.observe(button.parentElement)
+    return () => observer.disconnect()
+  }, [activeIndex, tabs])
+
   function select(index: number) {
     const tab = tabs[index]
     if (!tab) return
@@ -43,6 +59,11 @@ export default function Tabs({ tabs, label, defaultTab, onChange }: TabsProps) {
   return (
     <div>
       <div role="tablist" aria-label={label} className={styles.list}>
+        <span
+          className={styles.pill}
+          style={{ width: pill.width, transform: `translateX(${pill.left}px)` }}
+          aria-hidden="true"
+        />
         {tabs.map((tab, index) => {
           const selected = tab.id === active?.id
           return (

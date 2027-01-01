@@ -1,4 +1,6 @@
 .list {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: var(--space-1);
   overflow-x: auto;
@@ -10,7 +12,7 @@
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-4);
   border: none;
-  border-bottom: 3px solid transparent;
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-muted);
   font-family: var(--font-sans);
@@ -27,7 +29,6 @@
 }
 
 .selected {
-  border-bottom-color: var(--color-primary);
   color: var(--color-primary);
   font-weight: var(--weight-semibold);
 }
@@ -38,4 +39,16 @@
 .panel:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+}
+.pill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    width var(--duration-base) var(--ease-out);
 }
