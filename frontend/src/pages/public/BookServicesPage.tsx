@@ -7,6 +7,7 @@ import type { BookingOptions } from '../../api/bookFlow'
 import { loadDraft, saveDraft } from '../../booking/bookingDraft'
 import ServiceIcon from '../../components/ServiceIcon'
 import BookingSkeleton from '../../components/BookingSkeleton'
+import RollingValue from '../../components/RollingValue'
 import styles from './BookServicesPage.module.css'
 
 type LoadState = 'loading' | 'error' | 'missing' | 'ready'
@@ -251,7 +252,9 @@ export default function BookServicesPage() {
               </div>
               <div className={styles.totalRow}>
                 <dt>{t('totalPrice')}</dt>
-                <dd>{money.format(totalPoisha / 100)}</dd>
+                <dd>
+<RollingValue value={money.format(totalPoisha / 100)} />
+</dd>
               </div>
             </dl>
             <p className={styles.hint}>{t('priceNote')}</p>

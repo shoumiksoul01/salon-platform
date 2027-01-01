@@ -9,6 +9,7 @@ import { DEPOSIT_PERCENT, CheckoutError, amountDueNow, confirmBooking } from '..
 import type { CheckoutErrorCode, OnlineMethod, PaymentMode } from '../../api/checkout'
 import { clearDraft, loadDraft } from '../../booking/bookingDraft'
 import BookingSkeleton from '../../components/BookingSkeleton'
+import RollingValue from '../../components/RollingValue'
 import styles from './BookReviewPage.module.css'
 
 type LoadState = 'loading' | 'error' | 'notFound' | 'ready'
@@ -381,13 +382,17 @@ export default function BookReviewPage() {
               {activeMode && dueNow > 0 && (
                 <div className={styles.totalRow}>
                   <dt>{t('review.payNow')}</dt>
-                  <dd>{money.format(dueNow / 100)}</dd>
+                  <dd>
+<RollingValue value={money.format(dueNow / 100)} />
+</dd>
                 </div>
               )}
               {activeMode && dueAtShop > 0 && (
                 <div className={styles.totalRow}>
                   <dt>{t('review.payAtShop')}</dt>
-                  <dd>{money.format(dueAtShop / 100)}</dd>
+                  <dd>
+<RollingValue value={money.format(dueAtShop / 100)} />
+</dd>
                 </div>
               )}
             </dl>

@@ -1,0 +1,18 @@
+.window {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.value {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .value {
+    animation: roll var(--duration-base) var(--ease-out);
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateY(100%);
+  }
+}
