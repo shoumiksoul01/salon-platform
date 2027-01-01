@@ -371,3 +371,17 @@
     transform: scale(0.9);
   }
 }
+
+/* The photo zooms on hover. The clip trims the growth, so its frame stays still. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  img.cover {
+    clip-path: inset(0);
+    transition:
+      scale var(--duration-slow) var(--ease-out),
+      clip-path var(--duration-slow) var(--ease-out);
+  }
+  .cardBox:hover img.cover {
+    scale: 1.06;
+    clip-path: inset(2.83%);
+  }
+}
