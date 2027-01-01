@@ -419,6 +419,7 @@
   letter-spacing: var(--tracking-wide);
   text-decoration: none;
   transition:
+    translate var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }

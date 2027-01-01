@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Input, ScissorsLoader, Skeleton } from '../../components/ui'
@@ -67,8 +67,25 @@ function LoadingGrid({ label }: { label: string }) {
   )
 }
 
+// The button leans toward the mouse. Off for touch and for reduced motion.
+function magneticHandlers(off: boolean) {
+  return {
+    onPointerMove(event: PointerEvent<HTMLElement>) {
+      if (off || event.pointerType !== 'mouse') return
+      const box = event.currentTarget.getBoundingClientRect()
+      const x = (event.clientX - box.left - box.width / 2) * 0.2
+      const y = (event.clientY - box.top - box.height / 2) * 0.3
+      event.currentTarget.style.translate = `${x}px ${y}px`
+    },
+    onPointerLeave(event: PointerEvent<HTMLElement>) {
+      event.currentTarget.style.translate = ''
+    },
+  }
+}
+
 function ShopCard({ shop }: { shop: NearbyShop }) {
   const { t, i18n } = useTranslation('home')
+  const magnetic = magneticHandlers(useReducedMotion())
   const locale = localeFor(i18n.language)
   const oneDecimal = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
@@ -158,7 +175,7 @@ function ShopCard({ shop }: { shop: NearbyShop }) {
             </span>
           )}
         </div>
-        <Link className={styles.bookPill} to={`/book/${shop.id}`}>
+        <Link className={styles.bookPill} to={`/book/${shop.id}`} {...magnetic}>
           {t('card.book')}
         </Link>
       </Card>
@@ -333,6 +350,7 @@ function Hero() {
   const { t } = useTranslation('home')
   const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
+  const magnetic = magneticHandlers(reduceMotion)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [query, setQuery] = useState('')
   const [playing, setPlaying] = useState(true)
@@ -395,16 +413,7 @@ function Hero() {
           </div>
           <Button
             type="submit"
-            onPointerMove={(event) => {
-              if (reduceMotion || event.pointerType !== 'mouse') return
-              const box = event.currentTarget.getBoundingClientRect()
-              const x = (event.clientX - box.left - box.width / 2) * 0.2
-              const y = (event.clientY - box.top - box.height / 2) * 0.3
-              event.currentTarget.style.translate = `${x}px ${y}px`
-            }}
-            onPointerLeave={(event) => {
-              event.currentTarget.style.translate = ''
-            }}
+            {...magnetic}
           >
             {t('hero.searchButton')}
           </Button>
